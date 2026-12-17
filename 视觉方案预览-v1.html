@@ -1805,6 +1805,14 @@ document.getElementById('micBtn').addEventListener('click',async function(){
     fxc.clearRect(0,0,fx.width,fx.height);
     playBtn.textContent='↺ 重放';
   }
+  /* 空闲态保险：尺寸过期即重画（面板宽度拖动后粒子不模糊），并保持画布干净 */
+  setInterval(()=>{
+    if(playing)return;
+    const rc=ccMain.getBoundingClientRect(),rd=Math.min(devicePixelRatio||1,2);
+    const ew=Math.round(rc.width*rd),eh=Math.round(rc.height*rd);
+    if(fx.width!==ew||fx.height!==eh){drawEdges();return;}
+    fxc.clearRect(0,0,fx.width,fx.height);
+  },1500);
   function reset(){
     for(const k in nodeTimers)clearInterval(nodeTimers[k]);
     timers.forEach(clearTimeout);
