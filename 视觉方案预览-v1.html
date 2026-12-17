@@ -281,6 +281,97 @@
   .rules b{color:var(--text-hi)}
   footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);
     color:var(--text-dim);font-size:12px;display:flex;justify-content:space-between}
+
+  /* ══════════ 07 态势指挥大屏 ══════════ */
+  .scr{margin-top:26px;border-radius:16px;border:1px solid var(--line);background:var(--bg-layer);
+    overflow:hidden;position:relative}
+  .scr::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(800px 320px at 40% -12%,rgba(43,95,219,.14),transparent 60%)}
+  .scr-hd{height:46px;display:flex;align-items:center;gap:12px;padding:0 18px;
+    border-bottom:1px solid var(--line);position:relative;z-index:1}
+  .scr-hd .ver{font-family:var(--mono);font-size:11px;color:var(--gold)}
+  .scr-hd .ver i{font-style:normal;color:var(--ok);margin-left:8px}
+  .scr-hd b{flex:none;font-size:15px;letter-spacing:.06em;margin:0 auto}
+  .scr-hd .sub{display:flex;align-items:center;gap:14px;font-size:11px;color:var(--text-dim)}
+  .scr-hd .sub .ok-dot{color:var(--ok)}
+  .scr-hd .clock{font-family:var(--mono);font-size:16px;color:var(--text-hi)}
+  .scr-kpis{display:grid;grid-template-columns:repeat(5,1fr);position:relative;z-index:1;
+    border-bottom:1px solid var(--line)}
+  .kpi{padding:12px 16px;border-right:1px solid rgba(255,255,255,.05)}
+  .kpi:last-child{border-right:none}
+  .kpi .kl{font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:6px}
+  .kpi .kv{font-family:var(--mono);font-size:26px;font-weight:600;margin-top:2px}
+  .kpi .kd{font-size:10.5px;margin-top:1px}
+  .scr-main{display:grid;grid-template-columns:1fr 218px;gap:0;position:relative;z-index:1}
+  .scr-body{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding:12px;min-width:0}
+  .globe-box{position:relative;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.02);min-height:330px;overflow:hidden}
+  .globe-box canvas{position:absolute;inset:0;width:100%;height:100%}
+  .globe-box .gb-tag{position:absolute;left:12px;top:10px;font-size:11px;color:var(--cyan);
+    letter-spacing:.1em;z-index:1}
+  .globe-box .gb-tip{position:absolute;right:12px;bottom:8px;font-size:10.5px;color:var(--text-dim);z-index:1}
+  .src-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+  .src-col{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+    padding:10px 12px;min-width:0}
+  .src-col .sc-h{display:flex;align-items:center;gap:7px;font-size:12px;margin-bottom:8px}
+  .src-col .sc-h .live{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--cyan)}
+  .rk{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:11.5px;color:var(--text-mid)}
+  .rk .no{font-family:var(--mono);width:14px;flex:none;text-align:center}
+  .rk:nth-child(2) .no,.rk:nth-child(3) .no,.rk:nth-child(4) .no{color:var(--gold)}
+  .rk .rt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rk .hv{font-family:var(--mono);font-size:10.5px;color:var(--text-dim);flex:none}
+  .scr-low{display:grid;grid-template-columns:1.1fr .7fr 1.2fr;gap:12px;padding:0 12px 12px}
+  .low-card{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);padding:10px 12px}
+  .low-card h5{font-size:12px;font-weight:550;margin-bottom:8px;color:var(--text-hi)}
+  .low-card h5 span{margin-left:6px;font-size:10px;color:var(--text-dim);font-weight:400}
+  .rbar{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-mid);padding:3.5px 0}
+  .rbar .rn{width:44px;flex:none}
+  .rbar .rb{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}
+  .rbar .rb i{display:block;height:100%;border-radius:5px;
+    background:linear-gradient(90deg,var(--blue-deep),var(--cyan))}
+  .rbar .rp{font-family:var(--mono);font-size:10px;color:var(--text-dim);width:26px;text-align:right}
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .gauge{width:110px;height:110px;border-radius:50%;position:relative;
+    background:conic-gradient(from 180deg,var(--gold) 0deg,var(--cyan) 148deg,rgba(255,255,255,.07) 148deg 360deg)}
+  .gauge::after{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--bg-layer);
+    border:1px solid var(--line)}
+  .gauge .gv{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;
+    align-items:center;justify-content:center}
+  .gauge .gv b{font-family:var(--mono);font-size:26px;font-weight:600}
+  .gauge .gv span{font-size:10px;color:var(--text-dim)}
+  .feed{display:flex;flex-direction:column;gap:8px}
+  .feed .fc{display:flex;align-items:center;gap:9px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.03);padding:8px 10px}
+  .feed .fc .ft{font-family:var(--mono);font-size:10px;color:var(--text-dim);flex:none}
+  .feed .fc .fx{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .feed .fc .fb{font-size:10px;color:var(--cyan);flex:none;font-family:var(--mono)}
+  .scr-rail{border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px;
+    background:rgba(255,255,255,.02)}
+  .rail-orb{display:flex;align-items:center;gap:10px}
+  .rail-orb canvas{width:52px;height:52px;flex:none}
+  .rail-orb .ro-t b{font-size:12.5px;display:block}
+  .rail-orb .ro-t span{font-size:10.5px;color:var(--gold)}
+  .rail-msg{display:flex;gap:8px;align-items:flex-start}
+  .rail-msg .rm-a{width:22px;height:22px;border-radius:7px;flex:none;display:flex;align-items:center;
+    justify-content:center;font-size:10px;color:#fff;background:linear-gradient(135deg,#1A42A8,#4D8DFF)}
+  .rail-msg .rm-b{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9px;
+    padding:7px 9px;font-size:11px;color:var(--text-mid);line-height:1.5}
+  .rail-msg.user{flex-direction:row-reverse}
+  .rail-msg.user .rm-b{background:rgba(77,141,255,.14);border-color:rgba(77,141,255,.3);color:var(--text-hi)}
+  .rail-input{margin-top:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);
+    border-radius:10px;padding:7px 10px;font-size:11.5px;color:var(--text-dim)}
+  .rail-input .send{margin-left:auto;color:var(--gold);font-size:11px;border:1px solid rgba(245,196,81,.4);
+    border-radius:7px;padding:2px 8px}
+  .ticker{height:34px;border-top:1px solid var(--line);display:flex;align-items:center;overflow:hidden;
+    position:relative;z-index:1}
+  .ticker .tk-live{flex:none;padding:0 12px;font-size:10.5px;color:var(--danger);letter-spacing:.1em;
+    border-right:1px solid var(--line)}
+  .tk-wrap{flex:1;overflow:hidden;white-space:nowrap;
+    mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  .tk-move{display:inline-flex;gap:48px;padding-left:40px;animation:tickx 36s linear infinite}
+  .tk-move span{font-size:11.5px;color:var(--text-mid)}
+  .tk-move span b{font-family:var(--mono);color:var(--cyan);font-weight:500;margin-right:6px}
+  @keyframes tickx{to{transform:translateX(-50%)}}
 </style>
 </head>
 <body>
@@ -492,8 +583,123 @@
     <li>背景 = 细网格（白 3%）+ 顶部径向氛围光 + 一次性绘制的静态星点，GPU 成本近零。</li>
   </div>
 
+  <!-- ═══════ 7 态势指挥大屏 ═══════ -->
+  <div class="sec-title"><span class="no">07</span><h2>态势指挥大屏 · 对标白龙马舆情监测平台</h2></div>
+  <p class="sec-desc">白龙马「实时舆情监测平台」的公安语义映射版：全球热点地球 → 全息态势地球（零依赖 Canvas 点阵，呼应点云语言）；
+    抖音/小红书/微博/微信热榜 → 110 接报 / 互联网舆情 / 视频巡检 / 物联感知四源信息流；情绪指数 → 城市运行态势指数；
+    右侧小白龙对话轨 → 天权语音轨（迷你点云球常驻）。全部演示数据，保留合规水印。地球为活体渲染，快讯持续滚动。</p>
+  <div class="scr">
+    <div class="scr-hd">
+      <span class="ver">TIANQUAN SCREEN v1<i>● 系统在线</i></span>
+      <b>天权 · 实时态势指挥大屏</b>
+      <div class="sub">
+        <span class="ok-dot">◈ 数据链路稳定</span>
+        <span class="ok-dot">◈ AI 引擎运行中</span>
+        <span class="clock" id="scrClock">14:07:53</span>
+        <span class="chip run" style="padding:2px 9px"><span class="dot"></span>实时</span>
+      </div>
+    </div>
+    <div class="scr-kpis">
+      <div class="kpi"><div class="kl">⚠ 今日接报警情</div><div class="kv">128</div><div class="kd warn" style="color:var(--gold)">较昨日同期 +12%</div></div>
+      <div class="kpi"><div class="kl">● 预警事件</div><div class="kv" style="color:var(--danger)">7</div><div class="kd" style="color:var(--danger)">较前 15 分钟 +2</div></div>
+      <div class="kpi"><div class="kl">◈ 在办协同任务</div><div class="kv" style="color:var(--cyan)">6</div><div class="kd" style="color:var(--text-dim)">2 个待人工确认</div></div>
+      <div class="kpi"><div class="kl">◉ 智能体在线</div><div class="kv" style="color:var(--ok)">14<span style="font-size:14px;color:var(--text-dim)">/14</span></div><div class="kd" style="color:var(--ok)">全部就绪</div></div>
+      <div class="kpi"><div class="kl">◆ 研判置信度</div><div class="kv" style="color:var(--gold)">92%</div><div class="kd" style="color:var(--text-dim)">模型状态：稳定</div></div>
+    </div>
+    <div class="scr-main">
+      <div class="scr-body">
+        <div class="globe-box">
+          <span class="gb-tag">全球态势 · 多源融合定位</span>
+          <canvas id="globe"></canvas>
+          <span class="gb-tip">拖拽旋转 · 滚轮缩放（正式版）</span>
+        </div>
+        <div class="src-grid">
+          <div class="src-col">
+            <div class="sc-h"><span class="dot" style="background:var(--blue)"></span>110 接报流<span class="live">LIVE · 13:2x</span></div>
+            <div class="rk"><span class="no">1</span><span class="rt">朝阳·三里屯商圈聚集纠纷</span><span class="hv">12 起</span></div>
+            <div class="rk"><span class="no">2</span><span class="rt">海淀·中关村电信网络诈骗</span><span class="hv">8 起</span></div>
+            <div class="rk"><span class="no">3</span><span class="rt">丰台·货运纠纷类警情</span><span class="hv">6 起</span></div>
+            <div class="rk"><span class="no">4</span><span class="rt">东城·王府井求助类</span><span class="hv">5 起</span></div>
+            <div class="rk"><span class="no">5</span><span class="rt">大兴·物流园区盗警情</span><span class="hv">4 起</span></div>
+          </div>
+          <div class="src-col">
+            <div class="sc-h"><span class="dot" style="background:var(--gold)"></span>互联网舆情<span class="live">公开信息</span></div>
+            <div class="rk"><span class="no">1</span><span class="rt">本地春晚节目相关话题</span><span class="hv">278 万</span></div>
+            <div class="rk"><span class="no">2</span><span class="rt">春运出行攻略热搜</span><span class="hv">94 万</span></div>
+            <div class="rk"><span class="no">3</span><span class="rt">庙会交通管制讨论</span><span class="hv">61 万</span></div>
+            <div class="rk"><span class="no">4</span><span class="rt">反诈宣传短视频热传</span><span class="hv">48 万</span></div>
+            <div class="rk"><span class="no">5</span><span class="rt">城市冰雪天气关注</span><span class="hv">41 万</span></div>
+          </div>
+          <div class="src-col">
+            <div class="sc-h"><span class="dot" style="background:var(--cyan)"></span>视频巡检<span class="live">AI 识别</span></div>
+            <div class="rk"><span class="no">1</span><span class="rt">西站南广场人流密度预警</span><span class="hv">14:02</span></div>
+            <div class="rk"><span class="no">2</span><span class="rt">环路异常停车事件</span><span class="hv">13:47</span></div>
+            <div class="rk"><span class="no">3</span><span class="rt">商圈周边占道经营识别</span><span class="hv">13:31</span></div>
+            <div class="rk"><span class="no">4</span><span class="rt">学校周边护学岗在岗确认</span><span class="hv">13:12</span></div>
+            <div class="rk"><span class="no">5</span><span class="rt">快速路遗撒物识别</span><span class="hv">12:58</span></div>
+          </div>
+          <div class="src-col">
+            <div class="sc-h"><span class="dot" style="background:var(--ok)"></span>物联感知<span class="live">IoT</span></div>
+            <div class="rk"><span class="no">1</span><span class="rt">商圈人群密度 W-07 超阈值</span><span class="hv">14:04</span></div>
+            <div class="rk"><span class="no">2</span><span class="rt">地下管网燃气浓度正常</span><span class="hv">14:03</span></div>
+            <div class="rk"><span class="no">3</span><span class="rt">危化品运输电子围栏触发</span><span class="hv">13:52</span></div>
+            <div class="rk"><span class="no">4</span><span class="rt">内河水位监测正常</span><span class="hv">13:40</span></div>
+            <div class="rk"><span class="no">5</span><span class="rt">智慧门禁异常刷卡预警</span><span class="hv">13:22</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="scr-rail">
+        <div class="rail-orb">
+          <canvas id="miniOrb" width="104" height="104"></canvas>
+          <div class="ro-t"><b>天权语音轨</b><span>● 常驻聆听（演示包络）</span></div>
+        </div>
+        <div class="rail-msg user"><div class="rm-a">张</div><div class="rm-b">分析昨晚朝阳警情多发点位</div></div>
+        <div class="rail-msg"><div class="rm-a" style="background:linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206">权</div><div class="rm-b">已派态势组并行核查：近 7 天接报 128 起，高发点位 3 处，正在生成研判报告…</div></div>
+        <div class="rail-msg"><div class="rm-a" style="background:rgba(255,255,255,.06);color:var(--text-mid)">系</div><div class="rm-b"><span style="color:var(--gold)">报告已生成，是否推送指挥群？</span></div></div>
+        <div class="rail-input">向天权发消息…<span class="send">发送</span></div>
+      </div>
+    </div>
+    <div class="scr-low">
+      <div class="low-card">
+        <h5>各区警情热度<span>实时排名</span></h5>
+        <div class="rbar"><span class="rn">朝阳区</span><div class="rb"><i style="width:78%"></i></div><span class="rp">78%</span></div>
+        <div class="rbar"><span class="rn">海淀区</span><div class="rb"><i style="width:62%"></i></div><span class="rp">62%</span></div>
+        <div class="rbar"><span class="rn">丰台区</span><div class="rb"><i style="width:48%"></i></div><span class="rp">48%</span></div>
+        <div class="rbar"><span class="rn">大兴区</span><div class="rb"><i style="width:33%"></i></div><span class="rp">33%</span></div>
+        <div class="rbar"><span class="rn">昌平区</span><div class="rb"><i style="width:27%"></i></div><span class="rp">27%</span></div>
+        <div class="rbar"><span class="rn">东城区</span><div class="rb"><i style="width:19%"></i></div><span class="rp">19%</span></div>
+      </div>
+      <div class="low-card gauge-wrap">
+        <h5 style="align-self:flex-start">城市运行态势指数<span>实时指标</span></h5>
+        <div class="gauge"><div class="gv"><b>64</b><span>中性偏热</span></div></div>
+        <span style="font-size:10px;color:var(--ok);font-family:var(--mono)">↑ 3.12%</span>
+      </div>
+      <div class="low-card">
+        <h5>实时接报卡片<span>自动滚动抓取</span></h5>
+        <div class="feed">
+          <div class="fc"><span class="ft">14:04</span><span class="fx">三里屯商圈人流聚集 · 态势组已介入核查</span><span class="fb">处置中</span></div>
+          <div class="fc"><span class="ft">14:03</span><span class="fx">中关村电信诈骗预警 · 反诈中心同步劝阻</span><span class="fb">处置中</span></div>
+          <div class="fc"><span class="ft">14:01</span><span class="fx">西站南广场密度回落至阈值内</span><span class="fb" style="color:var(--ok)">已解除</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ticker">
+      <span class="tk-live">实时快讯</span>
+      <div class="tk-wrap"><div class="tk-move" id="tkMove">
+        <span><b>14:04</b>朝阳·三里屯 群体聚集预警 · 态势组已核查</span>
+        <span><b>14:03</b>海淀·中关村 电诈预警 · 反诈中心跟进劝阻</span>
+        <span><b>14:02</b>大兴·物流园 视频巡检异常 · 待人工复核</span>
+        <span><b>14:01</b>西站南广场人流密度回落 · 预警解除</span>
+        <span><b>14:00</b>丰台·货运纠纷调解完成 · 双方无异议</span>
+        <span><b>13:58</b>东城·王府井求助警情 · 民警已到场</span>
+        <span><b>13:56</b>朝阳· CCTV 识别异常停车 · 交管局联动</span>
+        <span><b>13:55</b>全市物联感知点位在线率 99.2%</span>
+      </div></div>
+    </div>
+  </div>
+
   <footer>
-    <span>天权 · 深空指挥舱 视觉方案 v1 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
+    <span>天权 · 深空指挥舱 视觉方案 v1.1 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
     <span class="mono">BUILD 2026-12-17</span>
   </footer>
 </main>
@@ -783,6 +989,146 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   document.getElementById('tkBtn').addEventListener('click',open);
   document.getElementById('tkExit').addEventListener('click',close);
   addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+})();
+
+/* ═══════════════ 07 态势大屏：全息点阵地球 ═══════════════ */
+(function(){
+  const c=document.getElementById('globe');if(!c)return;
+  const x=c.getContext('2d');
+  /* 球面点阵 */
+  const N=1500,PTS=[],golden=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<N;i++){
+    const y=1-(i/(N-1))*2,r=Math.sqrt(Math.max(0,1-y*y)),th=golden*i;
+    PTS.push({x:Math.cos(th)*r,y,z:Math.sin(th)*r,land:Math.sin(i*12.9898)*43758.5453%1>-.35});
+  }
+  /* 警情热点标记（经纬度 + 热度） */
+  const MARKS=[
+    {lat:39.90,lon:116.40,hot:1},{lat:31.23,lon:121.47,hot:.8},{lat:23.13,lon:113.26,hot:.7},
+    {lat:29.56,lon:106.55,hot:.5},{lat:45.80,lon:126.53,hot:.5},{lat:34.34,lon:108.94,hot:.6},
+    {lat:30.57,lon:104.07,hot:.6},{lat:22.54,lon:114.05,hot:.7},{lat:36.06,lon:120.38,hot:.5},
+    {lat:43.88,lon:125.32,hot:.4},{lat:28.23,lon:112.94,hot:.5},{lat:38.05,lon:114.49,hot:.4}
+  ];
+  let rot=0,W=0,H=0,cx=0,cy=0,R=0,raf=null,lastT=performance.now();
+  function resize(){
+    const r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);}
+    W=c.width;H=c.height;cx=W/2;cy=H/2;R=Math.min(W,H)*.42;
+  }
+  function ll2xyz(lat,lon){
+    const p=(90-lat)*Math.PI/180,t=(lon+180)*Math.PI/180;
+    return{x:Math.sin(p)*Math.cos(t),y:Math.cos(p),z:Math.sin(p)*Math.sin(t)};
+  }
+  function frame(now){
+    const dt=Math.min(.05,(now-lastT)/1000)||.016;lastT=now;
+    rot+=dt*.10;
+    resize();
+    x.clearRect(0,0,W,H);
+    const TILT=-.42,cT=Math.cos(TILT),sT=Math.sin(TILT);
+    const cR=Math.cos(rot),sR=Math.sin(rot);
+    /* 氛围光 */
+    const g=x.createRadialGradient(cx,cy,R*.5,cx,cy,R*1.5);
+    g.addColorStop(0,'rgba(43,95,219,.12)');g.addColorStop(1,'rgba(43,95,219,0)');
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    /* 外圈轨道环 */
+    x.strokeStyle='rgba(46,230,214,.18)';x.lineWidth=1;
+    x.beginPath();x.ellipse(cx,cy,R*1.32,R*.42,-.3,0,6.2832);x.stroke();
+    const proj=(v)=>{
+      const x1=v.x*cR+v.z*sR,z1=-v.x*sR+v.z*cR;
+      const y2=v.y*cT-z1*sT,z2=v.y*sT+z1*cT;
+      return{sx:cx+x1*R,sy:cy-y2*R,z:z2};
+    };
+    /* 点阵球面 */
+    for(let i=0;i<N;i++){
+      const p=proj(PTS[i]);
+      if(p.z<-.15)continue;                       // 背面剔除
+      const front=p.z>0,dim=p.z<0;
+      const a=front?(.12+p.z*.5):.05;
+      const sz=(front?.7+p.z*.9:.5)*(W/640);
+      x.fillStyle=PTS[i].land
+        ?'rgba(110,170,255,'+a.toFixed(2)+')'
+        :'rgba(70,110,180,'+(a*.5).toFixed(2)+')';
+      x.beginPath();x.arc(p.sx,p.sy,sz,0,6.2832);x.fill();
+    }
+    /* 经纬亮环（赤道 + 北京纬线） */
+    for(const lat of[0,39.9]){
+      x.beginPath();
+      let first=true;
+      for(let d=0;d<=360;d+=3){
+        const q=proj(ll2xyz(lat,d-180));
+        if(q.z>-.05){if(first){x.moveTo(q.sx,q.sy);first=false;}else x.lineTo(q.sx,q.sy);}
+        else first=true;
+      }
+      x.strokeStyle=lat?'rgba(245,196,81,.22)':'rgba(46,230,214,.14)';
+      x.lineWidth=1;x.stroke();
+    }
+    /* 热点标记：脉冲扩散环 */
+    const ph=(now/1200)%1;
+    for(const m of MARKS){
+      const q=proj(ll2xyz(m.lat,m.lon));
+      if(q.z<.05)continue;
+      const glow=m.hot>.6?'255,107,107':'245,196,81';
+      const sz=(2.2+m.hot*2)*(W/640);
+      x.fillStyle='rgba('+glow+','+(.5+p.z*.4).toFixed(2)+')';
+      x.beginPath();x.arc(q.sx,q.sy,sz,0,6.2832);x.fill();
+      x.strokeStyle='rgba('+glow+','+((1-ph)*.55*p.z).toFixed(2)+')';
+      x.lineWidth=1.2;
+      x.beginPath();x.arc(q.sx,q.sy,sz+ph*14*(W/640),0,6.2832);x.stroke();
+    }
+    /* 北京主标记高亮 */
+    const bj=proj(ll2xyz(39.9,116.4));
+    if(bj.z>.05){
+      x.strokeStyle='rgba(46,230,214,.8)';x.lineWidth=1.4;
+      x.beginPath();x.arc(bj.sx,bj.sy,7*(W/640)+ph*10,0,6.2832);x.stroke();
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  resize();raf=requestAnimationFrame(frame);
+})();
+
+/* ═══════════════ 迷你语音球（大屏右轨常驻） ═══════════════ */
+(function(){
+  const c=document.getElementById('miniOrb');if(!c)return;
+  const x=c.getContext('2d');
+  const n=520,PTS=[],golden=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<n;i++){
+    const y=1-(i/(n-1))*2,r=Math.sqrt(Math.max(0,1-y*y)),th=golden*i;
+    PTS.push({x:Math.cos(th)*r,y,z:Math.sin(th)*r});
+  }
+  let t=0,rot=0,lastT=performance.now();
+  function frame(now){
+    const dt=Math.min(.05,(now-lastT)/1000)||.016;lastT=now;
+    t+=dt*(1.1+(Math.sin(now/900)*.5+.5)*1.6);   // 模拟语音起伏
+    rot+=dt*.55;
+    const dpr=2,W=c.width,H=c.height,cx=W/2,cy=H/2,R=W*.36;
+    x.clearRect(0,0,W,H);
+    const cR=Math.cos(rot),sR=Math.sin(rot),tilt=.3,cT=Math.cos(tilt),sT=Math.sin(tilt);
+    const all=[];
+    for(const p of PTS){
+      const d=1+Math.sin(p.x*2.3+t*1.1)*Math.cos(p.y*1.9+t*.8)*.09;
+      const px=p.x*d,py=p.y*d,pz=p.z*d;
+      const rx=px*cR+pz*sR,rz=-px*sR+pz*cR;
+      const ry=py*cT-rz*sT,rz2=py*sT+rz*cT;
+      all.push({sx:cx+rx*R,sy:cy-ry*R,z:rz2});
+    }
+    all.sort((a,b)=>a.z-b.z);
+    for(const q of all){
+      const dep=(q.z+1.5)/3;
+      x.fillStyle='rgba('+Math.round(196+dep*59)+','+Math.round(150+dep*82)+','+Math.round(44+dep*136)+','+(.2+dep*.7).toFixed(2)+')';
+      x.beginPath();x.arc(q.sx,q.sy,(.4+dep*.8)*(W/104),0,6.2832);x.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ═══════════════ 大屏时钟 ═══════════════ */
+(function(){
+  const el=document.getElementById('scrClock');if(!el)return;
+  function tick(){
+    const d=new Date(),p=v=>String(v).padStart(2,'0');
+    el.textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  tick();setInterval(tick,1000);
 })();
 </script>
 </body>
