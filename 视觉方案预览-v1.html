@@ -1615,6 +1615,12 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   }
   function rgba(c,a){return'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
   function drawFx(){
+    const rc=ccMain.getBoundingClientRect(),rd=Math.min(devicePixelRatio||1,2);
+    const ew=Math.round(rc.width*rd),eh=Math.round(rc.height*rd);
+    if(fx.width!==ew||fx.height!==eh){
+      fx.width=ew;fx.height=eh;fxW=rc.width;fxH=rc.height;dpr=rd;
+      fxSvg.setAttribute('viewBox','0 0 '+fxW+' '+fxH);
+    }
     fxc.clearRect(0,0,fxW*dpr,fxH*dpr);
     for(let i=particles.length-1;i>=0;i--){
       const p=particles[i],pr=Math.min(1,(clock-p.t0)/p.dur);
@@ -1627,24 +1633,27 @@ document.getElementById('micBtn').addEventListener('click',async function(){
       }
       const pt=p.pEl.getPointAtLength(pr*p.len);
       const lt=p.trail[p.trail.length-1];
-      if(!lt||Math.abs(pt.x-lt.x)+Math.abs(pt.y-lt.y)>6){
-        p.trail.push({x:pt.x,y:pt.y});if(p.trail.length>9)p.trail.shift();
+      if(!lt||Math.abs(pt.x-lt.x)+Math.abs(pt.y-lt.y)>4){
+        p.trail.push({x:pt.x,y:pt.y});if(p.trail.length>10)p.trail.shift();
       }
-      for(let k=0;k<p.trail.length;k++){
-        const q=p.trail[k],f=k/p.trail.length;
-        fxc.fillStyle=rgba(p.color,f*.4);
-        fxc.beginPath();fxc.arc(q.x*dpr,q.y*dpr,p.size*dpr*f,0,7);fxc.fill();
+      for(let k=1;k<p.trail.length;k++){
+        const q0=p.trail[k-1],q1=p.trail[k],f=k/p.trail.length;
+        fxc.strokeStyle=rgba(p.color,f*.45);
+        fxc.lineWidth=Math.max(1,p.size*dpr*f);
+        fxc.beginPath();fxc.moveTo(q0.x*dpr,q0.y*dpr);fxc.lineTo(q1.x*dpr,q1.y*dpr);fxc.stroke();
       }
       fxc.fillStyle=rgba(p.color,.95);
+      fxc.shadowColor=rgba(p.color,.85);fxc.shadowBlur=7*dpr;
       fxc.beginPath();fxc.arc(pt.x*dpr,pt.y*dpr,p.size*dpr,0,7);fxc.fill();
+      fxc.shadowBlur=0;
     }
     if(pulses.length>8)pulses.splice(0,pulses.length-8);
     for(let i=pulses.length-1;i>=0;i--){
       const q=pulses[i],pr=(clock-q.t0)/650;
       if(pr>=1){pulses.splice(i,1);continue;}
-      fxc.strokeStyle=rgba(q.c,(1-pr)*.55);
-      fxc.lineWidth=1.2*dpr;
-      fxc.beginPath();fxc.arc(q.x*dpr,q.y*dpr,(3+pr*11)*dpr,0,7);fxc.stroke();
+      fxc.strokeStyle=rgba(q.c,(1-pr)*.5);
+      fxc.lineWidth=1.1*dpr;
+      fxc.beginPath();fxc.arc(q.x*dpr,q.y*dpr,(2.5+pr*8)*dpr,0,7);fxc.stroke();
     }
   }
 
@@ -1762,7 +1771,7 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   }
 
   /* ─── 调度主循环（虚拟时钟） ─── */
-  let rafId=null,loopTimer=null;
+  let rafId=null,loopTimer=null,workerTick=null;
   function tick(ts){
     if(playing){
       if(lastTs==null)lastTs=ts;
@@ -1779,6 +1788,14 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   function startLoop(){
     if(rafId==null)rafId=requestAnimationFrame(tick);
     if(loopTimer==null)loopTimer=setInterval(()=>tick(performance.now()),64);
+    if(workerTick==null&&typeof Worker!=='undefined'){
+      try{
+        const w=new Worker(URL.createObjectURL(new Blob(
+          ['setInterval(()=>postMessage(0),16)'],{type:'application/javascript'})));
+        w.onmessage=()=>tick(performance.now());
+        workerTick=w;
+      }catch(e){/* Worker 不可用时 interval 兜底已足够 */}
+    }
   }
   function finish(){
     done=true;playing=false;
