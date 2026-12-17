@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>样张 D · 分支流图</title>
+<style>
+:root{--bg:#070D1A;--text:#E8EEF9;--mid:#9FB2CC;--dim:#5E7292;
+--blue:#4D8DFF;--gold:#F5C451;--cyan:#2EE6D6;--mono:Consolas,'JetBrains Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:14px/1.6 system-ui,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+.topblock{position:fixed;top:0;left:0;right:0;z-index:6;padding:15px 24px 10px;background:linear-gradient(rgba(7,13,26,.95),rgba(7,13,26,.75) 80%,transparent)}
+.toprow{display:flex;align-items:baseline;gap:14px}
+.toprow h1{font-size:17px;font-weight:600;letter-spacing:.5px}
+.toprow .tag{font:11px var(--mono);color:var(--cyan);border:1px solid rgba(46,230,214,.35);border-radius:999px;padding:2px 10px}
+.toprow .cap{font-size:12px;color:var(--dim)}
+.toprow .note{margin-left:auto;font:11px var(--mono);color:var(--dim);border:1px dashed rgba(255,255,255,.14);border-radius:8px;padding:3px 10px}
+.lanes{display:flex;gap:26px;margin-top:9px}
+.lh{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mid);font-family:var(--mono)}
+.lh i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lh em{font-style:normal;color:var(--dim);font-size:11px}
+.stage{position:absolute;inset:118px 0 64px}
+svg{width:100%;height:100%;display:block}
+.guide{stroke:rgba(255,255,255,.05);stroke-width:1}
+.rline{stroke:rgba(255,255,255,.08);stroke-width:1}
+.rtxt{font:11px var(--mono);fill:var(--dim)}
+.lane{fill:none;stroke:rgba(255,255,255,.10);stroke-width:2.2;transition:stroke .35s}
+.lane.on{stroke-dasharray:6 8;animation:flow .6s linear infinite}
+.lane.on.c-blue{stroke:rgba(77,141,255,.9)}
+.lane.on.c-gold{stroke:rgba(245,196,81,.9)}
+.lane.on.c-cyan{stroke:rgba(46,230,214,.9)}
+.lane.on.c-white{stroke:rgba(232,238,249,.85)}
+.lane.done{animation:none;stroke-dasharray:none;opacity:.72}
+.lane.done.c-blue{stroke:rgba(77,141,255,.7)}
+.lane.done.c-gold{stroke:rgba(245,196,81,.65)}
+.lane.done.c-cyan{stroke:rgba(46,230,214,.6)}
+.lane.done.c-white{stroke:rgba(232,238,249,.6)}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.mg{fill:none;stroke:rgba(245,196,81,.9);stroke-width:2.2;opacity:0;transition:opacity .3s;stroke-dasharray:5 7}
+.mg.hot{opacity:1;animation:flow .5s linear infinite}
+.mg.settle{opacity:.38;animation:none}
+.pulse{opacity:0}
+.pulse.fly{opacity:1}
+.fork{fill:#0B1526;stroke:rgba(255,255,255,.3);stroke-width:1.2;transition:.3s}
+.cmt .dot{fill:#0B1526;stroke:rgba(255,255,255,.3);stroke-width:1.4;transition:fill .3s,stroke .3s}
+.cmt .tm{font:11px var(--mono);fill:var(--dim);opacity:0;transition:opacity .4s}
+.cmt .tx{font-size:13px;fill:var(--mid);opacity:0;transition:opacity .4s;paint-order:stroke;stroke:rgba(7,13,26,.88);stroke-width:4px}
+.cmt.c-blue .dot{stroke:var(--blue)}.cmt.c-gold .dot{stroke:var(--gold)}
+.cmt.c-cyan .dot{stroke:var(--cyan)}.cmt.c-white .dot{stroke:rgba(232,238,249,.7)}
+.cmt.on .dot{stroke-width:2}
+.cmt.on.c-blue .dot{fill:rgba(77,141,255,.9)}
+.cmt.on.c-gold .dot{fill:rgba(245,196,81,.9)}
+.cmt.on.c-cyan .dot{fill:rgba(46,230,214,.9)}
+.cmt.on.c-white .dot{fill:rgba(232,238,249,.85)}
+.cmt.on .tm,.cmt.on .tx{opacity:1}
+.cmt.done .dot{fill:rgba(245,196,81,.9);stroke:var(--gold)}
+.etag{fill:var(--gold);font:11px var(--mono);text-anchor:middle;animation:etag 1.9s ease forwards;paint-order:stroke;stroke:rgba(7,13,26,.9);stroke-width:4px}
+@keyframes etag{0%{opacity:0;transform:translateY(6px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+footer{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:18px;padding:0 24px;border-top:1px solid rgba(255,255,255,.07);background:rgba(7,13,26,.72);backdrop-filter:blur(8px);z-index:6}
+#log{font:11.5px var(--mono);color:var(--mid);flex:1;line-height:1.5;overflow:hidden;height:54px}
+#log b{color:var(--gold);font-weight:400}
+#clock{font:12px var(--mono);color:var(--cyan);min-width:128px;text-align:right}
+#replay{font:12px var(--mono);color:var(--text);background:rgba(77,141,255,.14);border:1px solid rgba(77,141,255,.45);border-radius:9px;padding:7px 16px;cursor:pointer}
+#replay:hover{background:rgba(77,141,255,.26)}
+</style>
+</head>
+<body>
+<div class="topblock">
+ <div class="toprow">
+  <h1>候选 D · 分支流图</h1><span class="tag">SAMPLE</span>
+  <span class="cap">Git 图式编排 · 分叉 = 并行 · 汇入 = 传递 · 节点 = 事件</span>
+  <span class="note">样张 · 未并入主方案 · 自动播放 1 遍</span>
+ </div>
+ <div class="lanes">
+  <span class="lh"><i style="background:var(--blue)"></i>天权 · 编排 <em id="ls0">待命</em></span>
+  <span class="lh"><i style="background:var(--gold)"></i>态势 · 并行 <em id="ls1">待命</em></span>
+  <span class="lh"><i style="background:var(--cyan)"></i>核查 · 交叉 <em id="ls2">待命</em></span>
+  <span class="lh"><i style="background:rgba(232,238,249,.75)"></i>报告 · 汇总 <em id="ls3">待命</em></span>
+ </div>
+</div>
+<div class="stage">
+<svg id="svg" viewBox="50 40 940 700" preserveAspectRatio="xMidYMid meet">
+ <defs>
+  <filter id="glow" x="-120%" y="-120%" width="340%" height="340%">
+   <feGaussianBlur stdDeviation="3" result="b"/>
+   <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+ </defs>
+ <line class="guide" x1="140" y1="40" x2="140" y2="740"/>
+ <line class="guide" x1="380" y1="40" x2="380" y2="740"/>
+ <line class="guide" x1="520" y1="40" x2="520" y2="740"/>
+ <line class="guide" x1="660" y1="40" x2="660" y2="740"/>
+ <g id="ruler"></g>
+
+ <path class="lane" id="m_main" d="M140,70 V730"/>
+ <path class="lane" id="b1" d="M140,201 C 250,201 320,214 380,232 L380,430"/>
+ <path class="lane" id="b2" d="M140,206 C 300,206 520,222 660,246 L660,571"/>
+ <path class="lane" id="b3" d="M140,328 C 300,328 430,340 520,354 L520,646"/>
+ <path class="mg" id="mg1" d="M380,317 C 430,317 470,322 520,330"/>
+ <path class="mg" id="mg2" d="M660,344 C 610,344 565,336 520,331"/>
+ <path class="mg" id="mg3" d="M380,436 C 470,470 580,520 660,549"/>
+ <path class="mg" id="mg4" d="M520,646 C 400,646 240,662 140,682"/>
+ <circle class="pulse" id="pd_mg1" r="4.5" fill="#F5C451" filter="url(#glow)" cx="-9999" cy="-9999">
+   <animateMotion begin="indefinite" dur="0.7s"><mpath href="#mg1"/></animateMotion></circle>
+ <circle class="pulse" id="pd_mg2" r="4.5" fill="#F5C451" filter="url(#glow)" cx="-9999" cy="-9999">
+   <animateMotion begin="indefinite" dur="0.7s"><mpath href="#mg2"/></animateMotion></circle>
+ <circle class="pulse" id="pd_mg3" r="4.5" fill="#F5C451" filter="url(#glow)" cx="-9999" cy="-9999">
+   <animateMotion begin="indefinite" dur="0.7s"><mpath href="#mg3"/></animateMotion></circle>
+ <circle class="pulse" id="pd_mg4" r="4.5" fill="#F5C451" filter="url(#glow)" cx="-9999" cy="-9999">
+   <animateMotion begin="indefinite" dur="0.8s"><mpath href="#mg4"/></animateMotion></circle>
+
+ <circle class="fork" id="fd1" cx="140" cy="201" r="3.2"/>
+ <circle class="fork" id="fd2" cx="140" cy="206" r="3.2"/>
+ <circle class="fork" id="fd3" cx="140" cy="328" r="3.2"/>
+
+ <g class="cmt c-blue" id="e_u" transform="translate(140,101)"><circle class="dot" r="5"/>
+   <text class="tm" x="14" y="-4">0.2s</text><text class="tx" x="14" y="12">指令接入 · 朝阳商圈 7 日警情</text></g>
+ <g class="cmt c-blue" id="e_a" transform="translate(140,136)"><circle class="dot" r="5"/>
+   <text class="tm" x="14" y="-4">0.9s</text><text class="tx" x="14" y="12">受理 · 组建 4 智能体小组</text></g>
+ <g class="cmt c-gold" id="e_s1" transform="translate(380,247)"><circle class="dot" r="5"/>
+   <text class="tm" x="-14" y="-4" text-anchor="end">2.9s</text><text class="tx" x="-14" y="12" text-anchor="end">Skill「警情文本解析」</text></g>
+ <g class="cmt c-cyan" id="e_c1" transform="translate(660,263)"><circle class="dot" r="5"/>
+   <text class="tm" x="14" y="-4">3.2s</text><text class="tx" x="14" y="12">装载规则集 v2.3</text></g>
+ <g class="cmt c-white" id="e_r1" transform="translate(520,330)"><circle class="dot" r="5"/>
+   <text class="tm" x="-14" y="-4" text-anchor="end">4.2s</text><text class="tx" x="-14" y="12" text-anchor="end">← 逐日要素 ×7</text></g>
+ <g class="cmt c-cyan" id="e_c2" transform="translate(660,344)"><circle class="dot" r="5"/>
+   <text class="tm" x="14" y="-4">4.7s</text><text class="tx" x="14" y="12">→ 报告 · 校验基线</text></g>
+ <g class="cmt c-gold" id="e_s2" transform="translate(380,392)"><circle class="dot" r="5"/>
+   <text class="tm" x="-14" y="-4" text-anchor="end">5.6s</text><text class="tx" x="-14" y="12" text-anchor="end">SQL 聚合 ✓ 41·32·23</text></g>
+ <g class="cmt c-gold" id="e_s3" transform="translate(380,430)"><circle class="dot" r="5"/>
+   <text class="tm" x="-14" y="-4" text-anchor="end">6.3s</text><text class="tx" x="-14" y="12" text-anchor="end">态势完成 ✓</text></g>
+ <g class="cmt c-cyan" id="e_c3" transform="translate(660,549)"><circle class="dot" r="5"/>
+   <text class="tm" x="14" y="-4">8.5s</text><text class="tx" x="14" y="12">交叉验证 3/3 ✓</text></g>
+ <g class="cmt c-cyan" id="e_c4" transform="translate(660,571)"><circle class="dot" r="5"/>
+   <text class="tm" x="14" y="-4">8.9s</text><text class="tx" x="14" y="12">核查完成 ✓</text></g>
+ <g class="cmt c-white" id="e_r2" transform="translate(520,613)"><circle class="dot" r="5"/>
+   <text class="tm" x="-14" y="-4" text-anchor="end">9.7s</text><text class="tx" x="-14" y="12" text-anchor="end">《朝阳近 7 日态势研判》</text></g>
+ <g class="cmt c-gold" id="e_f" transform="translate(140,682)"><circle class="dot" r="6" filter="url(#glow)"/>
+   <text class="tm" x="16" y="-5">10.3s</text><text class="tx" x="16" y="13">全链路闭环 · 11.3s + 人工确认</text></g>
+</svg>
+</div>
+<footer>
+ <div id="log"><div style="opacity:.5">事件流即将自动播放 · 全程 11.3s</div></div>
+ <div id="clock">T+0.0s</div>
+ <button id="replay">↺ 重放</button>
+</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var NS='http://www.w3.org/2000/svg';
+var timers=[],t0=0,progTimer=null;
+
+/* 时间刻度 */
+(function(){var g=$('ruler');
+ for(var s=0;s<=10;s+=2){var y=90+(s/11.3)*600;
+  var ln=document.createElementNS(NS,'line');
+  ln.setAttribute('x1',96);ln.setAttribute('x2',108);ln.setAttribute('y1',y);ln.setAttribute('y2',y);
+  ln.setAttribute('class','rline');g.appendChild(ln);
+  var tx=document.createElementNS(NS,'text');
+  tx.setAttribute('x',88);tx.setAttribute('y',y+3);tx.setAttribute('text-anchor','end');
+  tx.setAttribute('class','rtxt');tx.textContent=s+'s';g.appendChild(tx);}})();
+
+function lane(id,cls){$(id).setAttribute('class','lane on '+cls);}
+function laneDone(id,cls){$(id).setAttribute('class','lane done '+cls);}
+function flyDot(dot,path,dur,done){var s=performance.now();
+  (function step(now){var k=Math.min(1,(now-s)/dur);
+    var pt=path.getPointAtLength(k*path.getTotalLength());
+    dot.setAttribute('cx',pt.x.toFixed(1));dot.setAttribute('cy',pt.y.toFixed(1));
+    if(k<1)requestAnimationFrame(step);else if(done)done();})(s);}
+function mgHot(id,pid){var p=$(id);p.classList.remove('settle');p.classList.add('hot');
+  var c=$(pid);c.classList.add('fly');
+  flyDot(c,p,700,function(){c.classList.remove('fly');p.classList.remove('hot');p.classList.add('settle');});}
+function cmt(id){$(id).classList.add('on');}
+function fork(id,color){var f=$(id);f.setAttribute('fill',color);f.setAttribute('stroke',color);}
+function ls(i,t){$('ls'+i).textContent=t;}
+function etag(x,y,txt){var t=document.createElementNS(NS,'text');
+  t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('class','etag');t.textContent=txt;
+  $('svg').appendChild(t);setTimeout(function(){t.remove();},1950);}
+function log(s){var el=$('log'),d=document.createElement('div');
+  d.innerHTML='<b>T+'+Math.min(11.3,(performance.now()-t0)/1000).toFixed(1)+'s</b> '+s;
+  el.insertBefore(d,el.firstChild);while(el.children.length>3)el.lastChild.remove();}
+
+var EV=[
+ [200,function(){log('指令接入 · 整合朝阳商圈近 7 日警情 · 输出态势研判');}],
+ [850,function(){lane('m_main','c-blue');cmt('e_u');cmt('e_a');ls(0,'编排中');
+   log('天权受理 · 组建协同小组 <b>BJGA-T-1221</b>');}],
+ [2050,function(){lane('b1','c-gold');fork('fd1','#F5C451');ls(1,'运行中');
+   log('态势组 · 并行启动 · 拉取多源数据');}],
+ [2150,function(){lane('b2','c-cyan');fork('fd2','#2EE6D6');ls(2,'运行中');}],
+ [2900,function(){cmt('e_s1');log('态势组 · 调用 Skill「警情文本解析」');}],
+ [3200,function(){cmt('e_c1');log('核查组 · 装载一致性规则集 v2.3');}],
+ [4200,function(){mgHot('mg1','pd_mg1');cmt('e_r1');lane('b3','c-white');fork('fd3','rgba(232,238,249,.7)');
+   ls(3,'接收要素');etag(455,306,'态势→报告 · ×7');log('态势组 → 报告组 · 传递逐日要素序列 ×7');}],
+ [4700,function(){mgHot('mg2','pd_mg2');cmt('e_c2');etag(590,330,'核查→报告 · 基线');
+   log('核查组 → 报告组 · 传递校验基线');}],
+ [5600,function(){cmt('e_s2');log('态势组 · 热点点位 SQL 聚合完成');}],
+ [6300,function(){cmt('e_s3');laneDone('b1','c-gold');ls(1,'已完成 ✓');}],
+ [7400,function(){mgHot('mg3','pd_mg3');etag(530,492,'态势→核查 · ×12');
+   log('态势组 → 核查组 · 传递聚合结果 ×12');}],
+ [8500,function(){cmt('e_c3');log('核查组 · 交叉验证 3/3 通过');}],
+ [8900,function(){cmt('e_c4');laneDone('b2','c-cyan');ls(2,'已完成 ✓');}],
+ [9100,function(){ls(3,'生成报告中');}],
+ [9700,function(){cmt('e_r2');log('报告组 · 报告产出 · 待人工确认');}],
+ [10300,function(){laneDone('b3','c-white');laneDone('m_main','c-blue');ls(3,'已完成 ✓');ls(0,'闭环 ✓');
+   mgHot('mg4','pd_mg4');cmt('e_f');
+   log('全链路闭环 <b>11.3s</b> · 待人工确认推送');}]
+];
+
+function reset(){timers.forEach(clearTimeout);timers=[];
+  ['m_main','b1','b2','b3'].forEach(function(id){$(id).setAttribute('class','lane');});
+  ['mg1','mg2','mg3','mg4'].forEach(function(id){$(id).setAttribute('class','mg');});
+  document.querySelectorAll('.pulse').forEach(function(p){p.classList.remove('fly');});
+  document.querySelectorAll('.cmt').forEach(function(c){c.classList.remove('on');});
+  document.querySelectorAll('.etag').forEach(function(e){e.remove();});
+  ['fd1','fd2','fd3'].forEach(function(id){var f=$(id);f.setAttribute('fill','#0B1526');f.setAttribute('stroke','rgba(255,255,255,.3)');});
+  ['ls0','ls1','ls2','ls3'].forEach(function(id){$(id).textContent='待命';});
+  clearInterval(progTimer);$('log').innerHTML='';}
+function play(){reset();t0=performance.now();
+  progTimer=setInterval(function(){var s=Math.min(11.3,(performance.now()-t0)/1000);
+    $('clock').textContent='T+'+s.toFixed(1)+'s'+(s>=11.3?' · 已闭环':'');},100);
+  EV.forEach(function(e){timers.push(setTimeout(e[1],e[0]));});}
+$('replay').addEventListener('click',play);
+setTimeout(play,700);
+</script>
+</body>
+</html>
