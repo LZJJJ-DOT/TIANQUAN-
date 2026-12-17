@@ -394,6 +394,65 @@
   .hd-voice{margin-top:auto;padding:10px 11px;border-radius:10px;background:rgba(77,141,255,.08);
     border:1px solid rgba(77,141,255,.25);font-size:11px;color:var(--text-mid);line-height:1.6}
   .hd-voice b{color:var(--gold)}
+
+  /* ══════════ 08 多智能体指挥中心交互演示 ══════════ */
+  .cc{margin-top:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .cc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cc-agents{display:flex;gap:8px;flex-wrap:wrap}
+  .cc-agent{display:flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;
+    font-size:12px;color:var(--text-mid);border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .cc-agent .dot{background:var(--text-dim)}
+  .cc-agent.run{color:var(--cyan);border-color:rgba(46,230,214,.35)}
+  .cc-agent.run .dot{background:var(--cyan);box-shadow:0 0 7px var(--cyan);animation:pulse 1.1s infinite}
+  .cc-agent.done{color:var(--ok);border-color:rgba(61,220,151,.3)}
+  .cc-agent.done .dot{background:var(--ok)}
+  .cc-ctrl{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .cc-btn{padding:5px 14px;border-radius:8px;font-size:12px;cursor:pointer;border:1px solid var(--line-strong);
+    background:rgba(255,255,255,.04);color:var(--text-mid);user-select:none}
+  .cc-btn:hover{color:var(--text-hi)}
+  .cc-btn.primary{background:linear-gradient(135deg,var(--blue-deep),var(--blue));color:#fff;
+    border-color:transparent;box-shadow:0 2px 12px rgba(43,95,219,.4)}
+  .cc-speed{font-family:var(--mono);font-size:11px;color:var(--gold);min-width:40px;text-align:center}
+  .cc-main{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;min-height:460px}
+  .cc-chat{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+    padding:14px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+  .cc-flow{position:relative;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.02);overflow:hidden}
+  .cc-flow .fl-tag{position:absolute;left:12px;top:10px;font-size:11px;color:var(--cyan);
+    letter-spacing:.1em;z-index:1}
+  .cc-flow svg.edges{position:absolute;inset:0;width:100%;height:100%}
+  .cc-chat .msg{animation:ccin .3s cubic-bezier(.21,1.02,.73,1) both}
+  @keyframes ccin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .typing{display:inline-flex;gap:4px;padding:11px 14px}
+  .typing i{width:5px;height:5px;border-radius:50%;background:var(--text-dim);animation:tydot 1.1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}
+  .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes tydot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+  .mini-data{margin-top:9px;padding:10px 12px;border-radius:10px;background:rgba(46,230,214,.05);
+    border:1px solid rgba(46,230,214,.25)}
+  .mini-data .md-h{font-size:11px;color:var(--cyan);font-family:var(--mono);margin-bottom:6px}
+  .mini-data .md-r{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-mid);padding:2.5px 0}
+  .mini-data .md-r .b{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+  .mini-data .md-r .b i{display:block;height:100%;border-radius:4px;
+    background:linear-gradient(90deg,var(--blue-deep),var(--cyan))}
+  .mini-data .md-r .v{font-family:var(--mono);font-size:10.5px;color:var(--text-dim);width:44px;text-align:right}
+  .mini-check{margin-top:9px;padding:10px 12px;border-radius:10px;background:rgba(61,220,151,.05);
+    border:1px solid rgba(61,220,151,.25);font-size:11.5px;color:var(--text-mid)}
+  .mini-check .mc-t{font-size:11px;color:var(--ok);font-family:var(--mono);margin-bottom:6px}
+  .mini-check .mc-r{display:flex;justify-content:space-between;padding:2.5px 0}
+  .mini-check .mc-r b{color:var(--ok);font-weight:500;font-family:var(--mono);font-size:10.5px}
+  .mini-report{margin-top:9px;padding:11px 12px;border-radius:10px;background:rgba(245,196,81,.06);
+    border:1px solid rgba(245,196,81,.32)}
+  .mini-report .mr-t{font-size:12.5px;color:var(--gold-soft);font-weight:600}
+  .mini-report .mr-s{font-size:10.5px;color:var(--text-dim);font-family:var(--mono);margin:3px 0 7px}
+  .mini-report .r-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-mid);
+    margin-top:5px}
+  .mini-report .r-row span:last-child{font-family:var(--mono);color:var(--text-hi)}
+  .mini-report .r-acts{display:flex;gap:8px;margin-top:10px}
+  .btn.sm{padding:4px 13px;font-size:11.5px}
+  .cc-sysmsg{text-align:center;font-size:11px;color:var(--text-dim);font-family:var(--mono);
+    padding:6px 0;animation:ccin .3s both}
+  .cc-sysmsg b{color:var(--gold);font-weight:500}
 </style>
 </head>
 <body>
@@ -740,8 +799,44 @@
     </div>
   </div>
 
+  <!-- ═══════ 8 多智能体指挥中心交互演示 ═══════ -->
+  <div class="sec-title"><span class="no">08</span><h2>多智能体指挥中心 · 交互演示（核心场景）</h2></div>
+  <p class="sec-desc">左=群聊流：打字指示器 → 卡片流入 → <b>人工确认按钮可真点</b>（确认推送 / 调整修改，两条分支都能闭环）；右=执行图实时染色（青色辉光=运行中，流动虚线=激活边）。滚动到此处自动播放一次，支持重放与调速。这同时是正式版 CommandCenter 暗色重绘的设计稿——真实实现将复用现有 useTaskPlayback 剧本引擎，只换投影层。</p>
+  <div class="cc glass">
+    <div class="cc-top">
+      <div class="cc-agents" id="ccAgents">
+        <span class="cc-agent"><span class="dot"></span>意图理解</span>
+        <span class="cc-agent"><span class="dot"></span>态势研判</span>
+        <span class="cc-agent"><span class="dot"></span>核查校验</span>
+        <span class="cc-agent"><span class="dot"></span>报告生成</span>
+      </div>
+      <div class="cc-ctrl">
+        <span class="cc-speed" id="ccSpeed">1x</span>
+        <span class="cc-btn" id="ccSpeedBtn">调速</span>
+        <span class="cc-btn primary" id="ccPlay">▶ 播放演示</span>
+      </div>
+    </div>
+    <div class="cc-main">
+      <div class="cc-chat" id="ccChat"></div>
+      <div class="cc-flow">
+        <span class="fl-tag">执行图 · LIVE</span>
+        <svg class="edges">
+          <path id="ce13" class="edge-idle" d=""/>
+          <path id="ce23" class="edge-idle" d=""/>
+          <path id="ce34" class="edge-idle" d=""/>
+          <path id="ce45" class="edge-idle" d=""/>
+        </svg>
+        <div class="fnode waiting" id="cn1" style="left:1%;top:2%;width:30%"><div class="fn-t"><i></i>意图理解</div><div class="fn-s">TIANQUAN · QUEUED</div></div>
+        <div class="fnode waiting" id="cn2" style="left:1%;top:68%;width:30%"><div class="fn-t"><i></i>数据融合检索</div><div class="fn-s">FDE · QUEUED</div></div>
+        <div class="fnode waiting" id="cn3" style="left:35%;top:35%;width:30%"><div class="fn-t"><i></i>多源并行研判</div><div class="fn-s">AGENT ×3 · QUEUED</div></div>
+        <div class="fnode waiting" id="cn4" style="left:69%;top:2%;width:30%"><div class="fn-t"><i></i>报告生成</div><div class="fn-s">SKILL · QUEUED</div></div>
+        <div class="fnode waiting" id="cn5" style="left:69%;top:68%;width:30%"><div class="fn-t"><i></i>人工确认</div><div class="fn-s">L3 · WAITING</div></div>
+      </div>
+    </div>
+  </div>
+
   <footer>
-    <span>天权 · 深空指挥舱 视觉方案 v1.2 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
+    <span>天权 · 深空指挥舱 视觉方案 v1.3 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
     <span class="mono">BUILD 2026-12-17</span>
   </footer>
 </main>
@@ -1313,6 +1408,149 @@ document.getElementById('micBtn').addEventListener('click',async function(){
     raf=requestAnimationFrame(frame);
     /* 初始演示：自动聚焦海淀区 */
     setTimeout(()=>{sel=D.find(d=>d.name==='海淀区')||null;update();},1800);
+})();
+
+/* ═══════════════ 08 指挥中心交互演示（迷你剧本引擎） ═══════════════ */
+(function(){
+  const chat=document.getElementById('ccChat');if(!chat)return;
+  const playBtn=document.getElementById('ccPlay'),speedBtn=document.getElementById('ccSpeedBtn'),
+        speedEl=document.getElementById('ccSpeed');
+  const agents=[...document.querySelectorAll('#ccAgents .cc-agent')];
+  let SPEED=1,timers=[],done=false,typingEl=null;
+
+  const AVA={1:['态','linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206'],
+             2:['查','linear-gradient(135deg,#0E7A5A,var(--ok))'],
+             3:['报','linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206']};
+  function scroll(){chat.scrollTop=chat.scrollHeight;}
+  function addUser(t){chat.insertAdjacentHTML('beforeend',
+    '<div class="msg user"><div class="ma" style="background:linear-gradient(135deg,#1A42A8,#4D8DFF)">张</div><div class="mb">'+t+'</div></div>');scroll();}
+  function addSys(t){chat.insertAdjacentHTML('beforeend','<div class="cc-sysmsg">'+t+'</div>');scroll();}
+  function addTyping(i){const [ch,bg]=AVA[i];
+    const el=document.createElement('div');el.className='msg agent';
+    el.innerHTML='<div class="ma" style="background:'+bg+'">'+ch+'</div><div class="mb"><div class="typing"><i></i><i></i><i></i></div></div>';
+    chat.appendChild(el);typingEl=el;scroll();}
+  function resolve(i,html){if(typingEl){typingEl.remove();typingEl=null;}
+    const [ch,bg]=AVA[i];
+    chat.insertAdjacentHTML('beforeend',
+      '<div class="msg agent"><div class="ma" style="background:'+bg+'">'+ch+'</div><div class="mb"><div class="who" style="font-size:11px;color:var(--gold);margin-bottom:4px">'
+      +['','态势研判 · 并行执行','核查校验 · 交叉验证','报告生成'][i]+'</div>'+html+'</div></div>');scroll();}
+  function st(id,s){const el=document.getElementById(id);if(!el)return;
+    el.className='fnode '+s;
+    const sub=el.querySelector('.fn-s');
+    if(s==='running')sub.textContent=sub.textContent.split(' · ')[0]+' · RUNNING';
+    if(s==='done')sub.textContent=sub.textContent.split(' · ')[0]+' · ✓';}
+  function edge(id,flag){const el=document.getElementById(id);if(el)el.setAttribute('class',flag?'edge-live':'edge-idle');}
+  function ag(i,s){agents[i].className='cc-agent'+(s?' '+s:'');}
+  function reset(){
+    timers.forEach(clearTimeout);timers=[];typingEl=null;done=false;
+    chat.innerHTML='';playBtn.textContent='▶ 播放演示';
+    agents.forEach(a=>a.className='cc-agent');
+    ['cn1','cn2','cn3','cn4','cn5'].forEach(id=>{const el=document.getElementById(id);el.className='fnode waiting';
+      const sub=el.querySelector('.fn-s');
+      sub.textContent=sub.textContent.split(' · ')[0]+' · QUEUED';});
+    ['ce13','ce23','ce34','ce45'].forEach(id=>edge(id,false));
+  }
+  function schedule(steps){
+    let acc=0;
+    steps.forEach(s=>{acc+=s[0];timers.push(setTimeout(()=>{try{s[1]()}catch(e){console.warn(e)}},acc*SPEED));});
+    timers.push(setTimeout(()=>{done=true;playBtn.textContent='↺ 重放';},acc*SPEED+400));
+  }
+  const SKILL='<div class="mini-skill"><b>Skill · 警情文本解析</b>'
+    +'<div class="step ok" data-s="0"><i>✓</i>接警文本结构化解析</div>'
+    +'<div class="step ok" data-s="1"><i>✓</i>警情类型体系分类</div>'
+    +'<div class="step run" data-s="2"><i>·</i>关键要素抽取与聚合</div>'
+    +'<div class="step wait" data-s="3"><i>·</i>商圈时段热力对比</div></div>';
+  const DATA='<div class="mini-data"><div class="md-h">SQL · 近7日朝阳区接报聚合</div>'
+    +'<div class="md-r"><span style="width:52px">三里屯</span><div class="b"><i style="width:82%"></i></div><span class="v">41 起</span></div>'
+    +'<div class="md-r"><span style="width:52px">国贸</span><div class="b"><i style="width:64%"></i></div><span class="v">32 起</span></div>'
+    +'<div class="md-r"><span style="width:52px">望京</span><div class="b"><i style="width:45%"></i></div><span class="v">23 起</span></div>'
+    +'<div class="md-r"><span style="width:52px">双井</span><div class="b"><i style="width:30%"></i></div><span class="v">15 起</span></div></div>';
+  const CHECK='<div class="mini-check"><div class="mc-t">CONSISTENCY · 3/3 通过</div>'
+    +'<div class="mc-r"><span>数据源口径一致</span><b>PASS</b></div>'
+    +'<div class="mc-r"><span>时段交叉验证</span><b>PASS</b></div>'
+    +'<div class="mc-r"><span>结论置信度 92%</span><b>PASS</b></div></div>';
+  const REPORT='<div class="mini-report"><div class="mr-t">《朝阳商圈近 7 日态势研判》</div>'
+    +'<div class="mr-s">REPORT · BJGA-R-1221 · 演示数据</div>'
+    +'<div class="r-row"><span>晚间 19-22 时为高发窗口</span><span class="mono">占 63%</span></div>'
+    +'<div class="r-row"><span>聚集类警情环比上升</span><span class="mono" style="color:var(--danger)">+18%</span></div>'
+    +'<div class="r-row"><span>建议周末增援点位</span><span>3 处</span></div>'
+    +'<div class="r-acts"><span class="btn gold sm" data-act="push">确认推送</span><span class="btn ghost sm" data-act="revise">调整修改</span></div></div>';
+
+  function bindReport(){
+    const acts=chat.querySelectorAll('[data-act]');
+    acts.forEach(b=>b.addEventListener('click',()=>{
+      if(b.dataset.act==='push'){
+        addSys('✓ 报告已推送至指挥群 · 全链路闭环 <b>14.2s</b>');
+      }else{
+        addSys('收到修订意见 · 报告组重新生成中 <b>…</b>');
+        timers.push(setTimeout(()=>addSys('✓ 修订版已重新推送 · 全链路闭环'),1200*SPEED));
+      }
+      acts.forEach(x=>{x.style.pointerEvents='none';x.style.opacity=.45;});
+      st('cn5','done');ag(3,'done');
+    },{once:false}));
+  }
+  function play(){
+    if(done){reset();}
+    schedule([
+      [300,()=>addUser('整合近 7 天朝阳商圈警情数据，输出态势研判报告')],
+      [700,()=>addSys('天权受理 · 自动组建 4 智能体协同小组 · <b>BJGA-T-1221</b>')],
+      [300,()=>{st('cn1','running');ag(0,'run');}],
+      [850,()=>{st('cn1','done');ag(0,'done');edge('ce13',true);}],
+      [250,()=>{st('cn2','running');ag(1,'run');}],
+      [900,()=>{st('cn2','done');edge('ce23',true);}],
+      [250,()=>{st('cn3','running');addTyping(1);}],
+      [750,()=>resolve(1,'4 源数据并行拉取完成，逐日要素解析中。'+SKILL)],
+      [900,()=>{const c=chat.querySelector('[data-s="2"]');
+        if(c){c.className='step ok';c.querySelector('i').textContent='✓';}
+        const d=chat.querySelector('[data-s="3"]');
+        if(d){d.className='step run';}}],
+      [800,()=>{const d=chat.querySelector('[data-s="3"]');
+        if(d){d.className='step ok';d.querySelector('i').textContent='✓';}
+        resolve(1,'热点点位聚合完毕。'+DATA);}],
+      [800,()=>{st('cn3','done');ag(1,'done');edge('ce34',true);
+        st('cn4','running');ag(2,'run');addTyping(2);}],
+      [900,()=>resolve(2,'交叉验证完成，结论一致。'+CHECK)],
+      [700,()=>{st('cn4','done');ag(2,'done');edge('ce45',true);
+        st('cn4','done');ag(3,'run');addTyping(3);}],
+      [900,()=>resolve(3,REPORT)],
+      [500,()=>{st('cn4','done');bindReport();
+        addSys('L3 高影响操作 · 等待人工确认（下方按钮可真点）');}],
+    ]);
+  }
+  playBtn.addEventListener('click',play);
+  speedBtn.addEventListener('click',()=>{
+    SPEED=SPEED===1?2:SPEED===2?4:1;
+    speedEl.textContent=SPEED+'x';
+  });
+
+  /* 执行图连线：按节点实际渲染位置画平滑贝塞尔（对齐 xyflow 行为） */
+  const flowBox=document.querySelector('.cc-flow'),edgeSvg=flowBox.querySelector('svg.edges');
+  function drawEdges(){
+    const fr=flowBox.getBoundingClientRect();
+    edgeSvg.setAttribute('viewBox','0 0 '+fr.width+' '+fr.height);
+    const R=id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();
+      return{l:r.left-fr.left,t:r.top-fr.top,w:r.width,h:r.height};};
+    const curve=(id,x1,y1,x2,y2)=>{
+      const mx=(x1+x2)/2;
+      document.getElementById(id).setAttribute('d',
+        'M '+x1.toFixed(1)+' '+y1.toFixed(1)+' C '+mx.toFixed(1)+' '+y1.toFixed(1)+', '+mx.toFixed(1)+' '+y2.toFixed(1)+', '+x2.toFixed(1)+' '+y2.toFixed(1));
+    };
+    const n1=R('cn1'),n2=R('cn2'),n3=R('cn3'),n4=R('cn4'),n5=R('cn5');
+    curve('ce13',n1.l+n1.w,n1.t+n1.h*.4,n3.l,n3.t+n3.h*.35);
+    curve('ce23',n2.l+n2.w,n2.t+n2.h*.35,n3.l,n3.t+n3.h*.65);
+    curve('ce34',n3.l+n3.w,n3.t+n3.h*.5,n4.l,n4.t+n4.h*.7);
+    const x4=n4.l+n4.w*.5;
+    document.getElementById('ce45').setAttribute('d',
+      'M '+x4.toFixed(1)+' '+(n4.t+n4.h).toFixed(1)
+      +' C '+x4.toFixed(1)+' '+(n4.t+n4.h+22).toFixed(1)+', '+x4.toFixed(1)+' '+(n5.t-22).toFixed(1)+', '+x4.toFixed(1)+' '+n5.t.toFixed(1));
+  }
+  drawEdges();
+  addEventListener('resize',drawEdges);
+  setTimeout(drawEdges,60);
+
+  new IntersectionObserver((es,ob)=>{
+    es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>{if(!done&&chat.children.length===0)play();},600);ob.disconnect();}});
+  },{threshold:.35}).observe(document.querySelector('.cc'));
 })();
 </script>
 </body>
