@@ -457,8 +457,6 @@
   /* v1.4 增补：事件流实时投影 */
   .cc-main{grid-template-columns:1.42fr 1fr}
   .cc-flow{min-height:480px}
-  #fxSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-  #ccFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
   .fnode .fn-act{margin-top:6px;font-size:10px;color:var(--cyan);font-family:var(--mono);
     height:13px;line-height:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
     opacity:0;transition:opacity .25s}
@@ -497,7 +495,7 @@
   .cc-signals div span{color:var(--cyan);margin-right:7px}
   .caret{color:var(--gold);animation:pulse .8s infinite;margin-left:1px}
   /* v1.4.1 增补：固定高度 + 链路画布缩放 */
-  .cc-main{height:560px;min-height:0}
+  .cc-main{height:560px;min-height:0;grid-template-columns:1fr}
   .cc-flow{overflow:hidden}
   .flow-inner{position:absolute;inset:0;transform-origin:50% 50%}
   .flow-zoom{position:absolute;right:10px;top:8px;z-index:6;display:flex;gap:6px}
@@ -852,9 +850,9 @@
     </div>
   </div>
 
-  <!-- ═══════ 8 多智能体指挥中心 · 事件流实时投影（v1.4 重制） ═══════ -->
-  <div class="sec-title"><span class="no">08</span><h2>多智能体指挥中心 · 事件流实时投影</h2></div>
-  <p class="sec-desc">链路画布为主视角：<b>发光粒子 = 真实调用事件</b>（蓝=任务派发 / 青=数据回流 / 金=结果传递），节点内部实时活动（工具徽标浮现 + 微进度条），agent 发言逐字流式，多智能体<b>并行</b>推进；过程事件折叠于聊天底部（点击展开）。顶部时间轴刻下每个事件。滚动到此处自动播放，可调速重放。</p>
+  <!-- ═══════ 8 多智能体指挥中心 · 群聊事件流 ═══════ -->
+  <div class="sec-title"><span class="no">08</span><h2>多智能体指挥中心 · 群聊事件流</h2></div>
+  <p class="sec-desc">事件流驱动的群聊演示：agent 发言<b>逐字流式</b>、Skill/SQL/报告卡片依次入场、<b>过程信令折叠于底部</b>（点击展开完整调用日志）、人工确认按钮可真点（两条分支都闭环）。顶部时间轴刻下每个事件。滚动到此处自动播放，可调速重放。</p>
   <div class="cc glass">
     <div class="cc-top">
       <div class="cc-agents" id="ccAgents">
@@ -871,31 +869,16 @@
     </div>
     <div class="cc-tl-wrap"><div class="cc-tl" id="ccTl"><i class="tl-cursor" id="ccCursor"></i></div></div>
     <div class="cc-main" id="ccMain">
-      <div class="cc-flow" id="ccFlow">
-        <span class="fl-tag">智能体调用链路 · LIVE</span>
-        <div class="flow-zoom"><span class="fz-btn" id="fzIn" title="放大">＋</span><span class="fz-btn" id="fzOut" title="缩小">－</span><span class="fz-btn" id="fzReset" title="重置">1:1</span></div>
-        <div class="flow-inner" id="ccFlowInner">
-        <svg class="edges" id="ccEdges"></svg>
-        <div class="fnode waiting" id="cn1" style="left:3%;top:2%;width:26%"><div class="fn-t"><i></i>天权 · 意图理解</div><div class="fn-s">ORCHESTRATOR · QUEUED</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
-        <div class="fnode waiting" id="cn2" style="left:3%;top:60%;width:26%"><div class="fn-t"><i></i>FDE · 数据融合</div><div class="fn-s">FDE DATA · STANDBY</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
-        <div class="fnode waiting" id="cn3" style="left:36%;top:14%;width:26%"><div class="fn-t"><i></i>态势研判 Agent</div><div class="fn-s">AGENT · QUEUED</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
-        <div class="fnode waiting" id="cn4" style="left:36%;top:58%;width:26%"><div class="fn-t"><i></i>核查校验 Agent</div><div class="fn-s">AGENT · QUEUED</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
-        <div class="fnode waiting" id="cn5" style="left:69%;top:14%;width:28%"><div class="fn-t"><i></i>报告生成 Agent</div><div class="fn-s">AGENT · QUEUED</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
-        <div class="fnode waiting" id="cn6" style="left:69%;top:58%;width:28%"><div class="fn-t"><i></i>人工确认</div><div class="fn-s">L3 · WAITING</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
-        </div>
-      </div>
       <div class="cc-chatwrap">
         <div class="cc-chat" id="ccChat"></div>
         <div class="cc-fold" id="ccFold">▸ 过程信令 · <b id="ccFoldN">0</b> 条</div>
         <div class="cc-signals" id="ccSignals"></div>
       </div>
-      <svg id="fxSvg"></svg>
-      <canvas id="ccFx"></canvas>
     </div>
   </div>
 
   <footer>
-    <span>天权 · 深空指挥舱 视觉方案 v1.4.2 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
+    <span>天权 · 深空指挥舱 视觉方案 v1.4.4 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
     <span class="mono">BUILD 2026-12-17</span>
   </footer>
 </main>
@@ -1469,27 +1452,20 @@ document.getElementById('micBtn').addEventListener('click',async function(){
     setTimeout(()=>{sel=D.find(d=>d.name==='海淀区')||null;update();},1800);
 })();
 
-/* ═══════════════ 08 指挥中心 · 事件流实时投影（v1.4） ═══════════════ */
+/* ═══════════════ 08 指挥中心 · 群聊事件流（链路画布已移除） ═══════════════ */
 (function(){
   const chat=document.getElementById('ccChat');if(!chat)return;
   const playBtn=document.getElementById('ccPlay'),speedBtn=document.getElementById('ccSpeedBtn'),
-        speedEl=document.getElementById('ccSpeed'),ccMain=document.getElementById('ccMain'),
-        flowBox=document.getElementById('ccFlow'),edgeSvg=document.getElementById('ccEdges'),
-        fx=document.getElementById('ccFx'),fxc=fx.getContext('2d'),
-        fxSvg=document.getElementById('fxSvg'),
+        speedEl=document.getElementById('ccSpeed'),
         fold=document.getElementById('ccFold'),foldN=document.getElementById('ccFoldN'),
         signals=document.getElementById('ccSignals'),
         tl=document.getElementById('ccTl'),cursor=document.getElementById('ccCursor');
   const agents=[...document.querySelectorAll('#ccAgents .cc-agent')];
-  const TOTAL=11200,SVGNS='http://www.w3.org/2000/svg';
-  const SUB0={cn1:'ORCHESTRATOR · QUEUED',cn2:'FDE DATA · STANDBY',cn3:'AGENT · QUEUED',cn4:'AGENT · QUEUED',cn5:'AGENT · QUEUED',cn6:'L3 · WAITING'};
-  const CHIP={cn1:0,cn3:1,cn4:2,cn5:3};
-  const EDGES=[['ce13','cn1','r','cn3','l',.30],['ce14','cn1','b','cn4','l',.35],
-               ['ce23','cn2','r','cn3','l',.62],['ce35','cn3','r','cn5','l',.30],
-               ['ce45','cn4','r','cn5','l',.62],['ce56','cn5','b','cn6','t',.5]];
+  const TOTAL=11200;
   let SPEED=1,clock=0,lastTs=null,playing=false,idx=0,done=false,awaiting=false;
-  let particles=[],pulses=[],nodeTimers={},stream=null,sigN=0,fxW=0,fxH=0,dpr=1;
-  const fxEdges={},timers=[];
+  let stream=null,sigN=0;
+  let rafId=null,loopTimer=null,workerTick=null;
+  const timers=[];
 
   const $=id=>document.getElementById(id);
   const AVA={1:['态','linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206'],
@@ -1497,46 +1473,14 @@ document.getElementById('micBtn').addEventListener('click',async function(){
              3:['报','linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206']};
   const WHO={1:'态势研判 · 并行执行',2:'核查校验 · 交叉验证',3:'报告生成'};
   function chatScroll(){chat.scrollTop=chat.scrollHeight;}
-  function mainRect(){return ccMain.getBoundingClientRect();}
-  function nodeCenter(id){const n=$(id),r=n.getBoundingClientRect(),m=mainRect();
-    return{x:r.left-m.left+r.width/2,y:r.top-m.top+r.height/2};}
-  function chatPoint(fy){const r=chat.getBoundingClientRect(),m=mainRect();
-    return{x:r.left-m.left+r.width*.45,y:r.top-m.top+r.height*(fy||.92)};}
-  function hexRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
 
-  /* ─── 节点 ─── */
-  function nodeRun(id,acts){
-    const el=$(id);el.className='fnode running';
-    el.querySelector('.fn-s').textContent=SUB0[id].split(' · ')[0]+' · RUNNING';
-    el.querySelector('.fn-act').textContent=acts[0];
-    const bar=el.querySelector('.fn-bar i');bar.style.width='4%';
-    if(CHIP[id]!==undefined)agents[CHIP[id]].className='cc-agent run';
-    let ai=0,w=4;
-    nodeTimers[id]=setInterval(()=>{
-      w=Math.min(92,w+3+Math.random()*8);bar.style.width=w+'%';
-      if(Math.random()<.5){ai=(ai+1)%acts.length;el.querySelector('.fn-act').textContent=acts[ai];}
-    },Math.max(240,620/SPEED));
-  }
-  function nodeDone(id,dur){
-    const el=$(id);clearInterval(nodeTimers[id]);
-    el.className='fnode done';
-    el.querySelector('.fn-s').textContent=SUB0[id].split(' · ')[0]+' · ✓';
-    el.querySelector('.fn-bar i').style.width='100%';
-    el.querySelector('.fn-act').textContent='✓ 完成 · '+dur;
-    if(CHIP[id]!==undefined)agents[CHIP[id]].className='cc-agent done';
-    const c=nodeCenter(id);pulses.push({x:c.x,y:c.y,t0:clock,c:[110,231,178]});
-  }
-  function badge(id,text){
-    const b=document.createElement('span');b.className='fn-badge';b.textContent=text;
-    $(id).appendChild(b);timers.push(setTimeout(()=>b.remove(),2100));
-  }
+  /* ─── Agent 链 ─── */
+  function chip(i,s){agents[i].className='cc-agent'+(s?' '+s:'');}
 
   /* ─── 聊天 ─── */
   function addUser(t){
     chat.insertAdjacentHTML('beforeend','<div class="msg user"><div class="ma" style="background:linear-gradient(135deg,#1A42A8,#4D8DFF)">张</div><div class="mb">'+t+'</div></div>');
     chatScroll();
-    const r=chat.lastElementChild.getBoundingClientRect(),m=mainRect();
-    return{x:r.right-m.left,y:r.top-m.top+r.height/2};
   }
   function addSys(t){chat.insertAdjacentHTML('beforeend','<div class="cc-sysmsg">'+t+'</div>');chatScroll();}
   function signal(t){
@@ -1544,42 +1488,38 @@ document.getElementById('micBtn').addEventListener('click',async function(){
     signals.insertAdjacentHTML('beforeend','<div><span>+'+(clock/1000).toFixed(1)+'s</span>'+t+'</div>');
     if(signals.classList.contains('open'))signals.scrollTop=signals.scrollHeight;
   }
-  function streamChat(i,text,flyFrom){
+  function streamChat(i,text){
     const ch=AVA[i][0],bg=AVA[i][1];
     const el=document.createElement('div');el.className='msg agent';
     el.innerHTML='<div class="ma" style="background:'+bg+'">'+ch+'</div><div class="mb"><div class="who" style="font-size:11px;color:var(--gold);margin-bottom:4px">'+WHO[i]+'</div><span class="stx"></span><span class="caret">▍</span></div>';
     chat.appendChild(el);chatScroll();
-    const r=el.getBoundingClientRect(),m=mainRect();
-    flyAcross(nodeCenter(flyFrom),{x:r.left-m.left-8,y:r.top-m.top+r.height/2},[245,196,81],600,null);
     stream={full:text,i:0,acc:0,el,
       tick(){this.i=Math.min(this.full.length,this.i+1+Math.floor(SPEED));
         el.querySelector('.stx').textContent=this.full.slice(0,this.i);chatScroll();
         if(this.i>=this.full.length){const c=el.querySelector('.caret');if(c)c.remove();stream=null;}}
     };
   }
-  function addCard(kind,nodeId){
-    flyAcross(nodeCenter(nodeId),chatPoint(.9),[245,196,81],560,()=>{
-      if(kind==='sql'){
-        chat.insertAdjacentHTML('beforeend',
-         '<div class="msg agent"><div class="ma" style="background:'+AVA[1][1]+'">'+AVA[1][0]+'</div><div class="mb"><div class="who" style="font-size:11px;color:var(--gold);margin-bottom:4px">'+WHO[1]+'</div>'
-         +'<div class="mini-data"><div class="md-h">SQL · 近7日朝阳区接报聚合</div>'
-         +'<div class="md-r"><span style="width:46px">三里屯</span><div class="b"><i style="width:82%"></i></div><span class="v">41 起</span></div>'
-         +'<div class="md-r"><span style="width:46px">国贸</span><div class="b"><i style="width:64%"></i></div><span class="v">32 起</span></div>'
-         +'<div class="md-r"><span style="width:46px">望京</span><div class="b"><i style="width:45%"></i></div><span class="v">23 起</span></div>'
-         +'<div class="md-r"><span style="width:46px">双井</span><div class="b"><i style="width:30%"></i></div><span class="v">15 起</span></div></div></div></div>');
-      }else{
-        chat.insertAdjacentHTML('beforeend',
-         '<div class="msg agent"><div class="ma" style="background:'+AVA[3][1]+'">'+AVA[3][0]+'</div><div class="mb"><div class="who" style="font-size:11px;color:var(--gold);margin-bottom:4px">'+WHO[3]+'</div>'
-         +'<div class="mini-report"><div class="mr-t">《朝阳商圈近 7 日态势研判》</div>'
-         +'<div class="mr-s">REPORT · BJGA-R-1221 · 演示数据</div>'
-         +'<div class="r-row"><span>晚间 19-22 时为高发窗口</span><span>占 63%</span></div>'
-         +'<div class="r-row"><span>聚集类警情环比上升</span><span style="color:var(--danger)">+18%</span></div>'
-         +'<div class="r-row"><span>建议周末增援点位</span><span>3 处</span></div>'
-         +'<div class="r-acts"><span class="btn gold sm" data-act="push">确认推送</span><span class="btn ghost sm" data-act="revise">调整修改</span></div></div></div></div>');
-        bindReport();
-      }
-      chatScroll();
-    });
+  function addCard(kind){
+    if(kind==='sql'){
+      chat.insertAdjacentHTML('beforeend',
+       '<div class="msg agent"><div class="ma" style="background:'+AVA[1][1]+'">'+AVA[1][0]+'</div><div class="mb"><div class="who" style="font-size:11px;color:var(--gold);margin-bottom:4px">'+WHO[1]+'</div>'
+       +'<div class="mini-data"><div class="md-h">SQL · 近7日朝阳区接报聚合</div>'
+       +'<div class="md-r"><span style="width:46px">三里屯</span><div class="b"><i style="width:82%"></i></div><span class="v">41 起</span></div>'
+       +'<div class="md-r"><span style="width:46px">国贸</span><div class="b"><i style="width:64%"></i></div><span class="v">32 起</span></div>'
+       +'<div class="md-r"><span style="width:46px">望京</span><div class="b"><i style="width:45%"></i></div><span class="v">23 起</span></div>'
+       +'<div class="md-r"><span style="width:46px">双井</span><div class="b"><i style="width:30%"></i></div><span class="v">15 起</span></div></div></div></div>');
+    }else{
+      chat.insertAdjacentHTML('beforeend',
+       '<div class="msg agent"><div class="ma" style="background:'+AVA[3][1]+'">'+AVA[3][0]+'</div><div class="mb"><div class="who" style="font-size:11px;color:var(--gold);margin-bottom:4px">'+WHO[3]+'</div>'
+       +'<div class="mini-report"><div class="mr-t">《朝阳商圈近 7 日态势研判》</div>'
+       +'<div class="mr-s">REPORT · BJGA-R-1221 · 演示数据</div>'
+       +'<div class="r-row"><span>晚间 19-22 时为高发窗口</span><span>占 63%</span></div>'
+       +'<div class="r-row"><span>聚集类警情环比上升</span><span style="color:var(--danger)">+18%</span></div>'
+       +'<div class="r-row"><span>建议周末增援点位</span><span>3 处</span></div>'
+       +'<div class="r-acts"><span class="btn gold sm" data-act="push">确认推送</span><span class="btn ghost sm" data-act="revise">调整修改</span></div></div></div></div>');
+      bindReport();
+    }
+    chatScroll();
   }
   function bindReport(){
     const acts=chat.querySelectorAll('[data-act]');
@@ -1588,191 +1528,53 @@ document.getElementById('micBtn').addEventListener('click',async function(){
       else{addSys('收到修订意见 · 报告组重新生成中…');
         timers.push(setTimeout(()=>addSys('✓ 修订版已重新推送 · 全链路闭环'),1100));}
       acts.forEach(x=>{x.style.pointerEvents='none';x.style.opacity=.45;});
-      nodeDone('cn6','—');awaiting=false;
+      awaiting=false;
     }));
   }
-
-  /* ─── 粒子 ─── */
-  function fxSize(){const r=ccMain.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);
-    fx.width=r.width*dpr;fx.height=r.height*dpr;fxW=r.width;fxH=r.height;
-    fxSvg.setAttribute('viewBox','0 0 '+fxW+' '+fxH);}
-  function flyOnEdge(id,color,dur){
-    const p=fxEdges[id];if(!p)return;
-    const e=EDGES.find(x=>x[0]===id);
-    const dp=$(id);
-    if(dp)dp.setAttribute('class','edge-live');
-    particles.push({pEl:p,len:p.getTotalLength(),t0:clock,dur,color,size:2.3,trail:[],temp:false,
-      end:nodeCenter(e[3]),
-      onArrive:()=>{if(dp)dp.setAttribute('class','edge-idle');}});
-  }
-  function flyAcross(a,b,color,dur,onArrive){
-    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2-Math.min(70,Math.abs(b.y-a.y)*.3+24);
-    const p=document.createElementNS(SVGNS,'path');
-    p.setAttribute('d','M '+a.x+' '+a.y+' Q '+mx+' '+my+' '+b.x+' '+b.y);
-    p.setAttribute('fill','none');p.setAttribute('stroke','none');
-    fxSvg.appendChild(p);
-    particles.push({pEl:p,len:p.getTotalLength(),t0:clock,dur,color,size:2.1,trail:[],temp:true,
-      end:b,onArrive});
-  }
-  function rgba(c,a){return'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
-  function drawFx(){
-    const rc=ccMain.getBoundingClientRect(),rd=Math.min(devicePixelRatio||1,2);
-    const ew=Math.round(rc.width*rd),eh=Math.round(rc.height*rd);
-    if(fx.width!==ew||fx.height!==eh){
-      fx.width=ew;fx.height=eh;fxW=rc.width;fxH=rc.height;dpr=rd;
-      fxSvg.setAttribute('viewBox','0 0 '+fxW+' '+fxH);
-    }
-    fxc.clearRect(0,0,fxW*dpr,fxH*dpr);
-    for(let i=particles.length-1;i>=0;i--){
-      const p=particles[i],pr=Math.min(1,(clock-p.t0)/p.dur);
-      if(pr>=1){
-        if(p.temp)p.pEl.remove();
-        particles.splice(i,1);
-        pulses.push({x:p.end.x,y:p.end.y,t0:clock,c:p.color});
-        if(p.onArrive)p.onArrive();
-        continue;
-      }
-      const pt=p.pEl.getPointAtLength(pr*p.len);
-      const lt=p.trail[p.trail.length-1];
-      if(!lt||Math.abs(pt.x-lt.x)+Math.abs(pt.y-lt.y)>4){
-        p.trail.push({x:pt.x,y:pt.y});if(p.trail.length>10)p.trail.shift();
-      }
-      for(let k=1;k<p.trail.length;k++){
-        const q0=p.trail[k-1],q1=p.trail[k],f=k/p.trail.length;
-        fxc.strokeStyle=rgba(p.color,f*.45);
-        fxc.lineWidth=Math.max(1,p.size*dpr*f);
-        fxc.beginPath();fxc.moveTo(q0.x*dpr,q0.y*dpr);fxc.lineTo(q1.x*dpr,q1.y*dpr);fxc.stroke();
-      }
-      fxc.fillStyle=rgba(p.color,.95);
-      fxc.shadowColor=rgba(p.color,.85);fxc.shadowBlur=7*dpr;
-      fxc.beginPath();fxc.arc(pt.x*dpr,pt.y*dpr,p.size*dpr,0,7);fxc.fill();
-      fxc.shadowBlur=0;
-    }
-    if(pulses.length>8)pulses.splice(0,pulses.length-8);
-    for(let i=pulses.length-1;i>=0;i--){
-      const q=pulses[i],pr=(clock-q.t0)/650;
-      if(pr>=1){pulses.splice(i,1);continue;}
-      fxc.strokeStyle=rgba(q.c,(1-pr)*.5);
-      fxc.lineWidth=1.1*dpr;
-      fxc.beginPath();fxc.arc(q.x*dpr,q.y*dpr,(2.5+pr*8)*dpr,0,7);fxc.stroke();
-    }
-  }
-
-  /* ─── 边（显示 + 粒子坐标双份，offset 布局缩放无关） ─── */
-  function ptsOf(a,as,b,bs,tf){
-    const A=(()=>{const el=$(a);
-      return{l:el.offsetLeft,t:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight};})();
-    const B=(()=>{const el=$(b);
-      return{l:el.offsetLeft,t:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight};})();
-    let x1,y1,x2,y2,vert;
-    if(as==='r'){x1=A.l+A.w;y1=A.t+A.h*.42;}else{x1=A.l+A.w*.5;y1=A.t+A.h;}
-    if(bs==='l'){x2=B.l;y2=B.t+B.h*(tf||.42);vert=false;}
-    else if(bs==='t'){x2=B.l+B.w*.5;y2=B.t;vert=true;}
-    else{x2=B.l+B.w*.5;y2=B.t+B.h;vert=true;}
-    return{x1,y1,x2,y2,vert};
-  }
-  function dStr(p,ox,oy,s){
-    s=s||1;
-    const X=v=>(v*s+ox).toFixed(1),Y=v=>(v*s+oy).toFixed(1);
-    if(p.vert){const my=(p.y1+p.y2)/2;
-      return'M '+X(p.x1)+' '+Y(p.y1)+' C '+X(p.x1)+' '+Y(my)+', '+X(p.x2)+' '+Y(my)+', '+X(p.x2)+' '+Y(p.y2);}
-    const mx=(p.x1+p.x2)/2;
-    return'M '+X(p.x1)+' '+Y(p.y1)+' C '+X(mx)+' '+Y(p.y1)+', '+X(mx)+' '+Y(p.y2)+', '+X(p.x2)+' '+Y(p.y2);
-  }
-  function drawEdges(){
-    const iw=flowInner.offsetWidth,ih=flowInner.offsetHeight;
-    edgeSvg.setAttribute('viewBox','0 0 '+iw+' '+ih);
-    const m=mainRect();
-    const fi=flowInner.getBoundingClientRect();
-    const ox=fi.left-m.left,oy=fi.top-m.top;
-    for(const[id,a,as,b,bs,tf] of EDGES){
-      const p=ptsOf(a,as,b,bs,tf);
-      let pEl=$(id);
-      if(!pEl){pEl=document.createElementNS(SVGNS,'path');
-        pEl.setAttribute('id',id);
-        pEl.setAttribute('fill','none');pEl.setAttribute('class','edge-idle');
-        edgeSvg.appendChild(pEl);}
-      pEl.setAttribute('d',dStr(p,0,0,1));
-      let f=fxEdges[id];
-      if(!f){f=document.createElementNS(SVGNS,'path');
-        f.setAttribute('fill','none');f.setAttribute('stroke','none');
-        fxSvg.appendChild(f);fxEdges[id]=f;}
-      f.setAttribute('d',dStr(p,ox,oy,ZOOM));
-      f.setAttribute('class',pEl.getAttribute('class'));
-    }
-  }
-  const flowInner=document.getElementById('ccFlowInner');
-  let ZOOM=1;
-  function applyZoom(){
-    flowInner.style.transform='scale('+ZOOM+')';
-    requestAnimationFrame(drawEdges);
-  }
-  $('fzIn').addEventListener('click',()=>{ZOOM=Math.min(2.2,ZOOM*1.18);applyZoom();});
-  $('fzOut').addEventListener('click',()=>{ZOOM=Math.max(.55,ZOOM/1.18);applyZoom();});
-  $('fzReset').addEventListener('click',()=>{ZOOM=1;applyZoom();});
-  flowBox.addEventListener('wheel',e=>{
-    if(!e.ctrlKey)return;
-    e.preventDefault();
-    ZOOM=Math.min(2.2,Math.max(.55,ZOOM*(e.deltaY<0?1.1:.9)));
-    applyZoom();
-  },{passive:false});
 
   /* ─── 事件脚本 ─── */
   const EV=[
     [200,'user','整合近 7 天朝阳商圈警情数据，输出态势研判报告'],
     [850,'sys','天权受理 · 自动组建 4 智能体协同小组 · <b>BJGA-T-1221</b>'],
-    [950,'run','cn1',['解析指令意图与范围','拆解子任务与依赖']],
-    [1750,'done','cn1','0.8s'],
-    [1950,'edge','ce13','#6FAEFF',620],
-    [1950,'edge','ce14','#6FAEFF',620],
-    [2050,'run','cn3',['调用 Skill「警情文本解析」','检索 FDE 近 7 日接报','要素抽取与聚合']],
-    [2150,'run','cn4',['装载一致性规则集','准备交叉验证基线']],
-    [2500,'agent',1,'已受理态势任务，正在并行拉取多源数据…','cn3'],
-    [2800,'tool','cn3','Skill:警情解析','态势组 · 调用 Skill「警情文本解析」'],
-    [3050,'edge','ce23','#2EE6D6',600],
-    [3200,'tool','cn4','规则装载','核查组 · 装载一致性规则集 v2.3'],
-    [3400,'agent',2,'校验基线就绪，等待态势组产出。','cn4'],
-    [4100,'edge','ce35','#F5C451',650],
+    [950,'chip',0,'run'],
+    [1750,'chip',0,'done'],
+    [2050,'chip',1,'run'],
+    [2150,'chip',2,'run'],
+    [2500,'agent',1,'已受理态势任务，正在并行拉取多源数据…'],
+    [2900,'signal','态势组 · 调用 Skill「警情文本解析」'],
+    [3200,'signal','核查组 · 装载一致性规则集 v2.3'],
+    [3400,'agent',2,'校验基线就绪，等待态势组产出。'],
     [4200,'signal','态势组 → 报告组 · 传递逐日要素序列 ×7'],
-    [4500,'run','cn5',['生成研判结论','排版报告结构']],
-    [4900,'edge','ce45','#F5C451',650],
-    [5000,'signal','核查组 → 报告组 · 传递校验基线'],
-    [5600,'tool','cn3','SQL 聚合','态势组 · 热点点位 SQL 聚合完成'],
-    [5900,'card','cn3','sql'],
-    [6300,'done','cn3','5.2s'],
-    [6500,'agent',1,'热点点位聚合完毕：三里屯 41 起、国贸 32 起。','cn3'],
-    [7100,'run','cn4',['逐条交叉验证','口径一致性比对']],
-    [7300,'edge','ce45','#F5C451',600],
+    [4400,'chip',3,'run'],
+    [4700,'signal','核查组 → 报告组 · 传递校验基线'],
+    [5600,'signal','态势组 · 热点点位 SQL 聚合完成'],
+    [5900,'card','sql'],
+    [6300,'chip',1,'done'],
+    [6500,'agent',1,'热点点位聚合完毕：三里屯 41 起、国贸 32 起。'],
     [7400,'signal','态势组 → 核查组 · 传递聚合结果 ×12'],
-    [8500,'agent',2,'交叉验证完成：3/3 通过，结论一致。','cn4'],
-    [8900,'done','cn4','6.5s'],
-    [9100,'agent',3,'各路结论已收齐，正在生成正式报告…','cn5'],
-    [9700,'card','cn5','report'],
-    [10500,'done','cn5','2.6s'],
-    [10650,'run','cn6',['WAITING']],
-    [10800,'ask']
+    [8500,'agent',2,'交叉验证完成：3/3 通过，结论一致。'],
+    [8900,'chip',2,'done'],
+    [9100,'agent',3,'各路结论已收齐，正在生成正式报告…'],
+    [9700,'card','report'],
+    [10300,'chip',3,'done'],
+    [10450,'ask']
   ];
-  const TICK_C={user:'#F5C451',sys:'#5E7292',run:'#2EE6D6',done:'#3DDC97',edge:'#6FAEFF',
-                tool:'#2EE6D6',agent:'#F5C451',signal:'#9FB2CC',card:'#F5C451',ask:'#FF6B6B'};
+  const TICK_C={user:'#F5C451',sys:'#5E7292',chip:'#2EE6D6',signal:'#9FB2CC',card:'#F5C451',ask:'#FF6B6B'};
   function fire(ev){
     const k=ev[1];
-    if(k==='user'){const p=addUser(ev[2]);flyAcross(p,nodeCenter('cn1'),[245,196,81],560,null);}
+    if(k==='user')addUser(ev[2]);
     else if(k==='sys')addSys(ev[2]);
-    else if(k==='run')nodeRun(ev[2],ev[3]);
-    else if(k==='done')nodeDone(ev[2],ev[3]);
-    else if(k==='edge')flyOnEdge(ev[2],hexRgb(ev[3]),ev[4]);
-    else if(k==='tool'){badge(ev[2],ev[3]);signal(ev[4]);}
+    else if(k==='chip')chip(ev[2],ev[3]);
     else if(k==='signal')signal(ev[2]);
-    else if(k==='agent')streamChat(ev[2],ev[3],ev[4]);
-    else if(k==='card')addCard(ev[3],ev[2]);
-    else if(k==='ask'){awaiting=true;addSys('L3 高影响操作 · 等待人工确认（右侧按钮可真点）');}
+    else if(k==='agent')streamChat(ev[2],ev[3]);
+    else if(k==='card')addCard(ev[2]);
+    else if(k==='ask'){awaiting=true;addSys('L3 高影响操作 · 等待人工确认（下方按钮可真点）');}
     const t=document.createElement('i');t.className='tl-tick';
     t.style.left=Math.min(99,ev[0]/TOTAL*100)+'%';t.style.background=TICK_C[k]||'#9FB2CC';
     tl.appendChild(t);
   }
 
-  /* ─── 调度主循环（虚拟时钟） ─── */
-  let rafId=null,loopTimer=null,workerTick=null;
+  /* ─── 调度主循环（虚拟时钟，rAF+interval+Worker 三重驱动） ─── */
   function tick(ts){
     if(playing){
       if(lastTs==null)lastTs=ts;
@@ -1780,10 +1582,9 @@ document.getElementById('micBtn').addEventListener('click',async function(){
       while(idx<EV.length&&EV[idx][0]<=clock){fire(EV[idx]);idx++;}
       if(stream){stream.acc+=dt;if(stream.acc>36){stream.acc=0;stream.tick();}}
       cursor.style.left=Math.min(99.2,clock/TOTAL*100)+'%';
-      if(idx>=EV.length&&!stream&&!awaiting&&!done&&!particles.length)finish();
+      if(idx>=EV.length&&!stream&&!awaiting&&!done)finish();
     }
-    drawFx();
-    if(!playing&&!particles.length&&!pulses.length&&!stream){rafId=null;return;}
+    if(!playing&&!stream){rafId=null;if(loopTimer){clearInterval(loopTimer);loopTimer=null;}return;}
     rafId=requestAnimationFrame(tick);
   }
   function startLoop(){
@@ -1800,35 +1601,17 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   }
   function finish(){
     done=true;playing=false;
-    particles.forEach(p=>{if(p.temp)p.pEl.remove();});
-    particles=[];pulses=[];
-    fxc.clearRect(0,0,fx.width,fx.height);
     playBtn.textContent='↺ 重放';
   }
-  /* 空闲态保险：尺寸过期即重画（面板宽度拖动后粒子不模糊），并保持画布干净 */
-  setInterval(()=>{
-    if(playing)return;
-    const rc=ccMain.getBoundingClientRect(),rd=Math.min(devicePixelRatio||1,2);
-    const ew=Math.round(rc.width*rd),eh=Math.round(rc.height*rd);
-    if(fx.width!==ew||fx.height!==eh){drawEdges();return;}
-    fxc.clearRect(0,0,fx.width,fx.height);
-  },1500);
   function reset(){
-    for(const k in nodeTimers)clearInterval(nodeTimers[k]);
     timers.forEach(clearTimeout);
-    particles.forEach(p=>{if(p.temp)p.pEl.remove();});
-    particles=[];pulses=[];stream=null;sigN=0;
+    stream=null;sigN=0;
     clock=0;idx=0;playing=false;done=false;awaiting=false;lastTs=null;
     chat.innerHTML='<div class="cc-sysmsg" style="opacity:.55">事件流驱动 · 滚动至本区域自动播放<br>过程信令折叠于下方 · 点击可展开</div>';
     playBtn.textContent='▶ 播放演示';
     agents.forEach(a=>a.className='cc-agent');
-    for(const id in SUB0){const el=$(id);el.className='fnode waiting';
-      el.querySelector('.fn-s').textContent=SUB0[id];
-      el.querySelector('.fn-act').textContent='';
-      el.querySelector('.fn-bar i').style.width='0';}
     fold.classList.remove('show');foldN.textContent='0';signals.innerHTML='';
     signals.classList.remove('open');
-    fxc.clearRect(0,0,fx.width,fx.height);
     [...tl.querySelectorAll('.tl-tick')].forEach(t=>t.remove());
     cursor.style.left='0%';
   }
@@ -1843,10 +1626,6 @@ document.getElementById('micBtn').addEventListener('click',async function(){
     speedEl.textContent=SPEED+'x';
   });
   fold.addEventListener('click',()=>signals.classList.toggle('open'));
-
-  drawEdges();
-  addEventListener('resize',drawEdges);
-  setTimeout(drawEdges,80);
 
   function autoCheck(){
     if(playing||clock>0||done)return;
