@@ -1,0 +1,435 @@
+import type { DbSource, DbTable } from '../types';
+
+const F = (name: string, type: string, semantic: string) => ({ name, type, semantic });
+
+const policeEvent: DbTable = {
+  id: 'tb-alert',
+  name: 'police_event',
+  cnName: '警情事件表',
+  rows: 152340,
+  fields: [
+    F('event_id', 'VARCHAR(32)', '警情编号，全市警情唯一标识'),
+    F('event_time', 'DATETIME', '警情发生时间'),
+    F('report_time', 'DATETIME', '群众报警时间'),
+    F('event_location', 'VARCHAR(256)', '警情发生地点（标准地址）'),
+    F('district_code', 'VARCHAR(12)', '所属行政区划代码'),
+    F('event_type', 'VARCHAR(16)', '警情类型（纠纷/盗窃/诈骗/扰序/事故等）'),
+    F('event_level', 'TINYINT', '警情等级（1 一般 / 2 较大 / 3 重大）'),
+    F('reporter_name', 'VARCHAR(64)', '报警人姓名（脱敏存储）'),
+    F('reporter_phone', 'VARCHAR(32)', '报警人联系电话（脱敏存储）'),
+    F('officer_id', 'VARCHAR(32)', '负责处置工作人员编号'),
+    F('dispose_status', 'TINYINT', '处置状态（0 待处置 / 1 处置中 / 2 已处置）'),
+    F('dispose_result', 'TEXT', '处置结果描述'),
+    F('related_case_id', 'VARCHAR(32)', '关联案件编号（可空）'),
+    F('gps_lng', 'DECIMAL(10,6)', '发生地点经度'),
+    F('gps_lat', 'DECIMAL(10,6)', '发生地点纬度'),
+    F('source_channel', 'VARCHAR(16)', '接警渠道（110/12345/网上/巡逻）'),
+    F('create_time', 'DATETIME', '记录入库时间'),
+    F('update_time', 'DATETIME', '记录更新时间'),
+  ],
+};
+
+export const DB_SOURCES: DbSource[] = [
+  {
+    id: 'db-population',
+    name: '人口库',
+    desc: '模拟实有人口登记信息',
+    kind: 'structured',
+    rowsLabel: '862 万条',
+    status: 'connected',
+    tables: [
+      {
+        id: 'tb-person',
+        name: 'person_info',
+        cnName: '人员信息表',
+        rows: 8620000,
+        fields: [
+          F('person_id', 'VARCHAR(32)', '人员唯一编号'),
+          F('name_masked', 'VARCHAR(64)', '姓名（脱敏：张*丰）'),
+          F('gender', 'TINYINT', '性别'),
+          F('birth_year', 'SMALLINT', '出生年份'),
+          F('household_addr', 'VARCHAR(256)', '户籍地址'),
+          F('live_addr', 'VARCHAR(256)', '现居住址'),
+          F('id_masked', 'VARCHAR(24)', '证件号码（脱敏）'),
+          F('tag', 'VARCHAR(64)', '人员标签（重点关注/普通）'),
+        ],
+      },
+      {
+        id: 'tb-household',
+        name: 'household',
+        cnName: '户关系表',
+        rows: 3210000,
+        fields: [
+          F('hh_id', 'VARCHAR(32)', '户号'),
+          F('member_id', 'VARCHAR(32)', '成员人员编号'),
+          F('relation', 'VARCHAR(16)', '与户主关系'),
+          F('hh_addr', 'VARCHAR(256)', '户址'),
+        ],
+      },
+      {
+        id: 'tb-pop-flow',
+        name: 'population_flow',
+        cnName: '人口流动记录表',
+        rows: 1180000,
+        fields: [
+          F('flow_id', 'BIGINT', '流动记录编号'),
+          F('person_id', 'VARCHAR(32)', '人员编号'),
+          F('flow_type', 'TINYINT', '流入/流出'),
+          F('flow_date', 'DATE', '登记日期'),
+          F('dest', 'VARCHAR(128)', '流向地（脱敏）'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'db-vehicle',
+    name: '车辆库',
+    desc: '模拟机动车登记与过车记录',
+    kind: 'structured',
+    rowsLabel: '1,240 万条',
+    status: 'connected',
+    tables: [
+      {
+        id: 'tb-vehicle',
+        name: 'vehicle_info',
+        cnName: '机动车信息表',
+        rows: 6280000,
+        fields: [
+          F('plate_no', 'VARCHAR(16)', '号牌号码（演示模拟号段）'),
+          F('plate_type', 'VARCHAR(8)', '号牌类型（蓝/黄/绿/白）'),
+          F('brand', 'VARCHAR(32)', '车辆品牌'),
+          F('model', 'VARCHAR(64)', '车辆型号'),
+          F('color', 'VARCHAR(16)', '车身颜色'),
+          F('owner_name_masked', 'VARCHAR(64)', '车主姓名（脱敏）'),
+          F('register_date', 'DATE', '注册登记日期'),
+          F('vehicle_type', 'VARCHAR(16)', '车辆类型（小型轿车/SUV/货车）'),
+        ],
+      },
+      {
+        id: 'tb-pass',
+        name: 'vehicle_pass_record',
+        cnName: '过车记录表',
+        rows: 58200000,
+        fields: [
+          F('pass_id', 'BIGINT', '过车记录编号'),
+          F('plate_no', 'VARCHAR(16)', '号牌号码'),
+          F('checkpoint_id', 'VARCHAR(32)', '卡口编号'),
+          F('pass_time', 'DATETIME', '通过时间'),
+          F('lane_no', 'TINYINT', '车道号'),
+          F('speed', 'SMALLINT', '通过车速 km/h'),
+        ],
+      },
+      {
+        id: 'tb-checkpoint',
+        name: 'checkpoint_info',
+        cnName: '卡口点位表',
+        rows: 18420,
+        fields: [
+          F('checkpoint_id', 'VARCHAR(32)', '卡口编号'),
+          F('name', 'VARCHAR(128)', '卡口名称'),
+          F('road', 'VARCHAR(128)', '所在道路'),
+          F('gps_lng', 'DECIMAL(10,6)', '经度'),
+          F('gps_lat', 'DECIMAL(10,6)', '纬度'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'db-alert',
+    name: '警情库',
+    desc: '模拟 110 接处警与警情处置数据',
+    kind: 'structured',
+    rowsLabel: '15.2 万条',
+    status: 'connected',
+    tables: [policeEvent, {
+      id: 'tb-dispatch',
+      name: 'dispatch_record',
+      cnName: '派警记录表',
+      rows: 168000,
+      fields: [
+        F('dispatch_id', 'BIGINT', '派警编号'),
+        F('event_id', 'VARCHAR(32)', '警情编号'),
+        F('unit_code', 'VARCHAR(16)', '派往单位代码'),
+        F('dispatch_time', 'DATETIME', '派警时间'),
+        F('arrive_time', 'DATETIME', '到场时间'),
+        F('feedback', 'TEXT', '现场反馈'),
+      ],
+    }, {
+      id: 'tb-alert-audio',
+      name: 'alert_call_log',
+      cnName: '报警录音索引表',
+      rows: 152000,
+      fields: [
+        F('call_id', 'BIGINT', '通话编号'),
+        F('event_id', 'VARCHAR(32)', '关联警情编号'),
+        F('call_start', 'DATETIME', '通话开始时间'),
+        F('duration_sec', 'INT', '通话时长（秒）'),
+        F('audio_uri', 'VARCHAR(256)', '录音文件索引（脱敏存储）'),
+      ],
+    }],
+  },
+  {
+    id: 'db-case',
+    name: '案件库',
+    desc: '模拟刑事案件与治安案件办理数据',
+    kind: 'structured',
+    rowsLabel: '5.1 万条',
+    status: 'connected',
+    tables: [
+      {
+        id: 'tb-case',
+        name: 'case_info',
+        cnName: '案件信息表',
+        rows: 51200,
+        fields: [
+          F('case_id', 'VARCHAR(32)', '案件编号'),
+          F('case_name', 'VARCHAR(256)', '案件名称'),
+          F('case_type', 'VARCHAR(32)', '案件类别'),
+          F('case_status', 'TINYINT', '办理状态（侦办中/已侦结/移交）'),
+          F('filing_date', 'DATE', '立案日期'),
+          F('handle_unit', 'VARCHAR(128)', '办案单位'),
+          F('brief', 'TEXT', '案件简况'),
+        ],
+      },
+      {
+        id: 'tb-case-person',
+        name: 'case_person_rel',
+        cnName: '案件人员关系表',
+        rows: 128400,
+        fields: [
+          F('rel_id', 'BIGINT', '关系编号'),
+          F('case_id', 'VARCHAR(32)', '案件编号'),
+          F('person_id', 'VARCHAR(32)', '人员编号'),
+          F('role', 'VARCHAR(16)', '人员角色（报案人/当事人/证人）'),
+        ],
+      },
+      {
+        id: 'tb-custody',
+        name: 'case_progress',
+        cnName: '案件进度表',
+        rows: 96000,
+        fields: [
+          F('prog_id', 'BIGINT', '进度编号'),
+          F('case_id', 'VARCHAR(32)', '案件编号'),
+          F('stage', 'VARCHAR(32)', '办理阶段'),
+          F('stage_time', 'DATETIME', '进入阶段时间'),
+          F('operator_id', 'VARCHAR(32)', '经办人编号'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'db-person',
+    name: '人员库',
+    desc: '模拟工作对象与关注人员标签数据',
+    kind: 'structured',
+    rowsLabel: '8.6 万条',
+    status: 'connected',
+    tables: [
+      {
+        id: 'tb-focus-person',
+        name: 'focus_person',
+        cnName: '关注人员表',
+        rows: 86400,
+        fields: [
+          F('person_id', 'VARCHAR(32)', '人员编号'),
+          F('tag_type', 'VARCHAR(32)', '标签类型'),
+          F('tag_level', 'TINYINT', '标签等级'),
+          F('source', 'VARCHAR(64)', '标签来源'),
+          F('valid_until', 'DATE', '标签有效期'),
+        ],
+      },
+      {
+        id: 'tb-person-relation',
+        name: 'person_relation',
+        cnName: '人员关系表',
+        rows: 214000,
+        fields: [
+          F('rel_id', 'BIGINT', '关系编号'),
+          F('person_a', 'VARCHAR(32)', '人员 A 编号'),
+          F('person_b', 'VARCHAR(32)', '人员 B 编号'),
+          F('relation', 'VARCHAR(16)', '关系类型（同住/同事/同行）'),
+          F('evidence', 'VARCHAR(256)', '关系依据'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'db-doc',
+    name: '文档库',
+    desc: '模拟笔录、情况说明、鉴定意见等材料库',
+    kind: 'unstructured',
+    rowsLabel: '4.2 万份',
+    status: 'connected',
+    tables: [
+      {
+        id: 'tb-doc',
+        name: 'document_meta',
+        cnName: '文档元数据表',
+        rows: 42800,
+        fields: [
+          F('doc_id', 'VARCHAR(32)', '文档编号'),
+          F('title', 'VARCHAR(256)', '文档标题'),
+          F('doc_type', 'VARCHAR(32)', '文档类型（笔录/说明/鉴定）'),
+          F('case_id', 'VARCHAR(32)', '所属案件编号'),
+          F('pages', 'SMALLINT', '页数'),
+          F('upload_time', 'DATETIME', '入库时间'),
+        ],
+      },
+      {
+        id: 'tb-doc-chunk',
+        name: 'document_chunk',
+        cnName: '文档语义切片表',
+        rows: 1860000,
+        fields: [
+          F('chunk_id', 'BIGINT', '切片编号'),
+          F('doc_id', 'VARCHAR(32)', '文档编号'),
+          F('chunk_text', 'TEXT', '切片文本'),
+          F('embedding', 'VECTOR(1024)', '语义向量'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'db-video',
+    name: '视频库',
+    desc: '模拟监控视频资源与索引数据',
+    kind: 'unstructured',
+    rowsLabel: '3.6 万段',
+    status: 'connected',
+    tables: [
+      {
+        id: 'tb-video',
+        name: 'video_meta',
+        cnName: '视频元数据表',
+        rows: 36200,
+        fields: [
+          F('video_id', 'VARCHAR(32)', '视频编号'),
+          F('camera_id', 'VARCHAR(32)', '监控点位编号'),
+          F('start_time', 'DATETIME', '录像开始时间'),
+          F('duration_sec', 'INT', '视频时长（秒）'),
+          F('file_uri', 'VARCHAR(256)', '存储索引（脱敏）'),
+        ],
+      },
+      {
+        id: 'tb-video-event',
+        name: 'video_event',
+        cnName: '视频事件表',
+        rows: 214000,
+        fields: [
+          F('ve_id', 'BIGINT', '视频事件编号'),
+          F('video_id', 'VARCHAR(32)', '视频编号'),
+          F('event_type', 'VARCHAR(32)', '事件类型（聚集/快速移动/越界）'),
+          F('occur_time', 'DATETIME', '事件时间点'),
+          F('confidence', 'DECIMAL(4,3)', '检测置信度'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'db-law',
+    name: '法规库',
+    desc: '模拟法律法规、业务规范与操作指南',
+    kind: 'unstructured',
+    rowsLabel: '1.1 万条',
+    status: 'connected',
+    tables: [
+      {
+        id: 'tb-law',
+        name: 'law_article',
+        cnName: '法规条款表',
+        rows: 6840,
+        fields: [
+          F('law_id', 'VARCHAR(32)', '法规编号'),
+          F('law_name', 'VARCHAR(256)', '法规名称'),
+          F('article_no', 'VARCHAR(16)', '条款号'),
+          F('content', 'TEXT', '条款内容'),
+          F('publish_date', 'DATE', '发布日期'),
+          F('effective', 'TINYINT', '是否现行有效'),
+        ],
+      },
+      {
+        id: 'tb-spec',
+        name: 'biz_spec',
+        cnName: '业务规范表',
+        rows: 4260,
+        fields: [
+          F('spec_id', 'VARCHAR(32)', '规范编号'),
+          F('title', 'VARCHAR(256)', '规范标题'),
+          F('scene', 'VARCHAR(64)', '适用业务场景'),
+          F('content', 'TEXT', '规范内容'),
+          F('version', 'VARCHAR(16)', '版本号'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'db-history',
+    name: '历史事件库',
+    desc: '模拟历史处置事件与研判结论沉淀',
+    kind: 'structured',
+    rowsLabel: '22 万条',
+    status: 'connected',
+    tables: [
+      {
+        id: 'tb-history',
+        name: 'history_event',
+        cnName: '历史事件表',
+        rows: 220400,
+        fields: [
+          F('h_id', 'VARCHAR(32)', '历史事件编号'),
+          F('event_type', 'VARCHAR(32)', '事件类型'),
+          F('occur_time', 'DATETIME', '发生时间'),
+          F('location', 'VARCHAR(256)', '发生地点'),
+          F('conclusion', 'TEXT', '处置结论'),
+          F('linked_alert', 'VARCHAR(32)', '关联警情编号'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'db-audio',
+    name: '音频库',
+    desc: '模拟报警录音与询问录音索引',
+    kind: 'unstructured',
+    rowsLabel: '9.8 万条',
+    status: 'connected',
+    tables: [
+      {
+        id: 'tb-audio',
+        name: 'audio_meta',
+        cnName: '音频元数据表',
+        rows: 98600,
+        fields: [
+          F('audio_id', 'VARCHAR(32)', '音频编号'),
+          F('audio_type', 'VARCHAR(16)', '音频类型（报警录音/询问录音）'),
+          F('duration_sec', 'INT', '时长（秒）'),
+          F('transcript_uri', 'VARCHAR(256)', '转写文本索引'),
+          F('create_time', 'DATETIME', '采集时间'),
+        ],
+      },
+    ],
+  },
+];
+
+export const dbById = (id: string) => DB_SOURCES.find((d) => d.id === id);
+export const tableById = (id: string) => {
+  for (const db of DB_SOURCES) {
+    const t = db.tables.find((tb) => tb.id === id);
+    if (t) return { db, table: t };
+  }
+  return null;
+};
+
+export const FDE_PIPELINE = [
+  { key: 'connect', name: '连接器', desc: '接入异构数据源（结构化库/文档/视频/音频）', tool: 'Connector' },
+  { key: 'schema', name: 'Schema 解析', desc: '解析库、表、字段结构与约束', tool: 'Schema Parser' },
+  { key: 'semantic', name: '字段语义理解', desc: '结合命名、注释与数据分布理解字段业务含义', tool: 'GLM-5.3' },
+  { key: 'entity', name: '实体抽象', desc: '将字段聚合抽象为业务实体（人/车/案/地/物）', tool: 'Ontology Mapper' },
+  { key: 'relation', name: '关系识别', desc: '推断主外键与跨库业务关联关系', tool: 'Relation Finder' },
+  { key: 'ontology', name: '本体映射', desc: '映射到警务本体模型，构建统一数据空间', tool: 'Ontology Engine' },
+  { key: 'space', name: '统一数据空间', desc: '对外提供统一语义查询与溯源能力', tool: 'Unified Space' },
+];
+
+export const POLICE_EVENT_SUMMARY =
+  '该数据表主要用于记录警情事件信息，并可与人员、地点和历史案件等数据建立关联。event_time 与 event_location 是研判高频字段；officer_id 可关联人员库定位处置民警；related_case_id 是警情转案件的关键外键。建议在按区域统计警情趋势时，优先使用 district_code + event_time 组合维度。';

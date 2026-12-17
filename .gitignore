@@ -1,0 +1,16 @@
+# 依赖与离线包（24MB 二进制，不入库）
+node_modules/
+*.tar.gz
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 构建产物
+01-完整项目/dist/
+
+# 本地环境
+*.log
+.env
+.env.*
+._*

@@ -1,0 +1,61 @@
+import type { ModelInfo } from '../types';
+
+export const MODELS: ModelInfo[] = [
+  {
+    id: 'glm-5.3',
+    name: 'GLM-5.3',
+    type: '语言大模型',
+    desc: '主力语言模型，负责任务理解、推理、代码生成与报告撰写',
+    contextLen: '128K',
+    calls: 48620,
+    latency: '420ms',
+    status: 'connected',
+    trend: [42, 48, 45, 56, 62, 58, 71, 66, 78, 74, 82, 88],
+  },
+  {
+    id: 'glm-5.3-flash',
+    name: 'GLM-5.3-Flash',
+    type: '语言大模型（高速）',
+    desc: '高速低成本推理模型，适合高频数据查询、警情结构化、摘要等轻量任务',
+    contextLen: '128K',
+    calls: 31260,
+    latency: '180ms',
+    status: 'connected',
+    trend: [12, 16, 15, 22, 28, 26, 34, 40, 38, 46, 52, 60],
+  },
+  {
+    id: 'glm-5.3v',
+    name: 'GLM-5.3V',
+    type: '多模态大模型',
+    desc: '图文音视频多模态理解模型，支撑多模态研判与视频事件分析',
+    contextLen: '64K',
+    calls: 18240,
+    latency: '580ms',
+    status: 'connected',
+    trend: [18, 22, 20, 28, 32, 30, 38, 42, 40, 48, 52, 58],
+  },
+  {
+    id: 'embedding-3',
+    name: 'Embedding-3',
+    type: '向量模型',
+    desc: '文本向量化模型，用于知识库语义检索与相似度计算',
+    contextLen: '8K',
+    calls: 96480,
+    latency: '35ms',
+    status: 'connected',
+    trend: [60, 62, 65, 68, 66, 72, 75, 78, 80, 84, 86, 90],
+  },
+  {
+    id: 'rerank-2',
+    name: 'Rerank-2',
+    type: '重排序模型',
+    desc: '检索结果重排序模型，提升知识检索与法规检索精度',
+    contextLen: '16K',
+    calls: 31260,
+    latency: '48ms',
+    status: 'connected',
+    trend: [20, 24, 26, 25, 30, 34, 36, 35, 40, 44, 46, 50],
+  },
+];
+
+export const modelById = (id: string): ModelInfo => MODELS.find((m) => m.id === id) ?? MODELS[0];
