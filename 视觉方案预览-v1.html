@@ -894,7 +894,7 @@
   </div>
 
   <footer>
-    <span>天权 · 深空指挥舱 视觉方案 v1.3 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
+    <span>天权 · 深空指挥舱 视觉方案 v1.4.2 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
     <span class="mono">BUILD 2026-12-17</span>
   </footer>
 </main>
@@ -1483,12 +1483,11 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   const TOTAL=11200,SVGNS='http://www.w3.org/2000/svg';
   const SUB0={cn1:'ORCHESTRATOR · QUEUED',cn2:'FDE DATA · STANDBY',cn3:'AGENT · QUEUED',cn4:'AGENT · QUEUED',cn5:'AGENT · QUEUED',cn6:'L3 · WAITING'};
   const CHIP={cn1:0,cn3:1,cn4:2,cn5:3};
-  const EDGES=[['ce13','cn1','r','cn3','l'],['ce14','cn1','b','cn4','l'],
-               ['ce23','cn2','r','cn3','b'],['ce35','cn3','r','cn5','l'],
-               ['ce45','cn4','r','cn5','b'],['ce56','cn5','b','cn6','t']];
+  const EDGES=[['ce13','cn1','r','cn3','l',.30],['ce14','cn1','b','cn4','l',.35],
+               ['ce23','cn2','r','cn3','l',.62],['ce35','cn3','r','cn5','l',.30],
+               ['ce45','cn4','r','cn5','l',.62],['ce56','cn5','b','cn6','t',.5]];
   let SPEED=1,clock=0,lastTs=null,playing=false,idx=0,done=false,awaiting=false;
   let particles=[],pulses=[],nodeTimers={},stream=null,sigN=0,fxW=0,fxH=0,dpr=1;
-  let fr=null,mr=null;
   const fxEdges={},timers=[];
 
   const $=id=>document.getElementById(id);
@@ -1497,10 +1496,11 @@ document.getElementById('micBtn').addEventListener('click',async function(){
              3:['报','linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206']};
   const WHO={1:'态势研判 · 并行执行',2:'核查校验 · 交叉验证',3:'报告生成'};
   function chatScroll(){chat.scrollTop=chat.scrollHeight;}
-  function nodeCenter(id){const n=$(id),r=n.getBoundingClientRect();
-    return{x:r.left-mr.left+r.width/2,y:r.top-mr.top+r.height/2};}
-  function chatPoint(fy){const r=chat.getBoundingClientRect();
-    return{x:r.left-mr.left+r.width*.45,y:r.top-mr.top+r.height*(fy||.92)};}
+  function mainRect(){return ccMain.getBoundingClientRect();}
+  function nodeCenter(id){const n=$(id),r=n.getBoundingClientRect(),m=mainRect();
+    return{x:r.left-m.left+r.width/2,y:r.top-m.top+r.height/2};}
+  function chatPoint(fy){const r=chat.getBoundingClientRect(),m=mainRect();
+    return{x:r.left-m.left+r.width*.45,y:r.top-m.top+r.height*(fy||.92)};}
   function hexRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
 
   /* ─── 节点 ─── */
@@ -1534,8 +1534,8 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   function addUser(t){
     chat.insertAdjacentHTML('beforeend','<div class="msg user"><div class="ma" style="background:linear-gradient(135deg,#1A42A8,#4D8DFF)">张</div><div class="mb">'+t+'</div></div>');
     chatScroll();
-    const r=chat.lastElementChild.getBoundingClientRect();
-    return{x:r.right-mr.left,y:r.top-mr.top+r.height/2};
+    const r=chat.lastElementChild.getBoundingClientRect(),m=mainRect();
+    return{x:r.right-m.left,y:r.top-m.top+r.height/2};
   }
   function addSys(t){chat.insertAdjacentHTML('beforeend','<div class="cc-sysmsg">'+t+'</div>');chatScroll();}
   function signal(t){
@@ -1548,8 +1548,8 @@ document.getElementById('micBtn').addEventListener('click',async function(){
     const el=document.createElement('div');el.className='msg agent';
     el.innerHTML='<div class="ma" style="background:'+bg+'">'+ch+'</div><div class="mb"><div class="who" style="font-size:11px;color:var(--gold);margin-bottom:4px">'+WHO[i]+'</div><span class="stx"></span><span class="caret">▍</span></div>';
     chat.appendChild(el);chatScroll();
-    const r=el.getBoundingClientRect();
-    flyAcross(nodeCenter(flyFrom),{x:r.left-mr.left-8,y:r.top-mr.top+r.height/2},[245,196,81],600,null);
+    const r=el.getBoundingClientRect(),m=mainRect();
+    flyAcross(nodeCenter(flyFrom),{x:r.left-m.left-8,y:r.top-m.top+r.height/2},[245,196,81],600,null);
     stream={full:text,i:0,acc:0,el,
       tick(){this.i=Math.min(this.full.length,this.i+1+Math.floor(SPEED));
         el.querySelector('.stx').textContent=this.full.slice(0,this.i);chatScroll();
@@ -1598,8 +1598,11 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   function flyOnEdge(id,color,dur){
     const p=fxEdges[id];if(!p)return;
     const e=EDGES.find(x=>x[0]===id);
-    particles.push({pEl:p,len:p.getTotalLength(),t0:clock,dur:Math.max(280,dur/Math.max(1,SPEED*0+1)),color,trail:[],temp:false,
-      end:nodeCenter(e[3])});
+    const dp=$(id);
+    if(dp)dp.setAttribute('class','edge-live');
+    particles.push({pEl:p,len:p.getTotalLength(),t0:clock,dur,color,size:2.3,trail:[],temp:false,
+      end:nodeCenter(e[3]),
+      onArrive:()=>{if(dp)dp.setAttribute('class','edge-idle');}});
   }
   function flyAcross(a,b,color,dur,onArrive){
     const mx=(a.x+b.x)/2,my=(a.y+b.y)/2-Math.min(70,Math.abs(b.y-a.y)*.3+24);
@@ -1607,7 +1610,7 @@ document.getElementById('micBtn').addEventListener('click',async function(){
     p.setAttribute('d','M '+a.x+' '+a.y+' Q '+mx+' '+my+' '+b.x+' '+b.y);
     p.setAttribute('fill','none');p.setAttribute('stroke','none');
     fxSvg.appendChild(p);
-    particles.push({pEl:p,len:p.getTotalLength(),t0:clock,dur,color,trail:[],temp:true,
+    particles.push({pEl:p,len:p.getTotalLength(),t0:clock,dur,color,size:2.1,trail:[],temp:true,
       end:b,onArrive});
   }
   function rgba(c,a){return'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
@@ -1623,7 +1626,10 @@ document.getElementById('micBtn').addEventListener('click',async function(){
         continue;
       }
       const pt=p.pEl.getPointAtLength(pr*p.len);
-      p.trail.push({x:pt.x,y:pt.y});if(p.trail.length>6)p.trail.shift();
+      const lt=p.trail[p.trail.length-1];
+      if(!lt||Math.abs(pt.x-lt.x)+Math.abs(pt.y-lt.y)>6){
+        p.trail.push({x:pt.x,y:pt.y});if(p.trail.length>9)p.trail.shift();
+      }
       for(let k=0;k<p.trail.length;k++){
         const q=p.trail[k],f=k/p.trail.length;
         fxc.fillStyle=rgba(p.color,f*.4);
@@ -1632,24 +1638,25 @@ document.getElementById('micBtn').addEventListener('click',async function(){
       fxc.fillStyle=rgba(p.color,.95);
       fxc.beginPath();fxc.arc(pt.x*dpr,pt.y*dpr,p.size*dpr,0,7);fxc.fill();
     }
+    if(pulses.length>8)pulses.splice(0,pulses.length-8);
     for(let i=pulses.length-1;i>=0;i--){
       const q=pulses[i],pr=(clock-q.t0)/650;
       if(pr>=1){pulses.splice(i,1);continue;}
-      fxc.strokeStyle=rgba(q.c,(1-pr)*.7);
-      fxc.lineWidth=1.4*dpr;
-      fxc.beginPath();fxc.arc(q.x*dpr,q.y*dpr,(4+pr*16)*dpr,0,7);fxc.stroke();
+      fxc.strokeStyle=rgba(q.c,(1-pr)*.55);
+      fxc.lineWidth=1.2*dpr;
+      fxc.beginPath();fxc.arc(q.x*dpr,q.y*dpr,(3+pr*11)*dpr,0,7);fxc.stroke();
     }
   }
 
-  /* ─── 边（显示 + 粒子坐标双份） ─── */
-  function ptsOf(a,as,b,bs){
+  /* ─── 边（显示 + 粒子坐标双份，offset 布局缩放无关） ─── */
+  function ptsOf(a,as,b,bs,tf){
     const A=(()=>{const el=$(a);
       return{l:el.offsetLeft,t:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight};})();
     const B=(()=>{const el=$(b);
       return{l:el.offsetLeft,t:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight};})();
     let x1,y1,x2,y2,vert;
     if(as==='r'){x1=A.l+A.w;y1=A.t+A.h*.42;}else{x1=A.l+A.w*.5;y1=A.t+A.h;}
-    if(bs==='l'){x2=B.l;y2=B.t+B.h*.42;vert=false;}
+    if(bs==='l'){x2=B.l;y2=B.t+B.h*(tf||.42);vert=false;}
     else if(bs==='t'){x2=B.l+B.w*.5;y2=B.t;vert=true;}
     else{x2=B.l+B.w*.5;y2=B.t+B.h;vert=true;}
     return{x1,y1,x2,y2,vert};
@@ -1665,13 +1672,14 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   function drawEdges(){
     const iw=flowInner.offsetWidth,ih=flowInner.offsetHeight;
     edgeSvg.setAttribute('viewBox','0 0 '+iw+' '+ih);
-    mr=ccMain.getBoundingClientRect();
+    const m=mainRect();
     const fi=flowInner.getBoundingClientRect();
-    const ox=fi.left-mr.left,oy=fi.top-mr.top;
-    for(const[id,a,as,b,bs] of EDGES){
-      const p=ptsOf(a,as,b,bs);
+    const ox=fi.left-m.left,oy=fi.top-m.top;
+    for(const[id,a,as,b,bs,tf] of EDGES){
+      const p=ptsOf(a,as,b,bs,tf);
       let pEl=$(id);
       if(!pEl){pEl=document.createElementNS(SVGNS,'path');
+        pEl.setAttribute('id',id);
         pEl.setAttribute('fill','none');pEl.setAttribute('class','edge-idle');
         edgeSvg.appendChild(pEl);}
       pEl.setAttribute('d',dStr(p,0,0,1));
@@ -1754,18 +1762,31 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   }
 
   /* ─── 调度主循环（虚拟时钟） ─── */
+  let rafId=null,loopTimer=null;
   function tick(ts){
-    if(!playing)return;
-    if(lastTs==null)lastTs=ts;
-    const dt=Math.min(64,(ts-lastTs))*SPEED;lastTs=ts;clock+=dt;
-    while(idx<EV.length&&EV[idx][0]<=clock){fire(EV[idx]);idx++;}
-    if(stream){stream.acc+=dt;if(stream.acc>36){stream.acc=0;stream.tick();}}
+    if(playing){
+      if(lastTs==null)lastTs=ts;
+      const dt=Math.min(64,(ts-lastTs))*SPEED;lastTs=ts;clock+=dt;
+      while(idx<EV.length&&EV[idx][0]<=clock){fire(EV[idx]);idx++;}
+      if(stream){stream.acc+=dt;if(stream.acc>36){stream.acc=0;stream.tick();}}
+      cursor.style.left=Math.min(99.2,clock/TOTAL*100)+'%';
+      if(idx>=EV.length&&!stream&&!awaiting&&!done&&!particles.length)finish();
+    }
     drawFx();
-    cursor.style.left=Math.min(99.2,clock/TOTAL*100)+'%';
-    if(idx>=EV.length&&!particles.length&&!stream&&!awaiting&&!done)finish();
-    requestAnimationFrame(tick);
+    if(!playing&&!particles.length&&!pulses.length&&!stream){rafId=null;return;}
+    rafId=requestAnimationFrame(tick);
   }
-  function finish(){done=true;playing=false;playBtn.textContent='↺ 重放';}
+  function startLoop(){
+    if(rafId==null)rafId=requestAnimationFrame(tick);
+    if(loopTimer==null)loopTimer=setInterval(()=>tick(performance.now()),64);
+  }
+  function finish(){
+    done=true;playing=false;
+    particles.forEach(p=>{if(p.temp)p.pEl.remove();});
+    particles=[];pulses=[];
+    fxc.clearRect(0,0,fx.width,fx.height);
+    playBtn.textContent='↺ 重放';
+  }
   function reset(){
     for(const k in nodeTimers)clearInterval(nodeTimers[k]);
     timers.forEach(clearTimeout);
@@ -1781,13 +1802,14 @@ document.getElementById('micBtn').addEventListener('click',async function(){
       el.querySelector('.fn-bar i').style.width='0';}
     fold.classList.remove('show');foldN.textContent='0';signals.innerHTML='';
     signals.classList.remove('open');
+    fxc.clearRect(0,0,fx.width,fx.height);
     [...tl.querySelectorAll('.tl-tick')].forEach(t=>t.remove());
     cursor.style.left='0%';
   }
   function play(){
-    if(done||clock>0)reset();
+    reset();
     playing=true;lastTs=null;
-    requestAnimationFrame(tick);
+    startLoop();
   }
   playBtn.addEventListener('click',play);
   speedBtn.addEventListener('click',()=>{
@@ -1799,705 +1821,15 @@ document.getElementById('micBtn').addEventListener('click',async function(){
   drawEdges();
   addEventListener('resize',drawEdges);
   setTimeout(drawEdges,80);
-  reset();
+
   function autoCheck(){
     if(playing||clock>0||done)return;
     const r=document.querySelector('.cc').getBoundingClientRect();
     if(r.top<innerHeight*.8&&r.bottom>60){removeEventListener('scroll',autoCheck);setTimeout(play,450);}
   }
   addEventListener('scroll',autoCheck,{passive:true});
+  setInterval(autoCheck,800);
   autoCheck();
 })();</script>
-<script>
-/* ═══════════════ 背景星点（一次性静态绘制） ═══════════════ */
-(function(){
-  const c=document.getElementById('bgfx'),x=c.getContext('2d');
-  function draw(){
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    c.width=innerWidth*dpr;c.height=innerHeight*dpr;
-    x.clearRect(0,0,c.width,c.height);
-    let n=Math.floor(innerWidth*innerHeight/26000);
-    for(let i=0;i<n;i++){
-      const px=Math.random()*c.width,py=Math.random()*c.height,r=Math.random()*1.1*dpr;
-      x.globalAlpha=.05+Math.random()*.1;
-      x.fillStyle=Math.random()<.82?'#9FBEE8':'#F5C451';
-      x.beginPath();x.arc(px,py,r,0,7);x.fill();
-    }
-  }
-  draw();addEventListener('resize',draw);
-})();
-
-/* ═══════════════ 点云语音球（移植 BaiLongma voice-core 算法 · 天权配色） ═══════════════ */
-function fibSphere(n, radius){
-  const pts=[],golden=Math.PI*(3-Math.sqrt(5));
-  for(let i=0;i<n;i++){
-    const y=1-(i/(n-1))*2,r=Math.sqrt(Math.max(0,1-y*y)),th=golden*i;
-    pts.push({x:Math.cos(th)*r*radius,y:y*radius,z:Math.sin(th)*r*radius});
-  }
-  return pts;
-}
-const OUTER=fibSphere(3200,1.0),INNER=fibSphere(1200,0.88);
-function sn(x,y,z,t){
-  return Math.sin(x*2.3+t*1.1)*Math.cos(y*1.9+t*.8)*.38
-       + Math.sin(y*3.1+t*1.4)*Math.cos(z*2.7+t*.6)*.30
-       + Math.sin(z*1.7+t*.9)*Math.cos(x*3.3+t*1.2)*.30
-       + Math.sin(x*5.1+y*4.3+t*2.1)*.14;
-}
-const lerp=(a,b,t)=>a+(b-a)*t;
-const lerp3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
-
-/* 状态配置：amp 振幅 spd 转速 c1深色 c2亮色 halo 光晕色 rate 语速基线 */
-const CFG={
-  idle:         {amp:.004, spd:.10, c1:[70,84,108],  c2:[122,138,164], halo:null,      rate:0  },
-  listening:    {amp:.055, spd:.75, c1:[196,150,44], c2:[255,232,180], halo:null,      rate:4.2},
-  understanding:{amp:.55,  spd:4.5, c1:[38,104,235], c2:[130,225,255], halo:null,      rate:5.5},
-  thinking:     {amp:.26,  spd:2.1, c1:[43,95,219],  c2:[170,205,255], halo:'blue',    rate:0  },
-  executing:    {amp:.32,  spd:2.8, c1:[20,150,100], c2:[170,255,215], halo:'green',   rate:2.5},
-  speaking:     {amp:.09,  spd:1.0, c1:[214,120,60], c2:[255,205,235], halo:null,      rate:3.6},
-};
-
-const orb=(function(){
-  const canvas=document.getElementById('orb'),ctx=canvas.getContext('2d');
-  let W=640,H=640,cx=320,cy=320,scale=210;
-  let sk='listening';
-  const a={amp:CFG.listening.amp,spd:CFG.listening.spd,t:0,rotY:0,rotX:.25,
-           c1:CFG.listening.c1.slice(),c2:CFG.listening.c2.slice()};
-  let raf=null,lastDraw=0,lastVoiceTs=0;
-  let micVol=null;               // 真实麦克风音量（null=未接入）
-  let lastT=performance.now();
-
-  /* —— 演示包络发生器：模拟真人「一句一句」的响度曲线 —— */
-  const sim={inSentence:true,sentLeft:1.6,syl:0,vol:0,pitch:220};
-  function simStep(dt){
-    const rate=CFG[sk].rate;
-    if(sk==='idle'||sk==='thinking'||sk==='understanding'){
-      sim.vol = sk==='thinking' ? .08+.05*Math.sin(a.t*1.35)
-              : sk==='understanding' ? .3+.2*Math.sin(a.t*6)
-              : .012;
-      sim.pitch=220;
-      return;
-    }
-    if(rate<=0){sim.vol=.02;return;}
-    sim.sentLeft-=dt;
-    if(sim.sentLeft<=0){                       // 句/停切换
-      sim.inSentence=!sim.inSentence;
-      sim.sentLeft=sim.inSentence?(1.2+Math.random()*1.6):(.35+Math.random()*.55);
-      if(sim.inSentence)sim.syl=0;
-    }
-    if(sim.inSentence){
-      sim.syl+=dt*rate*(0.85+Math.random()*.3);          // 语速抖动
-      const pulse=.5+.5*Math.sin(sim.syl*Math.PI*2);     // 音节脉冲
-      const env=Math.min(1,sim.sentLeft*1.4);            // 句尾衰减
-      sim.vol=Math.max(.05,pulse*.55*env+.06+Math.random()*.05);
-      sim.pitch=185+Math.sin(sim.syl*.7)*28+Math.random()*14;
-    }else{
-      sim.vol=lerp(sim.vol,.015,.12);
-    }
-  }
-
-  /* —— 麦克风 —— */
-  let micAn=null,micArr=null,micStream=null,micCtx=null;
-  async function micOn(){
-    try{
-      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
-      micCtx=new (window.AudioContext||window.webkitAudioContext)();
-      const src=micCtx.createMediaStreamSource(micStream);
-      micAn=micCtx.createAnalyser();micAn.fftSize=256;micAn.smoothingTimeConstant=.5;
-      micArr=new Uint8Array(micAn.frequencyBinCount);
-      src.connect(micAn);
-      return true;
-    }catch(e){return false;}
-  }
-  function micOff(){
-    micStream&&micStream.getTracks().forEach(t=>t.stop());
-    try{micCtx&&micCtx.close()}catch(e){}
-    micAn=null;micVol=null;
-  }
-  function readMic(){
-    if(!micAn)return 0;
-    micAn.getByteFrequencyData(micArr);
-    let s=0;for(let i=0;i<micArr.length;i++)s+=micArr[i];
-    const v=(s/micArr.length)/255;
-    return v;
-  }
-
-  function resize(){
-    const rect=canvas.getBoundingClientRect();
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    W=Math.round(rect.width*dpr);H=Math.round(rect.height*dpr);
-    if(canvas.width!==W){canvas.width=W;canvas.height=H;}
-    cx=W/2;cy=H/2;scale=Math.min(W,H)*.34;
-  }
-
-  function frame(now){
-    const dt=Math.min(.05,(now-lastT)/1000)||.016;lastT=now;
-    /* 音量：真实麦优先，否则演示包络 */
-    let vol,rate,pitch;
-    if(micAn){vol=readMic();rate=vol>.03?4.5:0;pitch=vol>.03?230:0;}
-    else{simStep(dt);vol=sim.vol;rate=CFG[sk].rate*(sim.inSentence?1:0);pitch=sim.pitch;}
-    if(vol>.02)lastVoiceTs=now;
-
-    const cfg=CFG[sk],ls=.025;
-    a.amp=lerp(a.amp,cfg.amp,ls*8);
-    a.spd=lerp(a.spd,cfg.spd,ls*6);
-    a.c1=lerp3(a.c1,cfg.c1,ls*1.5);
-    a.c2=lerp3(a.c2,cfg.c2,ls*1.5);
-    if(vol>.02){                                  // 声音驱动（白龙马同款插值）
-      a.amp=lerp(a.amp,.08+vol*1.2,.4);
-      a.spd=lerp(a.spd,1+vol*5,.2);
-    }
-    const rateN=Math.min(1,(rate||0)/6);          // 语速→沸腾频率（本次新增维度）
-    a.t+=.016*a.spd*(.6+rateN*.9);
-    a.rotY+=.008+vol*.018+rateN*.004;
-    a.rotX=.22+Math.sin(a.t*.15)*.06;
-
-    /* 降帧：待机或静音 2.5s 后 18fps */
-    const calm=(sk==='idle')||(now-lastVoiceTs>2500&&vol<=.02);
-    if(calm&&now-lastDraw<1000/18){raf=requestAnimationFrame(frame);return;}
-    lastDraw=now;
-    resize();
-    ctx.clearRect(0,0,W,H);
-
-    /* 光晕：思考(蓝)/执行(绿) */
-    if(cfg.halo){
-      const col=cfg.halo==='blue'?'77,141,255':'61,220,151';
-      const pulse=.82+Math.sin(a.t*1.35)*.08;
-      const g=ctx.createRadialGradient(cx,cy,scale*.40,cx,cy,scale*1.3);
-      g.addColorStop(0,'rgba('+col+','+(0.08*pulse).toFixed(3)+')');
-      g.addColorStop(.62,'rgba('+col+','+(0.05*pulse).toFixed(3)+')');
-      g.addColorStop(1,'rgba('+col+',0)');
-      ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;
-      ctx.fillRect(0,0,W,H);ctx.restore();
-    }
-
-    const cY=Math.cos(a.rotY),sY=Math.sin(a.rotY),cX=Math.cos(a.rotX),sX=Math.sin(a.rotX);
-    const all=[];
-    for(let i=0;i<OUTER.length;i++){
-      const p=OUTER[i],d=1+sn(p.x,p.y,p.z,a.t)*a.amp;
-      const px=p.x*d,py=p.y*d,pz=p.z*d;
-      const rx=px*cY+pz*sY,rz=-px*sY+pz*cY;
-      const ry=py*cX-rz*sX,rz2=py*sX+rz*cX;
-      all.push({sx:cx+rx*scale,sy:cy-ry*scale,z:rz2,inner:false});
-    }
-    for(let i=0;i<INNER.length;i++){
-      const p=INNER[i],d=1+sn(p.x,p.y,p.z,a.t*1.15)*a.amp*1.3;
-      const px=p.x*d,py=p.y*d,pz=p.z*d;
-      const rx=px*cY+pz*sY,rz=-px*sY+pz*cY;
-      const ry=py*cX-rz*sX,rz2=py*sX+rz*cX;
-      all.push({sx:cx+rx*scale,sy:cy-ry*scale,z:rz2,inner:true});
-    }
-    all.sort((m,n)=>m.z-n.z);
-    for(let i=0;i<all.length;i++){
-      const pt=all[i],depth=(pt.z+1.5)/3;
-      const r=Math.round(lerp(a.c1[0],a.c2[0],depth)),
-            g=Math.round(lerp(a.c1[1],a.c2[1],depth)),
-            b=Math.round(lerp(a.c1[2],a.c2[2],depth));
-      const alpha=.25+depth*.75;
-      const dr=pt.inner?(.4+depth*.5):(.6+depth*.8+a.amp*2);
-      ctx.beginPath();ctx.arc(pt.sx,pt.sy,dr,0,6.2832);
-      ctx.fillStyle='rgba('+r+','+g+','+b+','+alpha.toFixed(2)+')';
-      ctx.fill();
-    }
-    /* HUD（8Hz 节流） */
-    if(now-lastHud>125){
-      lastHud=now;
-      hudVol.textContent=vol.toFixed(2);
-      hudRate.textContent=(rate||0).toFixed(1);
-      hudPitch.textContent=pitch?Math.round(pitch):'—';
-      hudVad.textContent=vol>.05?'●':'—';
-    }
-    raf=requestAnimationFrame(frame);
-  }
-  let lastHud=0;
-  const hudVol=document.getElementById('hudVol'),hudRate=document.getElementById('hudRate'),
-        hudPitch=document.getElementById('hudPitch'),hudVad=document.getElementById('hudVad');
-
-  resize();
-  raf=requestAnimationFrame(frame);
-  return{
-    set(s){sk=s;},
-    canvas,
-    async mic(){ if(micAn){micOff();return false;} return await micOn(); }
-  };
-})();
-
-/* 状态切换 pills */
-document.getElementById('pills').addEventListener('click',e=>{
-  const p=e.target.closest('.pill');if(!p)return;
-  document.querySelectorAll('#pills .pill').forEach(x=>x.classList.remove('on'));
-  p.classList.add('on');orb.set(p.dataset.s);
-});
-/* 麦克风 */
-document.getElementById('micBtn').addEventListener('click',async function(){
-  const ok=await orb.mic();
-  this.classList.toggle('on',ok);
-  this.textContent=ok?'🎙 麦克风已接入（点击断开）':'🎙 接入真实麦克风';
-  document.getElementById('micTip').textContent=ok
-    ?'正在用你的真实声音驱动球体——说话试试'
-    :'已断开 / 或未授权（将使用演示包络驱动）';
-});
-
-/* ═══════════════ 全屏 takeover 预览 ═══════════════ */
-(function(){
-  const tk=document.getElementById('takeover'),slot=document.getElementById('tkOrbSlot'),
-        home=document.querySelector('.orb-left'),txt=document.getElementById('tkText');
-  const agents=[...document.querySelectorAll('.tk-agent')],
-        phases=[...document.querySelectorAll('.tk-phase')];
-  let timers=[];
-  function clearAll(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];}
-  function open(){
-    slot.appendChild(orb.canvas);                 // 画布搬家：同一个球，同一个渲染循环
-    tk.classList.add('show');
-    document.body.style.overflow='hidden';
-    const line='分析昨晚朝阳区警情多发点位，生成态势报告';
-    txt.textContent='';let i=0;
-    timers.push(setInterval(()=>{txt.textContent=line.slice(0,++i);if(i>=line.length)clearInterval(timers[timers.length-1]);},90));
-    agents.forEach(el=>el.className='tk-agent');
-    phases.forEach(el=>el.className='tk-phase');
-    phases[0].className='tk-phase on';
-    [0,1,2,3].forEach(i=>timers.push(setTimeout(()=>{
-      if(i>0)phases[i-1].className='tk-phase past';
-      phases[i].className='tk-phase on';
-    },900+i*1500)));
-    [0,1,2,3].forEach(i=>timers.push(setTimeout(()=>{
-      agents[i].classList.add('on');
-      if(i>0)agents[i-1].classList.add('done-now');
-    },1800+i*1600)));
-    timers.push(setTimeout(()=>{agents[3].classList.add('done-now');},8200));
-  }
-  function close(){
-    clearAll();tk.classList.remove('show');
-    home.insertBefore(orb.canvas,home.firstChild);
-    document.body.style.overflow='';
-  }
-  document.getElementById('tkBtn').addEventListener('click',open);
-  document.getElementById('tkExit').addEventListener('click',close);
-  addEventListener('keydown',e=>{if(e.key==='Escape')close();});
-})();
-
-/* ═══════════════ 07 态势大屏：全息点阵地球 ═══════════════ */
-(function(){
-  const c=document.getElementById('globe');if(!c)return;
-  const x=c.getContext('2d');
-  /* 球面点阵 */
-  const N=1500,PTS=[],golden=Math.PI*(3-Math.sqrt(5));
-  for(let i=0;i<N;i++){
-    const y=1-(i/(N-1))*2,r=Math.sqrt(Math.max(0,1-y*y)),th=golden*i;
-    PTS.push({x:Math.cos(th)*r,y,z:Math.sin(th)*r,land:Math.sin(i*12.9898)*43758.5453%1>-.35});
-  }
-  /* 警情热点标记（经纬度 + 热度） */
-  const MARKS=[
-    {lat:39.90,lon:116.40,hot:1},{lat:31.23,lon:121.47,hot:.8},{lat:23.13,lon:113.26,hot:.7},
-    {lat:29.56,lon:106.55,hot:.5},{lat:45.80,lon:126.53,hot:.5},{lat:34.34,lon:108.94,hot:.6},
-    {lat:30.57,lon:104.07,hot:.6},{lat:22.54,lon:114.05,hot:.7},{lat:36.06,lon:120.38,hot:.5},
-    {lat:43.88,lon:125.32,hot:.4},{lat:28.23,lon:112.94,hot:.5},{lat:38.05,lon:114.49,hot:.4}
-  ];
-  let rot=0,W=0,H=0,cx=0,cy=0,R=0,raf=null,lastT=performance.now();
-  function resize(){
-    const r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-    if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);}
-    W=c.width;H=c.height;cx=W/2;cy=H/2;R=Math.min(W,H)*.42;
-  }
-  function ll2xyz(lat,lon){
-    const p=(90-lat)*Math.PI/180,t=(lon+180)*Math.PI/180;
-    return{x:Math.sin(p)*Math.cos(t),y:Math.cos(p),z:Math.sin(p)*Math.sin(t)};
-  }
-  function frame(now){
-    const dt=Math.min(.05,(now-lastT)/1000)||.016;lastT=now;
-    rot+=dt*.10;
-    resize();
-    x.clearRect(0,0,W,H);
-    const TILT=-.42,cT=Math.cos(TILT),sT=Math.sin(TILT);
-    const cR=Math.cos(rot),sR=Math.sin(rot);
-    /* 氛围光 */
-    const g=x.createRadialGradient(cx,cy,R*.5,cx,cy,R*1.5);
-    g.addColorStop(0,'rgba(43,95,219,.12)');g.addColorStop(1,'rgba(43,95,219,0)');
-    x.fillStyle=g;x.fillRect(0,0,W,H);
-    /* 外圈轨道环 */
-    x.strokeStyle='rgba(46,230,214,.18)';x.lineWidth=1;
-    x.beginPath();x.ellipse(cx,cy,R*1.32,R*.42,-.3,0,6.2832);x.stroke();
-    const proj=(v)=>{
-      const x1=v.x*cR+v.z*sR,z1=-v.x*sR+v.z*cR;
-      const y2=v.y*cT-z1*sT,z2=v.y*sT+z1*cT;
-      return{sx:cx+x1*R,sy:cy-y2*R,z:z2};
-    };
-    /* 点阵球面 */
-    for(let i=0;i<N;i++){
-      const p=proj(PTS[i]);
-      if(p.z<-.15)continue;                       // 背面剔除
-      const front=p.z>0,dim=p.z<0;
-      const a=front?(.12+p.z*.5):.05;
-      const sz=(front?.7+p.z*.9:.5)*(W/640);
-      x.fillStyle=PTS[i].land
-        ?'rgba(110,170,255,'+a.toFixed(2)+')'
-        :'rgba(70,110,180,'+(a*.5).toFixed(2)+')';
-      x.beginPath();x.arc(p.sx,p.sy,sz,0,6.2832);x.fill();
-    }
-    /* 经纬亮环（赤道 + 北京纬线） */
-    for(const lat of[0,39.9]){
-      x.beginPath();
-      let first=true;
-      for(let d=0;d<=360;d+=3){
-        const q=proj(ll2xyz(lat,d-180));
-        if(q.z>-.05){if(first){x.moveTo(q.sx,q.sy);first=false;}else x.lineTo(q.sx,q.sy);}
-        else first=true;
-      }
-      x.strokeStyle=lat?'rgba(245,196,81,.22)':'rgba(46,230,214,.14)';
-      x.lineWidth=1;x.stroke();
-    }
-    /* 热点标记：脉冲扩散环 */
-    const ph=(now/1200)%1;
-    for(const m of MARKS){
-      const q=proj(ll2xyz(m.lat,m.lon));
-      if(q.z<.05)continue;
-      const glow=m.hot>.6?'255,107,107':'245,196,81';
-      const sz=(2.2+m.hot*2)*(W/640);
-      x.fillStyle='rgba('+glow+','+(.5+p.z*.4).toFixed(2)+')';
-      x.beginPath();x.arc(q.sx,q.sy,sz,0,6.2832);x.fill();
-      x.strokeStyle='rgba('+glow+','+((1-ph)*.55*p.z).toFixed(2)+')';
-      x.lineWidth=1.2;
-      x.beginPath();x.arc(q.sx,q.sy,sz+ph*14*(W/640),0,6.2832);x.stroke();
-    }
-    /* 北京主标记高亮 */
-    const bj=proj(ll2xyz(39.9,116.4));
-    if(bj.z>.05){
-      x.strokeStyle='rgba(46,230,214,.8)';x.lineWidth=1.4;
-      x.beginPath();x.arc(bj.sx,bj.sy,7*(W/640)+ph*10,0,6.2832);x.stroke();
-    }
-    raf=requestAnimationFrame(frame);
-  }
-  resize();raf=requestAnimationFrame(frame);
-})();
-
-/* ═══════════════ 迷你语音球（大屏右轨常驻） ═══════════════ */
-(function(){
-  const c=document.getElementById('miniOrb');if(!c)return;
-  const x=c.getContext('2d');
-  const n=520,PTS=[],golden=Math.PI*(3-Math.sqrt(5));
-  for(let i=0;i<n;i++){
-    const y=1-(i/(n-1))*2,r=Math.sqrt(Math.max(0,1-y*y)),th=golden*i;
-    PTS.push({x:Math.cos(th)*r,y,z:Math.sin(th)*r});
-  }
-  let t=0,rot=0,lastT=performance.now();
-  function frame(now){
-    const dt=Math.min(.05,(now-lastT)/1000)||.016;lastT=now;
-    t+=dt*(1.1+(Math.sin(now/900)*.5+.5)*1.6);   // 模拟语音起伏
-    rot+=dt*.55;
-    const dpr=2,W=c.width,H=c.height,cx=W/2,cy=H/2,R=W*.36;
-    x.clearRect(0,0,W,H);
-    const cR=Math.cos(rot),sR=Math.sin(rot),tilt=.3,cT=Math.cos(tilt),sT=Math.sin(tilt);
-    const all=[];
-    for(const p of PTS){
-      const d=1+Math.sin(p.x*2.3+t*1.1)*Math.cos(p.y*1.9+t*.8)*.09;
-      const px=p.x*d,py=p.y*d,pz=p.z*d;
-      const rx=px*cR+pz*sR,rz=-px*sR+pz*cR;
-      const ry=py*cT-rz*sT,rz2=py*sT+rz*cT;
-      all.push({sx:cx+rx*R,sy:cy-ry*R,z:rz2});
-    }
-    all.sort((a,b)=>a.z-b.z);
-    for(const q of all){
-      const dep=(q.z+1.5)/3;
-      x.fillStyle='rgba('+Math.round(196+dep*59)+','+Math.round(150+dep*82)+','+Math.round(44+dep*136)+','+(.2+dep*.7).toFixed(2)+')';
-      x.beginPath();x.arc(q.sx,q.sy,(.4+dep*.8)*(W/104),0,6.2832);x.fill();
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
-
-/* ═══════════════ 大屏时钟 ═══════════════ */
-(function(){
-  const el=document.getElementById('scrClock');if(!el)return;
-  function tick(){
-    const d=new Date(),p=v=>String(v).padStart(2,'0');
-    el.textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
-  }
-  tick();setInterval(tick,1000);
-})();
-
-/* ═══════════════ 07.5 北京点阵地图（真实 GeoJSON + 点选） ═══════════════ */
-(function(){
-  const c=document.getElementById('hdMap');if(!c)return;
-  const x=c.getContext('2d');
-  const TYPES=['纠纷类','盗窃类','诈骗类','求助类','秩序类','交通类'];
-  function hash(s){let h=7;for(let i=0;i<s.length;i++)h=((h*31+s.charCodeAt(i))>>>0);return h;}
-  function pip(lon,lat,poly){          // point in polygon：poly=[外环,洞...]
-    if(!ringHas(poly[0],lon,lat))return false;
-    for(let r=1;r<poly.length;r++)if(ringHas(poly[r],lon,lat))return false;
-    return true;
-  }
-  function ringHas(ring,lon,lat){      // 射线法
-    let inside=false;
-    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
-      const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];
-      if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside;
-    }
-    return inside;
-  }
-  function hitDistrict(lon,lat,d){
-    const g=d.geo,C=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];
-    for(const poly of C)if(pip(lon,lat,poly))return true;
-    return false;
-  }
-  const gj=(function(){try{return JSON.parse(document.getElementById('geoBJ').textContent)}catch(e){return null}})();
-  if(!gj){const l=document.getElementById('hdLoad');if(l)l.textContent='内置边界数据缺失';return;}
-    const D=gj.features.map(f=>({name:f.properties.name,geo:f.geometry}));
-    /* 各区 bbox 预筛 */
-    let mnL=1e9,mxL=-1e9,mnT=1e9,mxT=-1e9;
-    D.forEach(d=>{
-      d.bbox=[1e9,-1e9,1e9,-1e9];
-      const C=d.geo.type==='MultiPolygon'?d.geo.coordinates:[d.geo.coordinates];
-      d.polys=C;
-      for(const poly of C)for(const ring of poly)for(const v of ring){
-        if(v[0]<d.bbox[0])d.bbox[0]=v[0];if(v[0]>d.bbox[1])d.bbox[1]=v[0];
-        if(v[1]<d.bbox[2])d.bbox[2]=v[1];if(v[1]>d.bbox[3])d.bbox[3]=v[1];
-      }
-      if(d.bbox[0]<mnL)mnL=d.bbox[0];if(d.bbox[1]>mxL)mxL=d.bbox[1];
-      if(d.bbox[2]<mnT)mnT=d.bbox[2];if(d.bbox[3]>mxT)mxT=d.bbox[3];
-    });
-    const COS=Math.cos((mnT+mxT)/2*Math.PI/180);
-    /* 点阵采样：网格 + bbox 预筛 + 射线法 */
-    const STEP=0.030,dots=[];
-    for(let lat=mnT;lat<=mxT;lat+=STEP)for(let lon=mnL;lon<=mxL;lon+=STEP){
-      for(const d of D){
-        if(lon<d.bbox[0]||lon>d.bbox[1]||lat<d.bbox[2]||lat>d.bbox[3])continue;
-        if(hitDistrict(lon,lat,d)){dots.push({lon,lat,d});break;}
-      }
-    }
-    /* 每区质心（用点阵均值）+ 模拟统计 */
-    D.forEach(d=>{d.cx=0;d.cy=0;d.n=0;});
-    dots.forEach(p=>{p.d.cx+=p.lon;p.d.cy+=p.lat;p.d.n++;});
-    D.forEach(d=>{
-      if(d.n){d.cx/=d.n;d.cy/=d.n;}
-      const h=hash(d.name);
-      d.cases=8+h%38;d.tasks=h%4;d.type=TYPES[h%TYPES.length];d.idx=35+h%50;
-    });
-    /* 模拟警情脉冲点 */
-    const hotN=['朝阳区','海淀区','丰台区','大兴区','朝阳区','海淀区','昌平区','朝阳区'];
-    const hotT=['CBD商圈聚集','中关村电诈预警','货运纠纷警情','物流园盗警','三里屯人流预警','公主坟交通纠纷','回龙观求助','望京安置核查'];
-    const marks=[];
-    for(let i=0;i<8;i++){
-      const dd=D.find(d=>d.name===hotN[i]);
-      const pool=dots.filter(p=>p.d===dd);
-      if(pool.length)marks.push({p:pool[Math.floor(hash(hotT[i])%pool.length)],t:hotT[i]});
-    }
-    /* 渲染 */
-    let W=0,H=0,s=0,ox=0,oy=0,sel=null,raf=null,lastT=performance.now();
-    function resize(){
-      const r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-      if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);}
-      W=c.width;H=c.height;
-      const uw=(mxL-mnL)*COS,uh=mxT-mnT,pad=W*.07;
-      s=Math.min((W-pad*2)/uw,(H-pad*2)/uh);
-      ox=W/2-uw*s/2;oy=H/2-uh*s/2;
-    }
-    const px=p=>ox+(p.lon-mnL)*COS*s,py=p=>oy+(mxT-p.lat)*s;
-    function frame(now){
-      const dt=(now-lastT)/1000;lastT=now;
-      const t=now/1000;resize();
-      x.clearRect(0,0,W,H);
-      /* 点阵 */
-      const lw=(W/900);
-      for(const p of dots){
-        const on=sel===p.d;
-        const a=(sel?(on?.85:.16):(.30+.25*Math.max(0,.4*p.z||.2)))* (.82+.18*Math.sin(t*1.3+(p.lon+p.lat)*40));
-        x.fillStyle=on?'rgba(46,230,214,'+a.toFixed(2)+')':'rgba(110,170,255,'+a.toFixed(2)+')';
-        x.beginPath();x.arc(px(p),py(p),(on?1.05:.78)*lw,0,6.2832);x.fill();
-      }
-      /* 区名标签 */
-      x.textAlign='center';x.font=(10*lw*1.4)+'px '+getComputedStyle(document.body).fontFamily;
-      for(const d of D){
-        if(!d.n)continue;
-        const lx=ox+(d.cx-mnL)*COS*s,ly=oy+(mxT-d.cy)*s;
-        x.fillStyle=sel===d?'rgba(245,196,81,.95)':'rgba(159,178,204,.42)';
-        x.fillText(d.name,lx,ly);
-      }
-      /* 警情脉冲 */
-      const ph=(now/1100)%1;
-      for(const m of marks){
-        const mx=px(m.p),my=py(m.p);
-        x.fillStyle='rgba(255,107,107,.85)';
-        x.beginPath();x.arc(mx,my,2.2*lw,0,6.2832);x.fill();
-        x.strokeStyle='rgba(255,107,107,'+((1-ph)*.6).toFixed(2)+')';
-        x.lineWidth=1.1*lw;
-        x.beginPath();x.arc(mx,my,(3+ph*13)*lw,0,6.2832);x.stroke();
-      }
-      raf=requestAnimationFrame(frame);
-    }
-    /* 点选：最近点归属区 */
-    c.addEventListener('click',e=>{
-      const r=c.getBoundingClientRect(),dpr=c.width/r.width;
-      const cx2=(e.clientX-r.left)*dpr,cy2=(e.clientY-r.top)*dpr;
-      let best=null,bd=16*c.width/900;
-      for(const p of dots){
-        const dx=px(p)-cx2,dy=py(p)-cy2,dd=Math.sqrt(dx*dx+dy*dy);
-        if(dd<bd){bd=dd;best=p.d;}
-      }
-      sel=best;update();
-    });
-    function update(){
-      const el=id=>document.getElementById(id);
-      if(!sel){
-        el('hdName').textContent='未选中区域';el('hdChip').style.display='none';
-        el('hdCases').textContent='—';el('hdTasks').textContent='—';
-        el('hdType').textContent='—';el('hdIdx').textContent='—';
-        return;
-      }
-      el('hdName').textContent=sel.name;el('hdChip').style.display='inline-flex';
-      el('hdCases').textContent=sel.cases+' 起';
-      el('hdTasks').textContent=sel.tasks+' 个';
-      el('hdType').textContent=sel.type;
-      el('hdIdx').textContent=sel.idx;
-      console.log('[intent] select_district',sel.name);   // 对应 scene 协议 intent 上行
-    }
-    document.getElementById('hdLoad').remove();
-    raf=requestAnimationFrame(frame);
-    /* 初始演示：自动聚焦海淀区 */
-    setTimeout(()=>{sel=D.find(d=>d.name==='海淀区')||null;update();},1800);
-})();
-
-/* ═══════════════ 08 指挥中心交互演示（迷你剧本引擎） ═══════════════ */
-(function(){
-  const chat=document.getElementById('ccChat');if(!chat)return;
-  const playBtn=document.getElementById('ccPlay'),speedBtn=document.getElementById('ccSpeedBtn'),
-        speedEl=document.getElementById('ccSpeed');
-  const agents=[...document.querySelectorAll('#ccAgents .cc-agent')];
-  let SPEED=1,timers=[],done=false,typingEl=null;
-
-  const AVA={1:['态','linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206'],
-             2:['查','linear-gradient(135deg,#0E7A5A,var(--ok))'],
-             3:['报','linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206']};
-  function scroll(){chat.scrollTop=chat.scrollHeight;}
-  function addUser(t){chat.insertAdjacentHTML('beforeend',
-    '<div class="msg user"><div class="ma" style="background:linear-gradient(135deg,#1A42A8,#4D8DFF)">张</div><div class="mb">'+t+'</div></div>');scroll();}
-  function addSys(t){chat.insertAdjacentHTML('beforeend','<div class="cc-sysmsg">'+t+'</div>');scroll();}
-  function addTyping(i){const [ch,bg]=AVA[i];
-    const el=document.createElement('div');el.className='msg agent';
-    el.innerHTML='<div class="ma" style="background:'+bg+'">'+ch+'</div><div class="mb"><div class="typing"><i></i><i></i><i></i></div></div>';
-    chat.appendChild(el);typingEl=el;scroll();}
-  function resolve(i,html){if(typingEl){typingEl.remove();typingEl=null;}
-    const [ch,bg]=AVA[i];
-    chat.insertAdjacentHTML('beforeend',
-      '<div class="msg agent"><div class="ma" style="background:'+bg+'">'+ch+'</div><div class="mb"><div class="who" style="font-size:11px;color:var(--gold);margin-bottom:4px">'
-      +['','态势研判 · 并行执行','核查校验 · 交叉验证','报告生成'][i]+'</div>'+html+'</div></div>');scroll();}
-  function st(id,s){const el=document.getElementById(id);if(!el)return;
-    el.className='fnode '+s;
-    const sub=el.querySelector('.fn-s');
-    if(s==='running')sub.textContent=sub.textContent.split(' · ')[0]+' · RUNNING';
-    if(s==='done')sub.textContent=sub.textContent.split(' · ')[0]+' · ✓';}
-  function edge(id,flag){const el=document.getElementById(id);if(el)el.setAttribute('class',flag?'edge-live':'edge-idle');}
-  function ag(i,s){agents[i].className='cc-agent'+(s?' '+s:'');}
-  function reset(){
-    timers.forEach(clearTimeout);timers=[];typingEl=null;done=false;
-    chat.innerHTML='';playBtn.textContent='▶ 播放演示';
-    agents.forEach(a=>a.className='cc-agent');
-    ['cn1','cn2','cn3','cn4','cn5'].forEach(id=>{const el=document.getElementById(id);el.className='fnode waiting';
-      const sub=el.querySelector('.fn-s');
-      sub.textContent=sub.textContent.split(' · ')[0]+' · QUEUED';});
-    ['ce13','ce23','ce34','ce45'].forEach(id=>edge(id,false));
-  }
-  function schedule(steps){
-    let acc=0;
-    steps.forEach(s=>{acc+=s[0];timers.push(setTimeout(()=>{try{s[1]()}catch(e){console.warn(e)}},acc*SPEED));});
-    timers.push(setTimeout(()=>{done=true;playBtn.textContent='↺ 重放';},acc*SPEED+400));
-  }
-  const SKILL='<div class="mini-skill"><b>Skill · 警情文本解析</b>'
-    +'<div class="step ok" data-s="0"><i>✓</i>接警文本结构化解析</div>'
-    +'<div class="step ok" data-s="1"><i>✓</i>警情类型体系分类</div>'
-    +'<div class="step run" data-s="2"><i>·</i>关键要素抽取与聚合</div>'
-    +'<div class="step wait" data-s="3"><i>·</i>商圈时段热力对比</div></div>';
-  const DATA='<div class="mini-data"><div class="md-h">SQL · 近7日朝阳区接报聚合</div>'
-    +'<div class="md-r"><span style="width:52px">三里屯</span><div class="b"><i style="width:82%"></i></div><span class="v">41 起</span></div>'
-    +'<div class="md-r"><span style="width:52px">国贸</span><div class="b"><i style="width:64%"></i></div><span class="v">32 起</span></div>'
-    +'<div class="md-r"><span style="width:52px">望京</span><div class="b"><i style="width:45%"></i></div><span class="v">23 起</span></div>'
-    +'<div class="md-r"><span style="width:52px">双井</span><div class="b"><i style="width:30%"></i></div><span class="v">15 起</span></div></div>';
-  const CHECK='<div class="mini-check"><div class="mc-t">CONSISTENCY · 3/3 通过</div>'
-    +'<div class="mc-r"><span>数据源口径一致</span><b>PASS</b></div>'
-    +'<div class="mc-r"><span>时段交叉验证</span><b>PASS</b></div>'
-    +'<div class="mc-r"><span>结论置信度 92%</span><b>PASS</b></div></div>';
-  const REPORT='<div class="mini-report"><div class="mr-t">《朝阳商圈近 7 日态势研判》</div>'
-    +'<div class="mr-s">REPORT · BJGA-R-1221 · 演示数据</div>'
-    +'<div class="r-row"><span>晚间 19-22 时为高发窗口</span><span class="mono">占 63%</span></div>'
-    +'<div class="r-row"><span>聚集类警情环比上升</span><span class="mono" style="color:var(--danger)">+18%</span></div>'
-    +'<div class="r-row"><span>建议周末增援点位</span><span>3 处</span></div>'
-    +'<div class="r-acts"><span class="btn gold sm" data-act="push">确认推送</span><span class="btn ghost sm" data-act="revise">调整修改</span></div></div>';
-
-  function bindReport(){
-    const acts=chat.querySelectorAll('[data-act]');
-    acts.forEach(b=>b.addEventListener('click',()=>{
-      if(b.dataset.act==='push'){
-        addSys('✓ 报告已推送至指挥群 · 全链路闭环 <b>14.2s</b>');
-      }else{
-        addSys('收到修订意见 · 报告组重新生成中 <b>…</b>');
-        timers.push(setTimeout(()=>addSys('✓ 修订版已重新推送 · 全链路闭环'),1200*SPEED));
-      }
-      acts.forEach(x=>{x.style.pointerEvents='none';x.style.opacity=.45;});
-      st('cn5','done');ag(3,'done');
-    },{once:false}));
-  }
-  function play(){
-    if(done){reset();}
-    schedule([
-      [300,()=>addUser('整合近 7 天朝阳商圈警情数据，输出态势研判报告')],
-      [700,()=>addSys('天权受理 · 自动组建 4 智能体协同小组 · <b>BJGA-T-1221</b>')],
-      [300,()=>{st('cn1','running');ag(0,'run');}],
-      [850,()=>{st('cn1','done');ag(0,'done');edge('ce13',true);}],
-      [250,()=>{st('cn2','running');ag(1,'run');}],
-      [900,()=>{st('cn2','done');edge('ce23',true);}],
-      [250,()=>{st('cn3','running');addTyping(1);}],
-      [750,()=>resolve(1,'4 源数据并行拉取完成，逐日要素解析中。'+SKILL)],
-      [900,()=>{const c=chat.querySelector('[data-s="2"]');
-        if(c){c.className='step ok';c.querySelector('i').textContent='✓';}
-        const d=chat.querySelector('[data-s="3"]');
-        if(d){d.className='step run';}}],
-      [800,()=>{const d=chat.querySelector('[data-s="3"]');
-        if(d){d.className='step ok';d.querySelector('i').textContent='✓';}
-        resolve(1,'热点点位聚合完毕。'+DATA);}],
-      [800,()=>{st('cn3','done');ag(1,'done');edge('ce34',true);
-        st('cn4','running');ag(2,'run');addTyping(2);}],
-      [900,()=>resolve(2,'交叉验证完成，结论一致。'+CHECK)],
-      [700,()=>{st('cn4','done');ag(2,'done');edge('ce45',true);
-        st('cn4','done');ag(3,'run');addTyping(3);}],
-      [900,()=>resolve(3,REPORT)],
-      [500,()=>{st('cn4','done');bindReport();
-        addSys('L3 高影响操作 · 等待人工确认（下方按钮可真点）');}],
-    ]);
-  }
-  playBtn.addEventListener('click',play);
-  speedBtn.addEventListener('click',()=>{
-    SPEED=SPEED===1?2:SPEED===2?4:1;
-    speedEl.textContent=SPEED+'x';
-  });
-
-  /* 执行图连线：按节点实际渲染位置画平滑贝塞尔（对齐 xyflow 行为） */
-  const flowBox=document.querySelector('.cc-flow'),edgeSvg=flowBox.querySelector('svg.edges');
-  function drawEdges(){
-    const fr=flowBox.getBoundingClientRect();
-    edgeSvg.setAttribute('viewBox','0 0 '+fr.width+' '+fr.height);
-    const R=id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();
-      return{l:r.left-fr.left,t:r.top-fr.top,w:r.width,h:r.height};};
-    const curve=(id,x1,y1,x2,y2)=>{
-      const mx=(x1+x2)/2;
-      document.getElementById(id).setAttribute('d',
-        'M '+x1.toFixed(1)+' '+y1.toFixed(1)+' C '+mx.toFixed(1)+' '+y1.toFixed(1)+', '+mx.toFixed(1)+' '+y2.toFixed(1)+', '+x2.toFixed(1)+' '+y2.toFixed(1));
-    };
-    const n1=R('cn1'),n2=R('cn2'),n3=R('cn3'),n4=R('cn4'),n5=R('cn5');
-    curve('ce13',n1.l+n1.w,n1.t+n1.h*.4,n3.l,n3.t+n3.h*.35);
-    curve('ce23',n2.l+n2.w,n2.t+n2.h*.35,n3.l,n3.t+n3.h*.65);
-    curve('ce34',n3.l+n3.w,n3.t+n3.h*.5,n4.l,n4.t+n4.h*.7);
-    const x4=n4.l+n4.w*.5;
-    document.getElementById('ce45').setAttribute('d',
-      'M '+x4.toFixed(1)+' '+(n4.t+n4.h).toFixed(1)
-      +' C '+x4.toFixed(1)+' '+(n4.t+n4.h+22).toFixed(1)+', '+x4.toFixed(1)+' '+(n5.t-22).toFixed(1)+', '+x4.toFixed(1)+' '+n5.t.toFixed(1));
-  }
-  drawEdges();
-  addEventListener('resize',drawEdges);
-  setTimeout(drawEdges,60);
-
-  new IntersectionObserver((es,ob)=>{
-    es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>{if(!done&&chat.children.length===0)play();},600);ob.disconnect();}});
-  },{threshold:.35}).observe(document.querySelector('.cc'));
-})();
-</script>
 </body>
 </html>
