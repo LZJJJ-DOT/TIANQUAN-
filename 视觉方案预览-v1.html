@@ -495,6 +495,16 @@
   .cc-signals div{padding:2.5px 0;border-bottom:1px dashed rgba(255,255,255,.05)}
   .cc-signals div span{color:var(--cyan);margin-right:7px}
   .caret{color:var(--gold);animation:pulse .8s infinite;margin-left:1px}
+  /* v1.4.1 增补：固定高度 + 链路画布缩放 */
+  .cc-main{height:560px;min-height:0}
+  .cc-flow{overflow:hidden}
+  .flow-inner{position:absolute;inset:0;transform-origin:50% 50%}
+  .flow-zoom{position:absolute;right:10px;top:8px;z-index:6;display:flex;gap:6px}
+  .fz-btn{width:26px;height:24px;border-radius:7px;border:1px solid var(--line-strong);
+    background:rgba(7,13,26,.82);color:var(--text-mid);font-size:12px;font-family:var(--mono);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+  .fz-btn:hover{color:var(--cyan);border-color:rgba(46,230,214,.45)}
+  .cc-chat{min-height:0}
 </style>
 </head>
 <body>
@@ -862,6 +872,8 @@
     <div class="cc-main" id="ccMain">
       <div class="cc-flow" id="ccFlow">
         <span class="fl-tag">智能体调用链路 · LIVE</span>
+        <div class="flow-zoom"><span class="fz-btn" id="fzIn" title="放大">＋</span><span class="fz-btn" id="fzOut" title="缩小">－</span><span class="fz-btn" id="fzReset" title="重置">1:1</span></div>
+        <div class="flow-inner" id="ccFlowInner">
         <svg class="edges" id="ccEdges"></svg>
         <div class="fnode waiting" id="cn1" style="left:3%;top:2%;width:26%"><div class="fn-t"><i></i>天权 · 意图理解</div><div class="fn-s">ORCHESTRATOR · QUEUED</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
         <div class="fnode waiting" id="cn2" style="left:3%;top:60%;width:26%"><div class="fn-t"><i></i>FDE · 数据融合</div><div class="fn-s">FDE DATA · STANDBY</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
@@ -869,6 +881,7 @@
         <div class="fnode waiting" id="cn4" style="left:36%;top:58%;width:26%"><div class="fn-t"><i></i>核查校验 Agent</div><div class="fn-s">AGENT · QUEUED</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
         <div class="fnode waiting" id="cn5" style="left:69%;top:14%;width:28%"><div class="fn-t"><i></i>报告生成 Agent</div><div class="fn-s">AGENT · QUEUED</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
         <div class="fnode waiting" id="cn6" style="left:69%;top:58%;width:28%"><div class="fn-t"><i></i>人工确认</div><div class="fn-s">L3 · WAITING</div><div class="fn-act"></div><div class="fn-bar"><i></i></div></div>
+        </div>
       </div>
       <div class="cc-chatwrap">
         <div class="cc-chat" id="ccChat"></div>
@@ -1630,10 +1643,10 @@ document.getElementById('micBtn').addEventListener('click',async function(){
 
   /* ─── 边（显示 + 粒子坐标双份） ─── */
   function ptsOf(a,as,b,bs){
-    const A=(()=>{const el=$(a),r=el.getBoundingClientRect();
-      return{l:r.left-fr.left,t:r.top-fr.top,w:r.width,h:r.height};})();
-    const B=(()=>{const el=$(b),r=el.getBoundingClientRect();
-      return{l:r.left-fr.left,t:r.top-fr.top,w:r.width,h:r.height};})();
+    const A=(()=>{const el=$(a);
+      return{l:el.offsetLeft,t:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight};})();
+    const B=(()=>{const el=$(b);
+      return{l:el.offsetLeft,t:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight};})();
     let x1,y1,x2,y2,vert;
     if(as==='r'){x1=A.l+A.w;y1=A.t+A.h*.42;}else{x1=A.l+A.w*.5;y1=A.t+A.h;}
     if(bs==='l'){x2=B.l;y2=B.t+B.h*.42;vert=false;}
@@ -1641,38 +1654,50 @@ document.getElementById('micBtn').addEventListener('click',async function(){
     else{x2=B.l+B.w*.5;y2=B.t+B.h;vert=true;}
     return{x1,y1,x2,y2,vert};
   }
-  function dStr(p,ox,oy){
+  function dStr(p,ox,oy,s){
+    s=s||1;
+    const X=v=>(v*s+ox).toFixed(1),Y=v=>(v*s+oy).toFixed(1);
     if(p.vert){const my=(p.y1+p.y2)/2;
-      return'M '+(p.x1+ox).toFixed(1)+' '+(p.y1+oy).toFixed(1)
-        +' C '+(p.x1+ox).toFixed(1)+' '+(my+oy).toFixed(1)
-        +', '+(p.x2+ox).toFixed(1)+' '+(my+oy).toFixed(1)
-        +', '+(p.x2+ox).toFixed(1)+' '+(p.y2+oy).toFixed(1);}
+      return'M '+X(p.x1)+' '+Y(p.y1)+' C '+X(p.x1)+' '+Y(my)+', '+X(p.x2)+' '+Y(my)+', '+X(p.x2)+' '+Y(p.y2);}
     const mx=(p.x1+p.x2)/2;
-    return'M '+(p.x1+ox).toFixed(1)+' '+(p.y1+oy).toFixed(1)
-      +' C '+(mx+ox).toFixed(1)+' '+(p.y1+oy).toFixed(1)
-      +', '+(mx+ox).toFixed(1)+' '+(p.y2+oy).toFixed(1)
-      +', '+(p.x2+ox).toFixed(1)+' '+(p.y2+oy).toFixed(1);
+    return'M '+X(p.x1)+' '+Y(p.y1)+' C '+X(mx)+' '+Y(p.y1)+', '+X(mx)+' '+Y(p.y2)+', '+X(p.x2)+' '+Y(p.y2);
   }
   function drawEdges(){
-    fxSize();
-    fr=flowBox.getBoundingClientRect();mr=ccMain.getBoundingClientRect();
-    const ox=fr.left-mr.left,oy=fr.top-mr.top;
-    edgeSvg.setAttribute('viewBox','0 0 '+fr.width+' '+fr.height);
+    const iw=flowInner.offsetWidth,ih=flowInner.offsetHeight;
+    edgeSvg.setAttribute('viewBox','0 0 '+iw+' '+ih);
+    mr=ccMain.getBoundingClientRect();
+    const fi=flowInner.getBoundingClientRect();
+    const ox=fi.left-mr.left,oy=fi.top-mr.top;
     for(const[id,a,as,b,bs] of EDGES){
       const p=ptsOf(a,as,b,bs);
       let pEl=$(id);
       if(!pEl){pEl=document.createElementNS(SVGNS,'path');
         pEl.setAttribute('fill','none');pEl.setAttribute('class','edge-idle');
         edgeSvg.appendChild(pEl);}
-      pEl.setAttribute('d',dStr(p,0,0));
+      pEl.setAttribute('d',dStr(p,0,0,1));
       let f=fxEdges[id];
       if(!f){f=document.createElementNS(SVGNS,'path');
         f.setAttribute('fill','none');f.setAttribute('stroke','none');
         fxSvg.appendChild(f);fxEdges[id]=f;}
-      f.setAttribute('d',dStr(p,ox,oy));
+      f.setAttribute('d',dStr(p,ox,oy,ZOOM));
       f.setAttribute('class',pEl.getAttribute('class'));
     }
   }
+  const flowInner=document.getElementById('ccFlowInner');
+  let ZOOM=1;
+  function applyZoom(){
+    flowInner.style.transform='scale('+ZOOM+')';
+    requestAnimationFrame(drawEdges);
+  }
+  $('fzIn').addEventListener('click',()=>{ZOOM=Math.min(2.2,ZOOM*1.18);applyZoom();});
+  $('fzOut').addEventListener('click',()=>{ZOOM=Math.max(.55,ZOOM/1.18);applyZoom();});
+  $('fzReset').addEventListener('click',()=>{ZOOM=1;applyZoom();});
+  flowBox.addEventListener('wheel',e=>{
+    if(!e.ctrlKey)return;
+    e.preventDefault();
+    ZOOM=Math.min(2.2,Math.max(.55,ZOOM*(e.deltaY<0?1.1:.9)));
+    applyZoom();
+  },{passive:false});
 
   /* ─── 事件脚本 ─── */
   const EV=[
