@@ -372,6 +372,28 @@
   .tk-move span{font-size:11.5px;color:var(--text-mid)}
   .tk-move span b{font-family:var(--mono);color:var(--cyan);font-weight:500;margin-right:6px}
   @keyframes tickx{to{transform:translateX(-50%)}}
+
+  /* ══════════ 07.5 片区点阵地图（可点选） ══════════ */
+  .hd-sec{margin-top:14px;display:grid;grid-template-columns:1fr 300px;gap:12px}
+  .hd-map{position:relative;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.02);min-height:440px;overflow:hidden}
+  .hd-map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+  .hd-map .hm-tag{position:absolute;left:12px;top:10px;font-size:11px;color:var(--cyan);
+    letter-spacing:.1em;z-index:1}
+  .hd-map .hm-tip{position:absolute;right:12px;bottom:8px;font-size:10.5px;color:var(--text-dim);z-index:1}
+  .hd-map .hm-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:var(--text-dim);z-index:1}
+  .hd-panel{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+    padding:14px 16px;display:flex;flex-direction:column;gap:11px}
+  .hd-panel h5{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .hd-panel h5 .bdg{margin-left:auto}
+  .hd-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;
+    color:var(--text-mid);border-bottom:1px dashed rgba(255,255,255,.06);padding-bottom:8px}
+  .hd-row b{font-family:var(--mono);font-size:16px;color:var(--text-hi);font-weight:600}
+  .hd-row b.gold{color:var(--gold)} .hd-row b.cyan{color:var(--cyan)}
+  .hd-voice{margin-top:auto;padding:10px 11px;border-radius:10px;background:rgba(77,141,255,.08);
+    border:1px solid rgba(77,141,255,.25);font-size:11px;color:var(--text-mid);line-height:1.6}
+  .hd-voice b{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -698,8 +720,28 @@
     </div>
   </div>
 
+  <!-- ═══════ 7.5 片区点阵地图（可点选） ═══════ -->
+  <div class="sec-title"><span class="no">07.5</span><h2>片区点阵地图 · 实时点选联动（海淀示例的回答）</h2></div>
+  <p class="sec-desc">可以做到。此图为<strong>真实 GeoJSON 边界</strong>（DataV 公开数据，16 区已验证）渲染的点阵地图：<b>点击任一区</b>查看联动面板；点选结果可作为天权语音上下文（「聚焦海淀区」）。钻取路径：全球点阵球 → 北京 16 区 → 单区街道。已实测：街道级边界（110108_full）公开源不存在，需 OSM 提取或内部网格数据——这是本方案唯一的真实数据难点，详见回复。</p>
+  <div class="hd-sec">
+    <div class="hd-map">
+      <span class="hm-tag">北京全域 · 点阵态势 · 可点选</span>
+      <canvas id="hdMap"></canvas>
+      <span class="hm-load" id="hdLoad">正在加载区级边界并采样点阵…</span>
+      <span class="hm-tip">点击区 → 联动面板 · 8 处模拟警情脉冲</span>
+    </div>
+    <div class="hd-panel">
+      <h5><span id="hdName">未选中区域</span><span class="bdg confirm" id="hdChip" style="display:none">态势聚焦</span></h5>
+      <div class="hd-row"><span>今日接报警情</span><b id="hdCases">—</b></div>
+      <div class="hd-row"><span>在办协同任务</span><b class="cyan" id="hdTasks">—</b></div>
+      <div class="hd-row"><span>主要警情类型</span><span id="hdType" style="color:var(--text-hi)">—</span></div>
+      <div class="hd-row"><span>运行态势指数</span><b class="gold" id="hdIdx">—</b></div>
+      <div class="hd-voice">语音联动：<b>「天权，聚焦海淀区」</b>→ 点选结果回注语音上下文，智能体自动以该区为范围研判（manifest 思路，对应路线 Step 3）。</div>
+    </div>
+  </div>
+
   <footer>
-    <span>天权 · 深空指挥舱 视觉方案 v1.1 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
+    <span>天权 · 深空指挥舱 视觉方案 v1.2 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
     <span class="mono">BUILD 2026-12-17</span>
   </footer>
 </main>
@@ -1129,6 +1171,151 @@ document.getElementById('micBtn').addEventListener('click',async function(){
     el.textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
   }
   tick();setInterval(tick,1000);
+})();
+
+/* ═══════════════ 07.5 北京点阵地图（真实 GeoJSON + 点选） ═══════════════ */
+(function(){
+  const c=document.getElementById('hdMap');if(!c)return;
+  const x=c.getContext('2d');
+  const TYPES=['纠纷类','盗窃类','诈骗类','求助类','秩序类','交通类'];
+  function hash(s){let h=7;for(let i=0;i<s.length;i++)h=((h*31+s.charCodeAt(i))>>>0);return h;}
+  function pip(lon,lat,poly){          // point in polygon：poly=[外环,洞...]
+    if(!ringHas(poly[0],lon,lat))return false;
+    for(let r=1;r<poly.length;r++)if(ringHas(poly[r],lon,lat))return false;
+    return true;
+  }
+  function ringHas(ring,lon,lat){      // 射线法
+    let inside=false;
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];
+      if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside;
+    }
+    return inside;
+  }
+  function hitDistrict(lon,lat,d){
+    const g=d.geo,C=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];
+    for(const poly of C)if(pip(lon,lat,poly))return true;
+    return false;
+  }
+  fetch('./geo/110000_full.json').then(r=>r.json()).then(gj=>{
+    const D=gj.features.map(f=>({name:f.properties.name,geo:f.geometry}));
+    /* 各区 bbox 预筛 */
+    let mnL=1e9,mxL=-1e9,mnT=1e9,mxT=-1e9;
+    D.forEach(d=>{
+      d.bbox=[1e9,-1e9,1e9,-1e9];
+      const C=d.geo.type==='MultiPolygon'?d.geo.coordinates:[d.geo.coordinates];
+      d.polys=C;
+      for(const poly of C)for(const ring of poly)for(const v of ring){
+        if(v[0]<d.bbox[0])d.bbox[0]=v[0];if(v[0]>d.bbox[1])d.bbox[1]=v[0];
+        if(v[1]<d.bbox[2])d.bbox[2]=v[1];if(v[1]>d.bbox[3])d.bbox[3]=v[1];
+      }
+      if(d.bbox[0]<mnL)mnL=d.bbox[0];if(d.bbox[1]>mxL)mxL=d.bbox[1];
+      if(d.bbox[2]<mnT)mnT=d.bbox[2];if(d.bbox[3]>mxT)mxT=d.bbox[3];
+    });
+    const COS=Math.cos((mnT+mxT)/2*Math.PI/180);
+    /* 点阵采样：网格 + bbox 预筛 + 射线法 */
+    const STEP=0.030,dots=[];
+    for(let lat=mnT;lat<=mxT;lat+=STEP)for(let lon=mnL;lon<=mxL;lon+=STEP){
+      for(const d of D){
+        if(lon<d.bbox[0]||lon>d.bbox[1]||lat<d.bbox[2]||lat>d.bbox[3])continue;
+        if(hitDistrict(lon,lat,d)){dots.push({lon,lat,d});break;}
+      }
+    }
+    /* 每区质心（用点阵均值）+ 模拟统计 */
+    D.forEach(d=>{d.cx=0;d.cy=0;d.n=0;});
+    dots.forEach(p=>{p.d.cx+=p.lon;p.d.cy+=p.lat;p.d.n++;});
+    D.forEach(d=>{
+      if(d.n){d.cx/=d.n;d.cy/=d.n;}
+      const h=hash(d.name);
+      d.cases=8+h%38;d.tasks=h%4;d.type=TYPES[h%TYPES.length];d.idx=35+h%50;
+    });
+    /* 模拟警情脉冲点 */
+    const hotN=['朝阳区','海淀区','丰台区','大兴区','朝阳区','海淀区','昌平区','朝阳区'];
+    const hotT=['CBD商圈聚集','中关村电诈预警','货运纠纷警情','物流园盗警','三里屯人流预警','公主坟交通纠纷','回龙观求助','望京安置核查'];
+    const marks=[];
+    for(let i=0;i<8;i++){
+      const dd=D.find(d=>d.name===hotN[i]);
+      const pool=dots.filter(p=>p.d===dd);
+      if(pool.length)marks.push({p:pool[Math.floor(hash(hotT[i])%pool.length)],t:hotT[i]});
+    }
+    /* 渲染 */
+    let W=0,H=0,s=0,ox=0,oy=0,sel=null,raf=null,lastT=performance.now();
+    function resize(){
+      const r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+      if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);}
+      W=c.width;H=c.height;
+      const uw=(mxL-mnL)*COS,uh=mxT-mnT,pad=W*.07;
+      s=Math.min((W-pad*2)/uw,(H-pad*2)/uh);
+      ox=W/2-uw*s/2;oy=H/2-uh*s/2;
+    }
+    const px=p=>ox+(p.lon-mnL)*COS*s,py=p=>oy+(mxT-p.lat)*s;
+    function frame(now){
+      const dt=(now-lastT)/1000;lastT=now;
+      const t=now/1000;resize();
+      x.clearRect(0,0,W,H);
+      /* 点阵 */
+      const lw=(W/900);
+      for(const p of dots){
+        const on=sel===p.d;
+        const a=(sel?(on?.85:.16):(.30+.25*Math.max(0,.4*p.z||.2)))* (.82+.18*Math.sin(t*1.3+(p.lon+p.lat)*40));
+        x.fillStyle=on?'rgba(46,230,214,'+a.toFixed(2)+')':'rgba(110,170,255,'+a.toFixed(2)+')';
+        x.beginPath();x.arc(px(p),py(p),(on?1.05:.78)*lw,0,6.2832);x.fill();
+      }
+      /* 区名标签 */
+      x.textAlign='center';x.font=(10*lw*1.4)+'px '+getComputedStyle(document.body).fontFamily;
+      for(const d of D){
+        if(!d.n)continue;
+        const lx=ox+(d.cx-mnL)*COS*s,ly=oy+(mxT-d.cy)*s;
+        x.fillStyle=sel===d?'rgba(245,196,81,.95)':'rgba(159,178,204,.42)';
+        x.fillText(d.name,lx,ly);
+      }
+      /* 警情脉冲 */
+      const ph=(now/1100)%1;
+      for(const m of marks){
+        const mx=px(m.p),my=py(m.p);
+        x.fillStyle='rgba(255,107,107,.85)';
+        x.beginPath();x.arc(mx,my,2.2*lw,0,6.2832);x.fill();
+        x.strokeStyle='rgba(255,107,107,'+((1-ph)*.6).toFixed(2)+')';
+        x.lineWidth=1.1*lw;
+        x.beginPath();x.arc(mx,my,(3+ph*13)*lw,0,6.2832);x.stroke();
+      }
+      raf=requestAnimationFrame(frame);
+    }
+    /* 点选：最近点归属区 */
+    c.addEventListener('click',e=>{
+      const r=c.getBoundingClientRect(),dpr=c.width/r.width;
+      const cx2=(e.clientX-r.left)*dpr,cy2=(e.clientY-r.top)*dpr;
+      let best=null,bd=16*c.width/900;
+      for(const p of dots){
+        const dx=px(p)-cx2,dy=py(p)-cy2,dd=Math.sqrt(dx*dx+dy*dy);
+        if(dd<bd){bd=dd;best=p.d;}
+      }
+      sel=best;update();
+    });
+    function update(){
+      const el=id=>document.getElementById(id);
+      if(!sel){
+        el('hdName').textContent='未选中区域';el('hdChip').style.display='none';
+        el('hdCases').textContent='—';el('hdTasks').textContent='—';
+        el('hdType').textContent='—';el('hdIdx').textContent='—';
+        return;
+      }
+      el('hdName').textContent=sel.name;el('hdChip').style.display='inline-flex';
+      el('hdCases').textContent=sel.cases+' 起';
+      el('hdTasks').textContent=sel.tasks+' 个';
+      el('hdType').textContent=sel.type;
+      el('hdIdx').textContent=sel.idx;
+      console.log('[intent] select_district',sel.name);   // 对应 scene 协议 intent 上行
+    }
+    document.getElementById('hdLoad').remove();
+    raf=requestAnimationFrame(frame);
+    /* 初始演示：自动聚焦海淀区 */
+    setTimeout(()=>{sel=D.find(d=>d.name==='海淀区')||null;update();},1800);
+  }).catch(err=>{
+    const l=document.getElementById('hdLoad');
+    if(l)l.textContent='加载失败: '+(err&&err.message?err.message:String(err));
+    console.warn(err);
+  });
 })();
 </script>
 </body>
