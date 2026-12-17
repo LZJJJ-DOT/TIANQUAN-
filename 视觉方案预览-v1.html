@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>天权 · 深空指挥舱 视觉方案 v1</title>
+<style>
+  /* ============ 设计 Token ============ */
+  :root{
+    --bg-deep:#070D1A;        /* 页面最底 */
+    --bg-layer:#0A1220;       /* 区块层 */
+    --glass:rgba(255,255,255,.045);
+    --glass-strong:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(255,255,255,.14);
+    --text-hi:#E8EFFA;
+    --text-mid:#9FB2CC;
+    --text-dim:#5E7292;
+    --blue:#4D8DFF;           /* 警务蓝（暗底提亮版） */
+    --blue-deep:#2B5FDB;
+    --gold:#F5C451;           /* 天权金 */
+    --gold-soft:#FFDF9E;
+    --cyan:#2EE6D6;           /* 运行中/实时 */
+    --ok:#3DDC97;
+    --danger:#FF6B6B;
+    --glow-blue:0 0 18px rgba(77,141,255,.45);
+    --glow-cyan:0 0 14px rgba(46,230,214,.5);
+    --glow-gold:0 0 16px rgba(245,196,81,.4);
+    --mono:'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg-deep);color:var(--text-hi);
+    font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+    font-size:14px;line-height:1.6;overflow-x:hidden;
+  }
+  /* 全局背景：网格 + 顶部氛围光 + 星点由 JS 一次性绘制 */
+  #bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
+  body::before{ /* 网格 */
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(148,180,255,.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(148,180,255,.03) 1px,transparent 1px);
+    background-size:44px 44px;
+  }
+  body::after{ /* 顶部氛围光 */
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 420px at 18% -8%,rgba(43,95,219,.16),transparent 62%),
+      radial-gradient(760px 380px at 85% -10%,rgba(245,196,81,.08),transparent 60%);
+  }
+  main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 28px 90px}
+
+  /* ============ 通用组件 ============ */
+  .glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .glass-hi{background:var(--glass-strong);border:1px solid var(--line-strong);border-radius:14px;
+    backdrop-filter:blur(16px)}
+  .mono{font-family:var(--mono)}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+    font-size:12px;border:1px solid var(--line);color:var(--text-mid)}
+  .dot{width:6px;height:6px;border-radius:50%;flex:none}
+  .sec-title{display:flex;align-items:baseline;gap:14px;margin:72px 0 8px}
+  .sec-title .no{font-family:var(--mono);color:var(--gold);font-size:13px;letter-spacing:.15em}
+  .sec-title h2{font-size:21px;font-weight:650;letter-spacing:.02em}
+  .sec-desc{color:var(--text-dim);font-size:13px;margin-bottom:22px;max-width:760px}
+
+  /* ============ Hero ============ */
+  .hero{padding:66px 0 8px}
+  .hero .kicker{font-family:var(--mono);color:var(--gold);letter-spacing:.35em;font-size:12px;margin-bottom:14px}
+  .hero h1{font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1.3}
+  .hero h1 em{font-style:normal;background:linear-gradient(92deg,#6FAEFF 8%,var(--gold) 88%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--text-mid);margin-top:14px;max-width:720px}
+  .hero .chips{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+  /* ============ 平台壳 mockup ============ */
+  .shell{display:flex;height:600px;margin-top:26px;overflow:hidden;border-radius:16px;
+    border:1px solid var(--line);background:var(--bg-layer);position:relative}
+  .shell::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(700px 300px at 30% -10%,rgba(43,95,219,.13),transparent 60%)}
+  .sb{width:196px;flex:none;border-right:1px solid var(--line);padding:18px 12px;
+    background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:4px;z-index:1}
+  .sb .brand{display:flex;align-items:center;gap:10px;padding:6px 10px 20px}
+  .sb .logo{width:32px;height:32px;border-radius:9px;flex:none;
+    background:linear-gradient(135deg,var(--blue-deep),var(--blue));
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;
+    box-shadow:var(--glow-blue)}
+  .sb .brand b{font-size:14px;display:block;line-height:1.3}
+  .sb .brand span{font-size:10.5px;color:var(--text-dim)}
+  .sb .group{font-size:10.5px;color:var(--text-dim);letter-spacing:.2em;padding:14px 12px 5px}
+  .sb a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;
+    color:var(--text-mid);text-decoration:none;font-size:13px;position:relative}
+  .sb a svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;opacity:.8}
+  .sb a.on{color:var(--text-hi);background:rgba(77,141,255,.12);border:1px solid rgba(77,141,255,.28)}
+  .sb a.on::before{content:'';position:absolute;left:-1px;top:9px;bottom:9px;width:3px;border-radius:3px;
+    background:var(--gold);box-shadow:var(--glow-gold)}
+  .sb a:hover{color:var(--text-hi)}
+  .shell-main{flex:1;min-width:0;display:flex;flex-direction:column;z-index:1}
+  .hd{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;
+    border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+  .hd .crumb{color:var(--text-mid);font-size:13px}
+  .hd .sp{flex:1}
+  .hd .chip.live .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .hd .chip.demo{border-color:rgba(245,196,81,.35);color:var(--gold)}
+  .hd .bell{position:relative;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--text-mid)}
+  .hd .bell i{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;
+    background:var(--danger);box-shadow:0 0 8px var(--danger)}
+  .hd .user{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-mid)}
+  .hd .ava{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#1A42A8,#4D8DFF);
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+  .hd .clock{font-family:var(--mono);color:var(--text-dim);font-size:12px}
+  .body-area{flex:1;padding:20px;overflow:hidden;display:flex;flex-direction:column;gap:16px}
+
+  /* 统计卡 */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .stat{padding:16px 18px;position:relative;overflow:hidden}
+  .stat .lbl{font-size:12px;color:var(--text-dim)}
+  .stat .val{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:.01em;margin:6px 0 2px}
+  .stat .delta{font-size:11.5px}
+  .stat .up{color:var(--ok)} .stat .warn{color:var(--gold)} .stat .down{color:var(--danger)}
+  .stat::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:2px;border-radius:2px}
+  .stat.s1::after{background:linear-gradient(90deg,var(--blue),transparent)}
+  .stat.s2::after{background:linear-gradient(90deg,var(--cyan),transparent)}
+  .stat.s3::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .stat.s4::after{background:linear-gradient(90deg,var(--ok),transparent)}
+
+  .mid-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;flex:1;min-height:0}
+  .panel{padding:16px 18px;display:flex;flex-direction:column;min-height:0}
+  .panel .ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .panel .ph b{font-size:13.5px;font-weight:600}
+  .panel .ph .chip{margin-left:auto}
+  /* 图表 */
+  .chart-wrap{flex:1;position:relative;min-height:0}
+  .chart-wrap svg{width:100%;height:100%}
+  /* 任务列表 */
+  .task{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;
+    border:1px solid transparent;margin-bottom:8px;background:rgba(255,255,255,.02)}
+  .task:hover{border-color:var(--line)}
+  .task .tico{width:28px;height:28px;border-radius:8px;flex:none;display:flex;align-items:center;
+    justify-content:center;font-size:12px;color:#fff}
+  .task .tt{flex:1;min-width:0}
+  .task .tt b{display:block;font-size:12.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .task .tt span{font-size:11px;color:var(--text-dim)}
+  .task .prog{width:64px;flex:none}
+  .task .prog .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+  .task .prog .bar i{display:block;height:100%;border-radius:4px}
+  .task .prog span{font-family:var(--mono);font-size:10.5px;color:var(--text-dim)}
+
+  /* 状态徽章 */
+  .bdg{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:11px}
+  .bdg.run{color:var(--cyan);border:1px solid rgba(46,230,214,.35);background:rgba(46,230,214,.08)}
+  .bdg.run .dot{background:var(--cyan);box-shadow:0 0 7px var(--cyan);animation:pulse 1.6s infinite}
+  .bdg.done{color:var(--ok);border:1px solid rgba(61,220,151,.3);background:rgba(61,220,151,.07)}
+  .bdg.confirm{color:var(--gold);border:1px solid rgba(245,196,81,.35);background:rgba(245,196,81,.08)}
+  .bdg.block{color:var(--danger);border:1px solid rgba(255,107,107,.35);background:rgba(255,107,107,.07)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+  /* ============ 组件样例区 ============ */
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .g-block{padding:18px}
+  .g-block h4{font-size:12px;color:var(--text-dim);letter-spacing:.15em;margin-bottom:14px;font-weight:500}
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:9px;font-size:13px;
+    border:1px solid transparent;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--blue-deep),var(--blue));
+    box-shadow:0 2px 14px rgba(43,95,219,.4)}
+  .btn.gold{background:linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206;
+    box-shadow:0 2px 14px rgba(245,196,81,.35);font-weight:600}
+  .btn.ghost{background:rgba(255,255,255,.04);border-color:var(--line-strong);color:var(--text-mid);box-shadow:none}
+  .btn.ghost:hover{color:var(--text-hi)}
+  /* 聊天气泡 */
+  .msg{display:flex;gap:10px;margin-bottom:14px}
+  .msg .ma{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;
+    justify-content:center;font-size:11px;color:#fff}
+  .msg .mb{max-width:78%;padding:9px 13px;border-radius:12px;font-size:13px}
+  .msg.user{flex-direction:row-reverse}
+  .msg.user .mb{background:rgba(77,141,255,.16);border:1px solid rgba(77,141,255,.3);border-top-right-radius:4px}
+  .msg.agent .mb{background:rgba(255,255,255,.04);border:1px solid var(--line);border-top-left-radius:4px}
+  .msg.agent .who{font-size:11px;color:var(--gold);margin-bottom:4px}
+  /* 迷你 skill 卡 */
+  .mini-skill{margin-top:9px;padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.03);
+    border:1px solid var(--line)}
+  .mini-skill b{font-size:12.5px}
+  .mini-skill .step{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-mid);margin-top:7px}
+  .mini-skill .step i{width:14px;height:14px;border-radius:50%;flex:none;font-style:normal;
+    display:flex;align-items:center;justify-content:center;font-size:9px}
+  .mini-skill .step.ok i{background:rgba(61,220,151,.15);color:var(--ok);border:1px solid rgba(61,220,151,.4)}
+  .mini-skill .step.run i{border:1.5px solid var(--cyan);color:var(--cyan);box-shadow:var(--glow-cyan);
+    animation:pulse 1.2s infinite}
+  .mini-skill .step.wait i{border:1px solid var(--line-strong);color:var(--text-dim)}
+  .mini-skill .step.run{color:var(--text-hi)}
+  /* 预警条 */
+  .alert-item{display:flex;gap:11px;padding:11px 13px;border-radius:11px;background:rgba(255,107,107,.05);
+    border:1px solid rgba(255,107,107,.22);border-left:3px solid var(--danger);margin-bottom:10px}
+  .alert-item .at{font-size:13px;color:#FFD1D1}
+  .alert-item .am{font-size:11.5px;color:var(--text-dim);margin-top:2px}
+  .alert-item .am .mono{color:var(--text-mid)}
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;color:var(--text-dim);font-weight:500;font-size:11.5px;padding:7px 10px;
+    border-bottom:1px solid var(--line)}
+  td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.045);color:var(--text-mid)}
+  td.mono{color:var(--text-hi);font-size:12px}
+  tr:hover td{background:rgba(255,255,255,.02)}
+
+  /* ============ 流程图节点 ============ */
+  .flow-demo{position:relative;height:230px;padding:0}
+  .flow-demo svg.edges{position:absolute;inset:0;width:100%;height:100%}
+  .fnode{position:absolute;width:170px;padding:11px 13px;border-radius:12px;background:var(--glass-strong);
+    border:1px solid var(--line);backdrop-filter:blur(12px)}
+  .fnode .fn-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+  .fnode .fn-t i{width:8px;height:8px;border-radius:50%;font-style:normal;flex:none}
+  .fnode .fn-s{font-size:11px;color:var(--text-dim);margin-top:5px;font-family:var(--mono)}
+  .fnode.waiting i{background:var(--text-dim)}
+  .fnode.running{border-color:rgba(46,230,214,.45);box-shadow:var(--glow-cyan)}
+  .fnode.running i{background:var(--cyan);box-shadow:0 0 9px var(--cyan);animation:pulse 1.1s infinite}
+  .fnode.done i{background:var(--ok)}
+  .fnode.done{border-color:rgba(61,220,151,.3)}
+  .edge-live{stroke:var(--cyan);stroke-width:1.6;fill:none;stroke-dasharray:6 6;
+    animation:dash .8s linear infinite;filter:drop-shadow(0 0 4px rgba(46,230,214,.6))}
+  .edge-idle{stroke:rgba(255,255,255,.16);stroke-width:1.4;fill:none}
+  @keyframes dash{to{stroke-dashoffset:-24}}
+
+  /* ============ 语音球 ============ */
+  .orb-stage{display:flex;gap:26px;align-items:stretch;padding:24px}
+  .orb-left{flex:none;display:flex;flex-direction:column;align-items:center;gap:16px}
+  #orb{width:320px;height:320px;display:block}
+  .orb-hud{display:flex;gap:18px;font-family:var(--mono);font-size:12px;color:var(--text-dim)}
+  .orb-hud b{color:var(--cyan);font-weight:500}
+  .orb-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+  .orb-right .desc{font-size:13px;color:var(--text-mid)}
+  .orb-right .desc b{color:var(--gold);font-weight:600}
+  .state-pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{padding:6px 14px;border-radius:999px;font-size:12.5px;cursor:pointer;color:var(--text-mid);
+    border:1px solid var(--line);background:rgba(255,255,255,.03);user-select:none}
+  .pill:hover{color:var(--text-hi)}
+  .pill.on{color:#0B1220;font-weight:600;border-color:transparent;background:linear-gradient(135deg,#6FAEFF,var(--gold))}
+  .mic-row{display:flex;align-items:center;gap:10px;margin-top:4px}
+  #micBtn.on{outline:1px solid rgba(46,230,214,.5);box-shadow:var(--glow-cyan)}
+  .orb-note{font-size:12px;color:var(--text-dim);border-top:1px dashed var(--line);padding-top:12px}
+
+  /* ============ 全屏 takeover 预览 ============ */
+  #takeover{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:22px;background:rgba(4,8,17,.94);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  #takeover.show{display:flex}
+  #takeover::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(760px 420px at 50% 30%,rgba(43,95,219,.16),transparent 65%)}
+  #tkOrbSlot{position:relative;z-index:1;width:380px;height:380px}
+  #tkOrbSlot canvas{width:100%!important;height:100%!important}
+  #tkExit{position:absolute;top:26px;right:34px;z-index:2}
+  .tk-transcript{z-index:1;font-size:21px;color:var(--gold-soft);letter-spacing:.02em;min-height:34px;
+    text-shadow:0 0 22px rgba(245,196,81,.35)}
+  .tk-transcript .caret{display:inline-block;width:2px;height:22px;background:var(--gold);
+    vertical-align:-4px;margin-left:3px;animation:pulse .9s infinite}
+  .tk-agents{z-index:1;display:flex;gap:34px}
+  .tk-agent{display:flex;flex-direction:column;align-items:center;gap:7px;width:86px}
+  .tk-agent .fa{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:15px;color:var(--text-dim);background:rgba(255,255,255,.04);
+    border:1px solid var(--line);transition:all .3s}
+  .tk-agent span{font-size:11px;color:var(--text-dim)}
+  .tk-agent.on .fa{color:#fff;background:linear-gradient(135deg,var(--blue-deep),var(--blue));
+    border-color:rgba(120,170,255,.5);box-shadow:var(--glow-blue)}
+  .tk-agent.on span{color:var(--text-mid)}
+  .tk-agent.on.done-now .fa{background:linear-gradient(135deg,#0E9F6E,var(--ok));box-shadow:0 0 14px rgba(61,220,151,.45)}
+  .tk-phases{z-index:1;display:flex;gap:10px}
+  .tk-phase{font-size:12px;padding:4px 13px;border-radius:999px;color:var(--text-dim);
+    border:1px solid var(--line);font-family:var(--mono)}
+  .tk-phase.on{color:var(--cyan);border-color:rgba(46,230,214,.4);box-shadow:var(--glow-cyan);background:rgba(46,230,214,.06)}
+  .tk-phase.past{color:var(--ok);border-color:rgba(61,220,151,.3)}
+
+  /* ============ Token 表 ============ */
+  .tokens{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .tok{padding:13px 14px;display:flex;flex-direction:column;gap:8px}
+  .tok .sw{height:44px;border-radius:9px;border:1px solid rgba(255,255,255,.12)}
+  .tok .tn{font-family:var(--mono);font-size:12px;color:var(--text-hi)}
+  .tok .td{font-size:11px;color:var(--text-dim)}
+  .rules{padding:18px 20px;font-size:13px;color:var(--text-mid)}
+  .rules li{margin:7px 0 7px 18px}
+  .rules b{color:var(--text-hi)}
+  footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--text-dim);font-size:12px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<canvas id="bgfx"></canvas>
+
+<main>
+  <!-- ═══════ Hero ═══════ -->
+  <div class="hero">
+    <div class="kicker">TIANQUAN · VISUAL PROPOSAL V1</div>
+    <h1>「天权」深空指挥舱 <em>视觉方案</em></h1>
+    <p>设计立场：大面积深色保持克制，高光只留给「活的东西」——运行中的节点、语音球、告警与实时数据。
+       警务蓝为骨、天权金为睛、青色标记「正在发生」。全部样式可回滚，不触碰演示剧本与 LLM 链路。</p>
+    <div class="chips">
+      <span class="chip"><span class="dot" style="background:var(--blue)"></span>警务蓝 #4D8DFF</span>
+      <span class="chip"><span class="dot" style="background:var(--gold)"></span>天权金 #F5C451</span>
+      <span class="chip"><span class="dot" style="background:var(--cyan)"></span>实时青 #2EE6D6</span>
+      <span class="chip"><span class="dot" style="background:var(--ok)"></span>完成绿 #3DDC97</span>
+      <span class="chip"><span class="dot" style="background:var(--danger)"></span>预警红 #FF6B6B</span>
+      <span class="chip mono">深空蓝黑 #070D1A</span>
+    </div>
+  </div>
+
+  <!-- ═══════ 1 平台壳 ═══════ -->
+  <div class="sec-title"><span class="no">01</span><h2>平台壳 · 第一眼观感</h2></div>
+  <p class="sec-desc">侧栏玻璃面板 + 金色活动指示条；顶栏毛玻璃 + mono 时钟；下方为工作台四联指标卡、趋势图与任务列表的真实质感。</p>
+  <div class="shell">
+    <div class="sb">
+      <div class="brand"><div class="logo">权</div><div><b>北京公安</b><span>多智能体协同平台</span></div></div>
+      <div class="group">总 览</div>
+      <a href="#" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>工作台</a>
+      <div class="group">智能协同</div>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>指挥中心</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>天权助手</a>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.3.2 4.2 1.7 4.9 4.4"/></svg>智能体广场</a>
+      <div class="group">数据与多模态</div>
+      <a href="#"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>数据融合中心</a>
+    </div>
+    <div class="shell-main">
+      <div class="hd">
+        <span class="crumb">工作台 / 全局态势</span>
+        <span class="sp"></span>
+        <span class="chip demo">◈ 演示模式 · 数据均为模拟</span>
+        <span class="chip live"><span class="dot"></span>系统正常</span>
+        <div class="bell"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></div>
+        <span class="clock">2026-12-17&nbsp;14:32:07</span>
+        <div class="user"><div class="ava">张</div>张警官 · 指挥中心</div>
+      </div>
+      <div class="body-area">
+        <div class="stats">
+          <div class="stat glass s1"><div class="lbl">今日接报警情</div><div class="val">128</div><div class="delta up">▲ 12% 较昨日同期</div></div>
+          <div class="stat glass s2"><div class="lbl">在办协同任务</div><div class="val">6</div><div class="delta" style="color:var(--text-mid)"><span class="mono">2</span> 个待人工确认</div></div>
+          <div class="stat glass s3"><div class="lbl">智能体在线</div><div class="val">14<span style="font-size:16px;color:var(--text-dim)">/14</span></div><div class="delta up">全部就绪</div></div>
+          <div class="stat glass s4"><div class="lbl">模型调用 · 24h</div><div class="val mono">2,310</div><div class="delta up">成功率 99.2%</div></div>
+        </div>
+        <div class="mid-grid">
+          <div class="panel glass">
+            <div class="ph"><b>警情接入趋势 · 24H</b><span class="chip run"><span class="dot"></span>实时</span></div>
+            <div class="chart-wrap">
+              <svg viewBox="0 0 560 190" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#4D8DFF" stop-opacity=".32"/>
+                    <stop offset="1" stop-color="#4D8DFF" stop-opacity="0"/>
+                  </linearGradient>
+                  <filter id="gl" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="2.2" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <g stroke="rgba(148,180,255,.08)"><line x1="0" y1="40" x2="560" y2="40"/><line x1="0" y1="85" x2="560" y2="85"/><line x1="0" y1="130" x2="560" y2="130"/><line x1="0" y1="175" x2="560" y2="175"/></g>
+                <path d="M0,150 C50,140 80,95 130,100 C180,105 200,60 260,68 C320,76 340,120 400,96 C450,78 500,30 560,42 L560,190 L0,190 Z" fill="url(#ag)"/>
+                <path d="M0,150 C50,140 80,95 130,100 C180,105 200,60 260,68 C320,76 340,120 400,96 C450,78 500,30 560,42" fill="none" stroke="#6FAEFF" stroke-width="2" filter="url(#gl)"/>
+                <circle cx="560" cy="42" r="3.5" fill="#2EE6D6"><animate attributeName="opacity" values="1;.3;1" dur="1.4s" repeatCount="indefinite"/></circle>
+              </svg>
+            </div>
+          </div>
+          <div class="panel glass">
+            <div class="ph"><b>进行中任务</b><span class="chip">6 ACTIVE</span></div>
+            <div class="task"><div class="tico" style="background:linear-gradient(135deg,#1A42A8,#4D8DFF)">态</div><div class="tt"><b>朝阳商圈人群态势研判</b><span>态势组 · 理解阶段</span></div><div class="prog"><div class="bar"><i style="width:32%;background:var(--cyan);box-shadow:var(--glow-cyan)"></i></div><span class="mono">32%</span></div><span class="bdg run"><span class="dot"></span>运行</span></div>
+            <div class="task"><div class="tico" style="background:linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206">报</div><div class="tt"><b>昨晚接报警情汇总报告</b><span>笔录组 · 汇总阶段</span></div><div class="prog"><div class="bar"><i style="width:86%;background:var(--gold)"></i></div><span class="mono">86%</span></div><span class="bdg confirm">待确认</span></div>
+            <div class="task"><div class="tico" style="background:linear-gradient(135deg,#0E7A5A,var(--ok))">查</div><div class="tt"><b>同类案件串并案分析</b><span>刑侦组 · 已完成</span></div><div class="prog"><div class="bar"><i style="width:100%;background:var(--ok)"></i></div><span class="mono">100%</span></div><span class="bdg done">完成</span></div>
+            <div class="task"><div class="tico" style="background:linear-gradient(135deg,#7A1E2B,#C24A4A)">布</div><div class="tt"><b>重点区域布控核查</b><span>行动组 · 等待指令</span></div><div class="prog"><div class="bar"><i style="width:8%;background:var(--danger)"></i></div><span class="mono">8%</span></div><span class="bdg block">阻塞</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ 2 组件样例 ═══════ -->
+  <div class="sec-title"><span class="no">02</span><h2>组件样例 · 聊天 / 卡片 / 徽章 / 数据表</h2></div>
+  <p class="sec-desc">群聊气泡、Skill 执行步骤卡、状态徽章与 mono 数字表格——现有 12 种 CardSpec 全部按此语言重绘。</p>
+  <div class="gallery">
+    <div class="g-block glass">
+      <h4>群聊消息 + SKILL 卡</h4>
+      <div class="msg user"><div class="ma" style="background:linear-gradient(135deg,#1A42A8,#4D8DFF)">张</div><div class="mb">整合近 7 天朝阳商圈警情，输出态势研判报告</div></div>
+      <div class="msg agent"><div class="ma" style="background:linear-gradient(135deg,#B8860B,var(--gold));color:#1A1206">态</div><div class="mb"><div class="who">态势研判 · 正在执行</div>已拉取近 7 天接报数据，开始逐日对比分析。
+        <div class="mini-skill"><b>Skill · 警情文本解析</b>
+          <div class="step ok"><i>✓</i>接警文本结构化解析</div>
+          <div class="step ok"><i>✓</i>警情类型体系分类</div>
+          <div class="step run"><i>·</i>关键要素抽取与聚合</div>
+          <div class="step wait"><i>·</i>态势要点汇总</div>
+        </div>
+      </div></div>
+      <div class="msg agent"><div class="ma" style="background:rgba(255,255,255,.06);color:var(--text-mid)">系</div><div class="mb"><span style="color:var(--text-dim)">正在等待人工确认：</span><b style="color:var(--gold)">是否生成正式报告并推送指挥群？</b></div></div>
+    </div>
+    <div class="g-block glass">
+      <h4>预警 / 徽章 / 按钮系统</h4>
+      <div class="alert-item"><div><div class="at">【预警】朝阳商圈人群密度超阈值</div><div class="am"><span class="mono">14:28:51</span> · 监测点 W-07 · 密度 <span class="mono">4.2人/㎡</span> · 建议启动疏导预案</div></div></div>
+      <div class="alert-item" style="background:rgba(245,196,81,.05);border-color:rgba(245,196,81,.25);border-left-color:var(--gold)"><div><div class="at" style="color:var(--gold-soft)">【提醒】报告已生成待人工确认</div><div class="am"><span class="mono">14:31:02</span> · 《昨晚接报警情汇总报告》 · 笔录组产出</div></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px">
+        <span class="bdg run"><span class="dot"></span>运行中</span>
+        <span class="bdg done"><span class="dot" style="background:var(--ok)"></span>已完成</span>
+        <span class="bdg confirm"><span class="dot" style="background:var(--gold)"></span>待确认</span>
+        <span class="bdg block"><span class="dot" style="background:var(--danger)"></span>已阻塞</span>
+      </div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn">委派新任务</button>
+        <button class="btn gold">语音唤醒天权</button>
+        <button class="btn ghost">查看执行详情</button>
+      </div>
+    </div>
+    <div class="g-block glass" style="grid-column:1/-1">
+      <h4>数据表 · MONO 数字语言</h4>
+      <table>
+        <tr><th>警情编号</th><th>类型</th><th>区域</th><th>接报时间</th><th>处置状态</th><th>置信度</th></tr>
+        <tr><td class="mono">BJGA-2026-1217-0041</td><td>纠纷类</td><td>朝阳区·三里屯</td><td class="mono">13:58:22</td><td><span class="bdg run"><span class="dot"></span>处置中</span></td><td class="mono">96.4%</td></tr>
+        <tr><td class="mono">BJGA-2026-1217-0039</td><td>盗窃类</td><td>海淀区·中关村</td><td class="mono">13:41:07</td><td><span class="bdg done"><span class="dot" style="background:var(--ok)"></span>已办结</span></td><td class="mono">91.2%</td></tr>
+        <tr><td class="mono">BJGA-2026-1217-0036</td><td>求助类</td><td>东城区·王府井</td><td class="mono">13:22:48</td><td><span class="bdg confirm"><span class="dot" style="background:var(--gold)"></span>待确认</span></td><td class="mono">88.7%</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════ 3 流程图节点 ═══════ -->
+  <div class="sec-title"><span class="no">03</span><h2>执行图节点 · 状态染色与流动边</h2></div>
+  <p class="sec-desc">现有 xyflow 流程图按此重绘：玻璃节点 + 状态描边，「运行中」青色辉光呼吸，激活边流动虚线——动效基建（flow-dash）已有，只换皮。</p>
+  <div class="flow-demo glass">
+    <svg class="edges" viewBox="0 0 1120 230" preserveAspectRatio="none">
+      <path class="edge-idle" d="M330,88 C390,88 400,150 455,150"/>
+      <path class="edge-live" d="M330,72 C400,72 395,62 458,62"/>
+      <path class="edge-idle" d="M632,62 C700,62 700,140 758,140"/>
+      <path class="edge-idle" d="M632,150 C700,150 700,88 758,88"/>
+    </svg>
+    <div class="fnode done" style="left:60px;top:48px"><div class="fn-t"><i></i>意图理解</div><div class="fn-s">TIANQUAN · 0.8s · ✓</div></div>
+    <div class="fnode done" style="left:60px;top:128px"><div class="fn-t"><i></i>数据融合检索</div><div class="fn-s">FDE · 1.2s · ✓</div></div>
+    <div class="fnode running" style="left:460px;top:38px"><div class="fn-t"><i></i>态势并行研判 ×3</div><div class="fn-s">AGENT 态势组 · RUNNING</div></div>
+    <div class="fnode waiting" style="left:460px;top:126px"><div class="fn-t"><i></i>人工确认</div><div class="fn-s">L3 · WAITING</div></div>
+    <div class="fnode waiting" style="left:760px;top:64px"><div class="fn-t"><i></i>报告生成</div><div class="fn-s">SKILL 报告组 · QUEUED</div></div>
+  </div>
+
+  <!-- ═══════ 4 语音点云球 ═══════ -->
+  <div class="sec-title"><span class="no">04</span><h2>语音点云球 · 领导要求的核心件</h2></div>
+  <p class="sec-desc">4,400 粒子 Canvas 2D 点云（移植白龙马算法 + 天权配色）。响度驱动振幅与转速，语速驱动表面「沸腾」频率。下方可点击切换六种状态，也可接入真实麦克风实时体验。</p>
+  <div class="orb-stage glass">
+    <div class="orb-left">
+      <canvas id="orb" width="640" height="640"></canvas>
+      <div class="orb-hud">
+        <span>响度 <b id="hudVol">0.00</b></span>
+        <span>语速 <b id="hudRate">0.0</b> 音节/s</span>
+        <span>音高 <b id="hudPitch">—</b> Hz</span>
+        <span>VAD <b id="hudVad">—</b></span>
+      </div>
+    </div>
+    <div class="orb-right">
+      <div class="desc">状态映射（天权金 × 警务蓝体系，替代白龙马冷色）：<br>
+        <b>聆听</b> 浅金呼吸，随你的声音起伏 · <b>识别中</b> 蓝青高速沸腾 · <b>思考</b> 蓝色光晕脉动 ·
+        <b>执行</b> 翠绿渐强 · <b>播报</b> 金紫，随 TTS 响度跳动 · <b>待机</b> 低幅慢转</div>
+      <div class="state-pills" id="pills">
+        <span class="pill" data-s="idle">待机 IDLE</span>
+        <span class="pill on" data-s="listening">聆听 LISTENING</span>
+        <span class="pill" data-s="understanding">识别中 UNDERSTANDING</span>
+        <span class="pill" data-s="thinking">思考 THINKING</span>
+        <span class="pill" data-s="executing">执行 EXECUTING</span>
+        <span class="pill" data-s="speaking">播报 SPEAKING</span>
+      </div>
+      <div class="mic-row">
+        <button class="btn gold" id="micBtn">🎙 接入真实麦克风</button>
+        <span style="font-size:12px;color:var(--text-dim)" id="micTip">点击授权后，球体随你的真实声音变形（演示模式无 Key 也可用）</span>
+      </div>
+      <div class="orb-note">性能护栏（移植白龙马实测参数）：待机 18fps 降帧、静音 2.5s 自动降、小尺寸 1/4 抽稀、DPR≤2 —— 核显笔记本全帧率流畅。
+        正式版将替换全站两处：天权助手大球（320px）与全局悬浮球（56px，自动抽稀）。</div>
+    </div>
+  </div>
+
+  <!-- ═══════ 5 全屏语音剧场 ═══════ -->
+  <div class="sec-title"><span class="no">05</span><h2>全屏语音剧场 · 一句话看到整个工作过程</h2></div>
+  <p class="sec-desc">语音唤醒后的沉浸层：中央点云球 + 逐字上屏 + 智能体链条依次点亮 + 五阶段推进条。点按钮体验（ESC 退出）。</p>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px">
+    <button class="btn gold" id="tkBtn">▶ 预览全屏语音剧场</button>
+    <span style="font-size:12.5px;color:var(--text-dim)">模拟指令：「分析昨晚朝阳区警情多发点位，生成态势报告」</span>
+  </div>
+
+  <!-- ═══════ 6 Token 与纪律 ═══════ -->
+  <div class="sec-title"><span class="no">06</span><h2>色板与辉光纪律</h2></div>
+  <div class="tokens">
+    <div class="tok glass"><div class="sw" style="background:#070D1A"></div><div class="tn">--bg-deep #070D1A</div><div class="td">页面底 · 纯黑禁用（投影仪发灰）</div></div>
+    <div class="tok glass"><div class="sw" style="background:rgba(255,255,255,.05)"></div><div class="tn">--glass 白 4.5% + blur</div><div class="td">卡片面 · 亮边 白 9%</div></div>
+    <div class="tok glass"><div class="sw" style="background:#4D8DFF"></div><div class="tn">--blue #4D8DFF</div><div class="td">警务蓝 · 主操作与选中</div></div>
+    <div class="tok glass"><div class="sw" style="background:#F5C451"></div><div class="tn">--gold #F5C451</div><div class="td">天权金 · 强调 / 焦点 / 语音</div></div>
+    <div class="tok glass"><div class="sw" style="background:#2EE6D6"></div><div class="tn">--cyan #2EE6D6</div><div class="td">实时青 · 只标记「正在发生」</div></div>
+    <div class="tok glass"><div class="sw" style="background:#3DDC97"></div><div class="tn">--ok #3DDC97</div><div class="td">完成绿 · 成功态</div></div>
+    <div class="tok glass"><div class="sw" style="background:#FF6B6B"></div><div class="tn">--danger #FF6B6B</div><div class="td">预警红 · 告警与阻塞</div></div>
+    <div class="tok glass"><div class="sw" style="background:linear-gradient(90deg,#E8EFFA,#5E7292)"></div><div class="tn">--text-hi / mid / dim</div><div class="td">正文对比度 ≥ 4.5:1</div></div>
+  </div>
+  <div class="rules glass" style="margin-top:14px">
+    <b>辉光纪律（防「满屏发光=没有重点」）：</b>
+    <li>允许发光的四类元素：<b>运行中节点</b>（青）、<b>语音球</b>（金/蓝）、<b>未读告警</b>（红点）、<b>实时数据游标</b>。</li>
+    <li>静态文字、卡片边框、图标一律不发光；backdrop-blur 只用于卡片级，不大面积铺（保核显笔记本）。</li>
+    <li>数字/编号/时间戳/坐标一律 <b>mono 字体</b>——指挥大屏的「系统感」来源；中文正文用系统黑体。</li>
+    <li>背景 = 细网格（白 3%）+ 顶部径向氛围光 + 一次性绘制的静态星点，GPU 成本近零。</li>
+  </div>
+
+  <footer>
+    <span>天权 · 深空指挥舱 视觉方案 v1 · 待确认后按 P0→P5 路线实施（每阶段独立提交，可回滚基线 01b7e90）</span>
+    <span class="mono">BUILD 2026-12-17</span>
+  </footer>
+</main>
+
+<!-- ═══════ 全屏 takeover 覆盖层 ═══════ -->
+<div id="takeover">
+  <button class="btn ghost" id="tkExit">退出 (ESC)</button>
+  <div id="tkOrbSlot"></div>
+  <div class="tk-transcript"><span id="tkText"></span><span class="caret"></span></div>
+  <div class="tk-agents">
+    <div class="tk-agent" data-i="0"><div class="fa">析</div><span>警情解析</span></div>
+    <div class="tk-agent" data-i="1"><div class="fa">态</div><span>态势研判</span></div>
+    <div class="tk-agent" data-i="2"><div class="fa">查</div><span>串并案</span></div>
+    <div class="tk-agent" data-i="3"><div class="fa">报</div><span>报告生成</span></div>
+  </div>
+  <div class="tk-phases">
+    <span class="tk-phase" data-p="0">理解</span>
+    <span class="tk-phase" data-p="1">规划</span>
+    <span class="tk-phase" data-p="2">执行</span>
+    <span class="tk-phase" data-p="3">校验</span>
+    <span class="tk-phase" data-p="4">汇总</span>
+  </div>
+</div>
+
+<script>
+/* ═══════════════ 背景星点（一次性静态绘制） ═══════════════ */
+(function(){
+  const c=document.getElementById('bgfx'),x=c.getContext('2d');
+  function draw(){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    c.width=innerWidth*dpr;c.height=innerHeight*dpr;
+    x.clearRect(0,0,c.width,c.height);
+    let n=Math.floor(innerWidth*innerHeight/26000);
+    for(let i=0;i<n;i++){
+      const px=Math.random()*c.width,py=Math.random()*c.height,r=Math.random()*1.1*dpr;
+      x.globalAlpha=.05+Math.random()*.1;
+      x.fillStyle=Math.random()<.82?'#9FBEE8':'#F5C451';
+      x.beginPath();x.arc(px,py,r,0,7);x.fill();
+    }
+  }
+  draw();addEventListener('resize',draw);
+})();
+
+/* ═══════════════ 点云语音球（移植 BaiLongma voice-core 算法 · 天权配色） ═══════════════ */
+function fibSphere(n, radius){
+  const pts=[],golden=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<n;i++){
+    const y=1-(i/(n-1))*2,r=Math.sqrt(Math.max(0,1-y*y)),th=golden*i;
+    pts.push({x:Math.cos(th)*r*radius,y:y*radius,z:Math.sin(th)*r*radius});
+  }
+  return pts;
+}
+const OUTER=fibSphere(3200,1.0),INNER=fibSphere(1200,0.88);
+function sn(x,y,z,t){
+  return Math.sin(x*2.3+t*1.1)*Math.cos(y*1.9+t*.8)*.38
+       + Math.sin(y*3.1+t*1.4)*Math.cos(z*2.7+t*.6)*.30
+       + Math.sin(z*1.7+t*.9)*Math.cos(x*3.3+t*1.2)*.30
+       + Math.sin(x*5.1+y*4.3+t*2.1)*.14;
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+const lerp3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+
+/* 状态配置：amp 振幅 spd 转速 c1深色 c2亮色 halo 光晕色 rate 语速基线 */
+const CFG={
+  idle:         {amp:.004, spd:.10, c1:[70,84,108],  c2:[122,138,164], halo:null,      rate:0  },
+  listening:    {amp:.055, spd:.75, c1:[196,150,44], c2:[255,232,180], halo:null,      rate:4.2},
+  understanding:{amp:.55,  spd:4.5, c1:[38,104,235], c2:[130,225,255], halo:null,      rate:5.5},
+  thinking:     {amp:.26,  spd:2.1, c1:[43,95,219],  c2:[170,205,255], halo:'blue',    rate:0  },
+  executing:    {amp:.32,  spd:2.8, c1:[20,150,100], c2:[170,255,215], halo:'green',   rate:2.5},
+  speaking:     {amp:.09,  spd:1.0, c1:[214,120,60], c2:[255,205,235], halo:null,      rate:3.6},
+};
+
+const orb=(function(){
+  const canvas=document.getElementById('orb'),ctx=canvas.getContext('2d');
+  let W=640,H=640,cx=320,cy=320,scale=210;
+  let sk='listening';
+  const a={amp:CFG.listening.amp,spd:CFG.listening.spd,t:0,rotY:0,rotX:.25,
+           c1:CFG.listening.c1.slice(),c2:CFG.listening.c2.slice()};
+  let raf=null,lastDraw=0,lastVoiceTs=0;
+  let micVol=null;               // 真实麦克风音量（null=未接入）
+  let lastT=performance.now();
+
+  /* —— 演示包络发生器：模拟真人「一句一句」的响度曲线 —— */
+  const sim={inSentence:true,sentLeft:1.6,syl:0,vol:0,pitch:220};
+  function simStep(dt){
+    const rate=CFG[sk].rate;
+    if(sk==='idle'||sk==='thinking'||sk==='understanding'){
+      sim.vol = sk==='thinking' ? .08+.05*Math.sin(a.t*1.35)
+              : sk==='understanding' ? .3+.2*Math.sin(a.t*6)
+              : .012;
+      sim.pitch=220;
+      return;
+    }
+    if(rate<=0){sim.vol=.02;return;}
+    sim.sentLeft-=dt;
+    if(sim.sentLeft<=0){                       // 句/停切换
+      sim.inSentence=!sim.inSentence;
+      sim.sentLeft=sim.inSentence?(1.2+Math.random()*1.6):(.35+Math.random()*.55);
+      if(sim.inSentence)sim.syl=0;
+    }
+    if(sim.inSentence){
+      sim.syl+=dt*rate*(0.85+Math.random()*.3);          // 语速抖动
+      const pulse=.5+.5*Math.sin(sim.syl*Math.PI*2);     // 音节脉冲
+      const env=Math.min(1,sim.sentLeft*1.4);            // 句尾衰减
+      sim.vol=Math.max(.05,pulse*.55*env+.06+Math.random()*.05);
+      sim.pitch=185+Math.sin(sim.syl*.7)*28+Math.random()*14;
+    }else{
+      sim.vol=lerp(sim.vol,.015,.12);
+    }
+  }
+
+  /* —— 麦克风 —— */
+  let micAn=null,micArr=null,micStream=null,micCtx=null;
+  async function micOn(){
+    try{
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+      micCtx=new (window.AudioContext||window.webkitAudioContext)();
+      const src=micCtx.createMediaStreamSource(micStream);
+      micAn=micCtx.createAnalyser();micAn.fftSize=256;micAn.smoothingTimeConstant=.5;
+      micArr=new Uint8Array(micAn.frequencyBinCount);
+      src.connect(micAn);
+      return true;
+    }catch(e){return false;}
+  }
+  function micOff(){
+    micStream&&micStream.getTracks().forEach(t=>t.stop());
+    try{micCtx&&micCtx.close()}catch(e){}
+    micAn=null;micVol=null;
+  }
+  function readMic(){
+    if(!micAn)return 0;
+    micAn.getByteFrequencyData(micArr);
+    let s=0;for(let i=0;i<micArr.length;i++)s+=micArr[i];
+    const v=(s/micArr.length)/255;
+    return v;
+  }
+
+  function resize(){
+    const rect=canvas.getBoundingClientRect();
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    W=Math.round(rect.width*dpr);H=Math.round(rect.height*dpr);
+    if(canvas.width!==W){canvas.width=W;canvas.height=H;}
+    cx=W/2;cy=H/2;scale=Math.min(W,H)*.34;
+  }
+
+  function frame(now){
+    const dt=Math.min(.05,(now-lastT)/1000)||.016;lastT=now;
+    /* 音量：真实麦优先，否则演示包络 */
+    let vol,rate,pitch;
+    if(micAn){vol=readMic();rate=vol>.03?4.5:0;pitch=vol>.03?230:0;}
+    else{simStep(dt);vol=sim.vol;rate=CFG[sk].rate*(sim.inSentence?1:0);pitch=sim.pitch;}
+    if(vol>.02)lastVoiceTs=now;
+
+    const cfg=CFG[sk],ls=.025;
+    a.amp=lerp(a.amp,cfg.amp,ls*8);
+    a.spd=lerp(a.spd,cfg.spd,ls*6);
+    a.c1=lerp3(a.c1,cfg.c1,ls*1.5);
+    a.c2=lerp3(a.c2,cfg.c2,ls*1.5);
+    if(vol>.02){                                  // 声音驱动（白龙马同款插值）
+      a.amp=lerp(a.amp,.08+vol*1.2,.4);
+      a.spd=lerp(a.spd,1+vol*5,.2);
+    }
+    const rateN=Math.min(1,(rate||0)/6);          // 语速→沸腾频率（本次新增维度）
+    a.t+=.016*a.spd*(.6+rateN*.9);
+    a.rotY+=.008+vol*.018+rateN*.004;
+    a.rotX=.22+Math.sin(a.t*.15)*.06;
+
+    /* 降帧：待机或静音 2.5s 后 18fps */
+    const calm=(sk==='idle')||(now-lastVoiceTs>2500&&vol<=.02);
+    if(calm&&now-lastDraw<1000/18){raf=requestAnimationFrame(frame);return;}
+    lastDraw=now;
+    resize();
+    ctx.clearRect(0,0,W,H);
+
+    /* 光晕：思考(蓝)/执行(绿) */
+    if(cfg.halo){
+      const col=cfg.halo==='blue'?'77,141,255':'61,220,151';
+      const pulse=.82+Math.sin(a.t*1.35)*.08;
+      const g=ctx.createRadialGradient(cx,cy,scale*.40,cx,cy,scale*1.3);
+      g.addColorStop(0,'rgba('+col+','+(0.08*pulse).toFixed(3)+')');
+      g.addColorStop(.62,'rgba('+col+','+(0.05*pulse).toFixed(3)+')');
+      g.addColorStop(1,'rgba('+col+',0)');
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;
+      ctx.fillRect(0,0,W,H);ctx.restore();
+    }
+
+    const cY=Math.cos(a.rotY),sY=Math.sin(a.rotY),cX=Math.cos(a.rotX),sX=Math.sin(a.rotX);
+    const all=[];
+    for(let i=0;i<OUTER.length;i++){
+      const p=OUTER[i],d=1+sn(p.x,p.y,p.z,a.t)*a.amp;
+      const px=p.x*d,py=p.y*d,pz=p.z*d;
+      const rx=px*cY+pz*sY,rz=-px*sY+pz*cY;
+      const ry=py*cX-rz*sX,rz2=py*sX+rz*cX;
+      all.push({sx:cx+rx*scale,sy:cy-ry*scale,z:rz2,inner:false});
+    }
+    for(let i=0;i<INNER.length;i++){
+      const p=INNER[i],d=1+sn(p.x,p.y,p.z,a.t*1.15)*a.amp*1.3;
+      const px=p.x*d,py=p.y*d,pz=p.z*d;
+      const rx=px*cY+pz*sY,rz=-px*sY+pz*cY;
+      const ry=py*cX-rz*sX,rz2=py*sX+rz*cX;
+      all.push({sx:cx+rx*scale,sy:cy-ry*scale,z:rz2,inner:true});
+    }
+    all.sort((m,n)=>m.z-n.z);
+    for(let i=0;i<all.length;i++){
+      const pt=all[i],depth=(pt.z+1.5)/3;
+      const r=Math.round(lerp(a.c1[0],a.c2[0],depth)),
+            g=Math.round(lerp(a.c1[1],a.c2[1],depth)),
+            b=Math.round(lerp(a.c1[2],a.c2[2],depth));
+      const alpha=.25+depth*.75;
+      const dr=pt.inner?(.4+depth*.5):(.6+depth*.8+a.amp*2);
+      ctx.beginPath();ctx.arc(pt.sx,pt.sy,dr,0,6.2832);
+      ctx.fillStyle='rgba('+r+','+g+','+b+','+alpha.toFixed(2)+')';
+      ctx.fill();
+    }
+    /* HUD（8Hz 节流） */
+    if(now-lastHud>125){
+      lastHud=now;
+      hudVol.textContent=vol.toFixed(2);
+      hudRate.textContent=(rate||0).toFixed(1);
+      hudPitch.textContent=pitch?Math.round(pitch):'—';
+      hudVad.textContent=vol>.05?'●':'—';
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  let lastHud=0;
+  const hudVol=document.getElementById('hudVol'),hudRate=document.getElementById('hudRate'),
+        hudPitch=document.getElementById('hudPitch'),hudVad=document.getElementById('hudVad');
+
+  resize();
+  raf=requestAnimationFrame(frame);
+  return{
+    set(s){sk=s;},
+    canvas,
+    async mic(){ if(micAn){micOff();return false;} return await micOn(); }
+  };
+})();
+
+/* 状态切换 pills */
+document.getElementById('pills').addEventListener('click',e=>{
+  const p=e.target.closest('.pill');if(!p)return;
+  document.querySelectorAll('#pills .pill').forEach(x=>x.classList.remove('on'));
+  p.classList.add('on');orb.set(p.dataset.s);
+});
+/* 麦克风 */
+document.getElementById('micBtn').addEventListener('click',async function(){
+  const ok=await orb.mic();
+  this.classList.toggle('on',ok);
+  this.textContent=ok?'🎙 麦克风已接入（点击断开）':'🎙 接入真实麦克风';
+  document.getElementById('micTip').textContent=ok
+    ?'正在用你的真实声音驱动球体——说话试试'
+    :'已断开 / 或未授权（将使用演示包络驱动）';
+});
+
+/* ═══════════════ 全屏 takeover 预览 ═══════════════ */
+(function(){
+  const tk=document.getElementById('takeover'),slot=document.getElementById('tkOrbSlot'),
+        home=document.querySelector('.orb-left'),txt=document.getElementById('tkText');
+  const agents=[...document.querySelectorAll('.tk-agent')],
+        phases=[...document.querySelectorAll('.tk-phase')];
+  let timers=[];
+  function clearAll(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];}
+  function open(){
+    slot.appendChild(orb.canvas);                 // 画布搬家：同一个球，同一个渲染循环
+    tk.classList.add('show');
+    document.body.style.overflow='hidden';
+    const line='分析昨晚朝阳区警情多发点位，生成态势报告';
+    txt.textContent='';let i=0;
+    timers.push(setInterval(()=>{txt.textContent=line.slice(0,++i);if(i>=line.length)clearInterval(timers[timers.length-1]);},90));
+    agents.forEach(el=>el.className='tk-agent');
+    phases.forEach(el=>el.className='tk-phase');
+    phases[0].className='tk-phase on';
+    [0,1,2,3].forEach(i=>timers.push(setTimeout(()=>{
+      if(i>0)phases[i-1].className='tk-phase past';
+      phases[i].className='tk-phase on';
+    },900+i*1500)));
+    [0,1,2,3].forEach(i=>timers.push(setTimeout(()=>{
+      agents[i].classList.add('on');
+      if(i>0)agents[i-1].classList.add('done-now');
+    },1800+i*1600)));
+    timers.push(setTimeout(()=>{agents[3].classList.add('done-now');},8200));
+  }
+  function close(){
+    clearAll();tk.classList.remove('show');
+    home.insertBefore(orb.canvas,home.firstChild);
+    document.body.style.overflow='';
+  }
+  document.getElementById('tkBtn').addEventListener('click',open);
+  document.getElementById('tkExit').addEventListener('click',close);
+  addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+})();
+</script>
+</body>
+</html>
