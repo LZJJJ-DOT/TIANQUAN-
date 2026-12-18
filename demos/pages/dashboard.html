@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天权 · 工作台</title>
+<link rel="stylesheet" href="p.css">
+</head>
+<body>
+<div id="app">
+ <div class="sb">
+  <div class="sb-brand"><div class="sb-logo">权</div><div><b>天权</b><span>多智能体协同平台</span></div></div>
+  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i on" href="dashboard.html"><span class="ic">◧</span>工作台</a><div class="sb-g">智能协同</div><a class="sb-i" href="command.html"><span class="ic">◎</span>指挥中心<span class="bdg">2</span></a><a class="sb-i" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与多模态</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><a class="sb-i" href="multimodal.html"><span class="ic">▣</span>多模态中心</a><div class="sb-g">研发与知识</div><a class="sb-i" href="zcode.html"><span class="ic">⌨</span>Zcode 智能研发</a><a class="sb-i" href="knowledge.html"><span class="ic">▤</span>知识库</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
+  <div class="sb-pill">
+   <div class="pl"><b>Zcode</b>创建和迭代智能体</div>
+   <div class="pl"><b>AutoClaw</b>组织和协同智能体</div>
+   <div class="pl"><b>FDE</b>让智能体理解数据</div>
+   <div class="pl"><b>Skill</b>沉淀业务经验能力</div>
+  </div>
+  <div class="sb-ft">DEMO v1.0 · 演示环境<br>全部数据为本地模拟</div>
+ </div>
+ <div class="main">
+  <div class="hd">
+   <div><div class="tt">工作台</div><div class="ts">我的 AI 团队今天正在做什么</div></div>
+   <div class="sp"></div>
+   <span class="demo">演示环境 · 数据均为模拟</span>
+   <span class="st"><i></i>系统正常</span>
+   <span class="bell">◔<i></i></span>
+   <span class="user"><span class="ava">张</span>张警官</span>
+   <span class="clk">12:50</span>
+  </div>
+  <div class="ct">
+<div class="pg-h"><h1>早上好，张警官</h1><span class="sub">2026年12月18日 星期五 · 演示环境</span></div>
+<div class="pg-d">您的 AI 团队今天已完成 <b>116</b> 个任务，<b>12</b> 个正在执行——只需要把任务告诉公安总控智能体，剩下交给团队。</div>
+<div class="row" style="margin-bottom:16px">
+ <span class="btn">▶ 一键运行演示 · 警情综合研判</span>
+ <span class="btn ghost">FDE 数据融合演示</span>
+ <span class="btn ghost">用 Zcode 创建智能体</span>
+</div>
+<div class="kpis" style="margin-bottom:16px">
+ <div class="kpi"><div class="kl">今日智能任务</div><div class="kv">128</div><div class="kd up">较昨日 +12.6%%</div></div>
+ <div class="kpi"><div class="kl">运行中任务</div><div class="kv">12</div><div class="kd warn">含 1 项待人工确认</div></div>
+ <div class="kpi"><div class="kl">在线智能体</div><div class="kv">16</div><div class="kd">广场可用 14 个</div></div>
+ <div class="kpi"><div class="kl">今日 Skill 调用</div><div class="kv">853</div><div class="kd up">成功率 96.8%%</div></div>
+ <div class="kpi"><div class="kl">今日数据查询</div><div class="kv">2,846</div><div class="kd">经 FDE 统一数据空间</div></div>
+ <div class="kpi"><div class="kl">平均任务耗时</div><div class="kv">2′16″</div><div class="kd up">较上周 -18%%</div></div>
+</div>
+<div class="g2" style="margin-bottom:16px">
+ <div class="panel col" style="display:flex">
+  <div class="ph"><b>我的 AI 智能体团队</b><span class="tag">总控 + 13 专业子智能体</span><span class="sp"></span><span class="btn ghost sm">查看全部</span></div>
+  <div class="pb" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+   <div class="card" style="padding:11px 13px"><div class="ch"><span class="ava-s" style="background:linear-gradient(135deg,#174BAA,#1D5FD6)">总</span><span class="cn">公安总控智能体</span><span class="bdg run"><i></i>执行中</span></div><div class="cd">任务理解 · 组队 · 派发 · 汇总，全流程总调度</div><div class="cf"><span>今日 <b>128</b> 任务</span><span><b>8</b> Skill</span></div></div>
+   <div class="card" style="padding:11px 13px"><div class="ch"><span class="ava-s" style="background:linear-gradient(135deg,#0E7A5A,#0E9F6E)">接</span><span class="cn">智能接处警助手</span><span class="bdg done"><i></i>在线</span></div><div class="cd">接报文本结构化 · 紧急程度预判 · 派单建议</div><div class="cf"><span>今日 <b>42</b></span><span><b>7</b> Skill</span></div></div>
+   <div class="card" style="padding:11px 13px"><div class="ch"><span class="ava-s" style="background:linear-gradient(135deg,#8A6A32,#B8935C)">材</span><span class="cn">案件材料分析助手</span><span class="bdg run"><i></i>执行中</span></div><div class="cd">笔录/文书要素抽取 · 时间线重建 · 矛盾点提示</div><div class="cf"><span>今日 <b>23</b></span><span><b>10</b> Skill</span></div></div>
+   <div class="card" style="padding:11px 13px"><div class="ch"><span class="ava-s" style="background:linear-gradient(135deg,#5B3FA8,#8B6FE8)">多</span><span class="cn">多模态研判助手</span><span class="bdg gray">空闲</span></div><div class="cd">图片 OCR / 视频 ASR / 跨模态关联分析</div><div class="cf"><span>今日 <b>11</b></span><span><b>7</b> Skill</span></div></div>
+  </div>
+ </div>
+ <div class="panel col" style="display:flex">
+  <div class="ph"><b>正在执行的任务</b><span class="tag brand">3 ACTIVE</span></div>
+  <div class="pb">
+   <div class="pcard"><div class="pc-head"><span class="pc-name">朝阳商圈人群态势研判</span><span class="pc-age">态势组 · 理解阶段</span></div>
+    <div style="display:flex;align-items:center;gap:9px;margin-top:5px"><div class="bar"><i style="width:32%%"></i></div><span class="mono" style="font-size:10.5px;color:var(--dim)">32%%</span><span class="bdg run"><i></i>运行</span></div></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">昨晚接报警情汇总报告</span><span class="pc-age">笔录组 · 汇总阶段</span></div>
+    <div style="display:flex;align-items:center;gap:9px;margin-top:5px"><div class="bar w"><i style="width:86%%"></i></div><span class="mono" style="font-size:10.5px;color:var(--dim)">86%%</span><span class="bdg confirm"><i></i>待确认</span></div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 同类案件串并案分析</b> · 刑侦组 · 已完成 · 6 组关联</div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 重点区域布控核查</b> · 行动组 · 已归档</div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 冬季安防宣传材料生成</b> · 宣传组 · 已推送</div></div>
+  </div>
+ </div>
+</div>
+<div class="panel" style="margin-bottom:16px">
+ <div class="ph"><b>最近协同任务</b><span class="sp"></span><span class="inp" style="padding:4px 11px;font-size:12px">搜索任务…</span></div>
+ <div class="pb" style="overflow-x:auto"><table>
+  <tr><th>任务名称</th><th>时间</th><th>发起人</th><th>主智能体</th><th>参与</th><th>状态</th><th>耗时</th><th>操作</th></tr>
+  <tr><td><b>警情综合研判（演示）</b> <span class="tag warm">演示</span></td><td class="mono">14:02</td><td>张警官</td><td>公安总控</td><td><span class="ava-stack"><span class="ava-s" style="background:#1D5FD6">态</span><span class="ava-s" style="background:#0E9F6E">查</span><span class="ava-s" style="background:#B8935C">报</span></span></td><td><span class="bdg done"><i></i>已完成</span></td><td class="mono">2′06″</td><td><span class="btn ghost sm">回放</span></td></tr>
+  <tr><td><b>三里屯商圈人流预警</b></td><td class="mono">13:41</td><td>总控自动</td><td>公安总控</td><td><span class="ava-stack"><span class="ava-s" style="background:#1D5FD6">态</span><span class="ava-s" style="background:#5B87D8">视</span></span></td><td><span class="bdg run"><i></i>运行中</span></td><td class="mono">—</td><td><span class="btn ghost sm">查看</span></td></tr>
+  <tr><td><b>电信诈骗线索串并</b></td><td class="mono">11:20</td><td>李警官</td><td>案件关联</td><td><span class="ava-stack"><span class="ava-s" style="background:#5B3FA8">关</span><span class="ava-s" style="background:#0E9F6E">查</span></span></td><td><span class="bdg confirm"><i></i>待确认</span></td><td class="mono">18′</td><td><span class="btn ghost sm">确认</span></td></tr>
+  <tr><td><b>冬季交通疏导预案生成</b></td><td class="mono">09:58</td><td>王警官</td><td>报告生成</td><td><span class="ava-stack"><span class="ava-s" style="background:#B8935C">报</span></span></td><td><span class="bdg done"><i></i>已完成</span></td><td class="mono">4′12″</td><td><span class="btn ghost sm">查看</span></td></tr>
+  <tr><td><b>积雪路段视频巡检</b> <span class="tag warm">演示</span></td><td class="mono">09:12</td><td>张警官</td><td>视频分析</td><td><span class="ava-stack"><span class="ava-s" style="background:#5B87D8">视</span><span class="ava-s" style="background:#5B3FA8">多</span></span></td><td><span class="bdg done"><i></i>已完成</span></td><td class="mono">3′48″</td><td><span class="btn ghost sm">回放</span></td></tr>
+ </table></div>
+</div>
+<div class="panel">
+ <div class="ph"><b>平台完整闭环</b><span class="sp"></span><span class="tag">数据 → 进化 7 步</span></div>
+ <div class="pb"><div class="steps">
+  <span class="stp done"><span class="n">01</span>数据接入</span><span class="arrow">→</span>
+  <span class="stp done"><span class="n">02</span>Skill 沉淀</span><span class="arrow">→</span>
+  <span class="stp on"><span class="n">03</span>Agent 构建</span><span class="arrow">→</span>
+  <span class="stp"><span class="n">04</span>多体协同</span><span class="arrow">→</span>
+  <span class="stp"><span class="n">05</span>结果交付</span><span class="arrow">→</span>
+  <span class="stp"><span class="n">06</span>人工反馈</span><span class="arrow">→</span>
+  <span class="stp"><span class="n">07</span>评测进化</span>
+ </div></div>
+</div></div>
+ </div>
+</div>
+</body>
+</html>

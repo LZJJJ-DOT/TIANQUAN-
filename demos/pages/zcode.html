@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天权 · Zcode 智能研发</title>
+<link rel="stylesheet" href="p.css">
+</head>
+<body>
+<div id="app">
+ <div class="sb">
+  <div class="sb-brand"><div class="sb-logo">权</div><div><b>天权</b><span>多智能体协同平台</span></div></div>
+  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i" href="dashboard.html"><span class="ic">◧</span>工作台</a><div class="sb-g">智能协同</div><a class="sb-i" href="command.html"><span class="ic">◎</span>指挥中心<span class="bdg">2</span></a><a class="sb-i" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与多模态</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><a class="sb-i" href="multimodal.html"><span class="ic">▣</span>多模态中心</a><div class="sb-g">研发与知识</div><a class="sb-i on" href="zcode.html"><span class="ic">⌨</span>Zcode 智能研发</a><a class="sb-i" href="knowledge.html"><span class="ic">▤</span>知识库</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
+  <div class="sb-pill">
+   <div class="pl"><b>Zcode</b>创建和迭代智能体</div>
+   <div class="pl"><b>AutoClaw</b>组织和协同智能体</div>
+   <div class="pl"><b>FDE</b>让智能体理解数据</div>
+   <div class="pl"><b>Skill</b>沉淀业务经验能力</div>
+  </div>
+  <div class="sb-ft">DEMO v1.0 · 演示环境<br>全部数据为本地模拟</div>
+ </div>
+ <div class="main">
+  <div class="hd">
+   <div><div class="tt">Zcode 智能研发</div><div class="ts">用自然语言创建智能体与接口</div></div>
+   <div class="sp"></div>
+   <span class="demo">演示环境 · 数据均为模拟</span>
+   <span class="st"><i></i>系统正常</span>
+   <span class="bell">◔<i></i></span>
+   <span class="user"><span class="ava">张</span>张警官</span>
+   <span class="clk">12:50</span>
+  </div>
+  <div class="ct">
+<div class="pg-h"><h1>Zcode 智能研发</h1><span class="sub">自然语言 → 智能体 / 接口 / 测试</span></div>
+<div class="pg-d">用自然语言描述需求，Zcode 智能体生成代码产物与智能体定义，确认后发布到广场。</div>
+<div style="display:flex;gap:16px;height:calc(100vh - 168px)">
+ <div class="panel col" style="flex:none;width:250px;display:flex">
+  <div class="ph"><b>仓库文件</b><span class="sp"></span><span class="tag">main</span></div>
+  <div style="flex:1;overflow-y:auto;padding:10px 12px;font:12px var(--mono);color:var(--sub);line-height:2">
+   <div>▾ src/</div>
+   <div style="padding-left:14px">▾ controllers/</div>
+   <div style="padding-left:28px;color:var(--brand)">alert-trend.controller.ts ✦</div>
+   <div style="padding-left:14px">▾ services/</div>
+   <div style="padding-left:28px;color:var(--brand)">alert-trend.service.ts ✦</div>
+   <div style="padding-left:14px">▾ dao/</div>
+   <div style="padding-left:28px;color:var(--brand)">alert-trend.dao.ts ✦</div>
+   <div style="padding-left:14px">agents/</div>
+   <div style="padding-left:28px;color:var(--brand)">repeat-alert.yaml ✦</div>
+   <div style="padding-left:14px">prompts/</div>
+   <div style="padding-left:28px;color:var(--brand)">repeat-alert.md ✦</div>
+   <div>▾ tests/</div>
+   <div style="padding-left:14px">alert-trend.test.ts</div>
+  </div>
+ </div>
+ <div class="panel col" style="flex:1;min-width:0;display:flex">
+  <div class="ph"><span class="tag brand">Zcode 生成</span><b style="font:12px var(--mono)">src/agents/repeat-alert.yaml</b><span class="sp"></span><span class="tag">YAML · 48 行</span></div>
+  <div style="flex:1;overflow:auto;padding:0"><div class="code" style="border-radius:0;border:none;min-height:100%%;font-size:12px">
+<span class="cm"># 重复警情分析智能体 · 由 Zcode 生成</span>
+<span class="kw">apiVersion:</span> v1
+<span class="kw">kind:</span> Agent
+<span class="kw">metadata:</span>
+  <span class="kw">name:</span> <span class="st">repeat-alert-analyst</span>
+  <span class="kw">displayName:</span> <span class="st">重复警情分析助手</span>
+  <span class="kw">version:</span> <span class="st">1.0.0</span>
+<span class="kw">spec:</span>
+  <span class="kw">model:</span> <span class="st">glm-5.3</span>   <span class="cm"># 经角色绑定解析</span>
+  <span class="kw">skills:</span>
+    - <span class="st">警情文本解析</span>
+    - <span class="st">NL2SQL 查询</span>
+    - <span class="st">重复模式识别</span>
+  <span class="kw">tools:</span>
+    - <span class="st">Database Query</span>
+  <span class="kw">duties:</span>
+    - <span class="st">识别同点位/同人高频重复报警</span>
+    - <span class="st">输出重复警情清单与处置建议</span>
+  <span class="kw">humanConfirmation:</span> <span class="st">publish</span>  <span class="cm"># 发布需人工确认</span></div></div>
+ </div>
+ <div class="panel col" style="flex:none;width:330px;display:flex">
+  <div class="ph"><b>Zcode Agent</b><span class="sp"></span><span class="bdg done"><i></i>任务完成</span></div>
+  <div style="flex:1;overflow-y:auto;padding:10px 12px">
+   <div style="font-size:11px;color:var(--dim);margin-bottom:7px">任务：创建重复警情分析智能体</div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 1/7</b> 需求理解 · 识别「重复警情」业务口径</div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 2/7</b> 检索参考 · 复用警情文本解析 Skill</div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 3/7</b> 生成 agent.yaml</div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 4/7</b> 生成 System Prompt</div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 5/7</b> 绑定 Skill ×3 · 工具 ×1</div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 6/7</b> 生成单测 · 3 用例通过</div></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">7/7 发布确认</span><span class="pc-age">等待人工</span></div></div>
+   <div class="pcard ask" style="margin-top:10px"><div class="pc-head"><span class="pc-name" style="color:var(--warm)">⚑ 发布到智能体广场</span></div>
+    <div style="display:flex;gap:8px;margin-top:6px"><span class="btn warm sm">确认发布</span><span class="btn ghost sm">去广场查看</span></div></div>
+  </div>
+ </div>
+</div></div>
+ </div>
+</div>
+</body>
+</html>

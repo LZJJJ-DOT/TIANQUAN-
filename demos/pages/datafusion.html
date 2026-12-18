@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天权 · 数据融合中心</title>
+<link rel="stylesheet" href="p.css">
+</head>
+<body>
+<div id="app">
+ <div class="sb">
+  <div class="sb-brand"><div class="sb-logo">权</div><div><b>天权</b><span>多智能体协同平台</span></div></div>
+  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i" href="dashboard.html"><span class="ic">◧</span>工作台</a><div class="sb-g">智能协同</div><a class="sb-i" href="command.html"><span class="ic">◎</span>指挥中心<span class="bdg">2</span></a><a class="sb-i" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与多模态</div><a class="sb-i on" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><a class="sb-i" href="multimodal.html"><span class="ic">▣</span>多模态中心</a><div class="sb-g">研发与知识</div><a class="sb-i" href="zcode.html"><span class="ic">⌨</span>Zcode 智能研发</a><a class="sb-i" href="knowledge.html"><span class="ic">▤</span>知识库</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
+  <div class="sb-pill">
+   <div class="pl"><b>Zcode</b>创建和迭代智能体</div>
+   <div class="pl"><b>AutoClaw</b>组织和协同智能体</div>
+   <div class="pl"><b>FDE</b>让智能体理解数据</div>
+   <div class="pl"><b>Skill</b>沉淀业务经验能力</div>
+  </div>
+  <div class="sb-ft">DEMO v1.0 · 演示环境<br>全部数据为本地模拟</div>
+ </div>
+ <div class="main">
+  <div class="hd">
+   <div><div class="tt">数据融合中心</div><div class="ts">FDE · 让智能体理解公安数据</div></div>
+   <div class="sp"></div>
+   <span class="demo">演示环境 · 数据均为模拟</span>
+   <span class="st"><i></i>系统正常</span>
+   <span class="bell">◔<i></i></span>
+   <span class="user"><span class="ava">张</span>张警官</span>
+   <span class="clk">12:50</span>
+  </div>
+  <div class="ct">
+<div class="pg-h"><h1>数据融合中心</h1><span class="sub">FDE · 10 数据源 / 22 库表 / 1 统一数据空间</span></div>
+<div class="pg-d">字段语义理解 → 实体抽象 → 关系识别 → 本体映射。让智能体以自然语言理解公安数据。</div>
+<div style="display:flex;gap:16px;height:calc(100vh - 168px)">
+ <div class="panel col" style="flex:none;width:248px;display:flex">
+  <div class="ph"><b>数据源</b><span class="sp"></span><span class="tag">10 源</span></div>
+  <div style="flex:1;overflow-y:auto;padding:8px 10px">
+   <div class="pcard"><div class="pc-head"><span class="pc-name">警情库</span><span class="pc-age">在线</span></div>
+    <div class="pc-stat" style="margin-top:2px"><span>3 表 · 15.2 万行</span></div></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">人口库</span><span class="pc-age">在线</span></div>
+    <div class="pc-stat" style="margin-top:2px"><span>3 表 · 862 万行</span></div></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">车辆库</span><span class="pc-age">在线</span></div>
+    <div class="pc-stat" style="margin-top:2px"><span>3 表 · 1240 万行</span></div></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">案件库</span><span class="pc-age">在线</span></div>
+    <div class="pc-stat" style="margin-top:2px"><span>3 表 · 5.1 万行</span></div></div>
+   <div class="pccard" style="border:1px solid var(--line);border-left:2px solid #9DB0CB;background:transparent;opacity:.7;border-radius:7px;padding:6px 10px;margin:6px 0"><div class="pc-sum"><b>文档库</b> · 4.2 万份 · 2 表</div></div>
+   <div class="pcard" style="border-left-color:#9DB0CB;background:transparent"><div class="pc-sum"><b>视频库</b> · 3.6 万段 · 2 表</div></div>
+   <div class="pcard" style="border-left-color:#9DB0CB;background:transparent"><div class="pc-sum"><b>法规库</b> · 1.1 万条 · 2 表</div></div>
+   <div class="pcard" style="border-left-color:#9DB0CB;background:transparent"><div class="pc-sum"><b>历史事件库</b> · 22 万条</div></div>
+  </div>
+ </div>
+ <div class="col" style="flex:1;min-width:0">
+  <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
+   <div class="ph"><b>FDE 转换过程</b><span class="tag brand">警情库 · police_event</span>
+    <span class="sp"></span><span class="btn ghost sm">↻ 重新执行融合</span></div>
+   <div class="pb col" style="flex:1;overflow-y:auto">
+    <div class="steps" style="margin-bottom:14px">
+     <span class="stp done"><span class="n">1</span>连接器</span><span class="arrow">→</span>
+     <span class="stp done"><span class="n">2</span>Schema 解析</span><span class="arrow">→</span>
+     <span class="stp done"><span class="n">3</span>字段语义理解</span><span class="arrow">→</span>
+     <span class="stp done"><span class="n">4</span>实体抽象</span><span class="arrow">→</span>
+     <span class="stp on"><span class="n">5</span>关系识别</span><span class="arrow">→</span>
+     <span class="stp"><span class="n">6</span>本体映射</span><span class="arrow">→</span>
+     <span class="stp"><span class="n">7</span>统一数据空间</span></div>
+    <div class="g2" style="flex:1">
+     <div class="code" style="min-height:220px">[14:02:11] 连接警情库 · 3 表接入 ✓
+[14:02:12] schema: police_event (18 字段)
+[14:02:13] 语义标注 18/18 ✓
+  · police_id    → 警情编号 (ID)
+  · ts_report    → 报警时间 (TIME)
+  · district     → 区县 (GEO)
+  · desc_text    → 警情描述 (TEXT·脱敏)
+[14:02:15] 实体抽象：警情事件 ✓
+[14:02:16] 关系识别：人员↔警情 参与
+  案件↔警情 归属 · 地点↔警情 定位
+[14:02:17] 本体映射 6/6 实体 …</div>
+     <div>
+      <div style="font-size:11px;color:var(--dim);margin-bottom:6px">AI 数据理解 · 警情事件表</div>
+      <div class="pcard"><div class="pc-head"><span class="pc-name">模型总结</span><span class="pc-age">glm-5.3</span></div>
+       <div style="font-size:11.5px;color:var(--sub);line-height:1.7;margin-top:4px">该表为核心业务事实表，一行对应一次接报警情。时间字段含接报与处置两条线；地点三级结构（区县/街道/点位）；描述文本已脱敏。适合按时间窗口与区域聚合做态势分析。</div></div>
+      <div class="pcard" style="margin-top:8px"><div class="pc-head"><span class="pc-name">关系图 · 本体视图</span></div>
+       <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 0;font-size:11px">
+        <span class="chip">人员</span><span class="arrow">←参与→</span>
+        <span class="chip on">警情事件</span><span class="arrow">←归属→</span><span class="chip">案件</span></div>
+       <div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;padding-bottom:6px">
+        <span class="chip">地点</span><span class="arrow">←定位→</span><span class="chip on">警情事件</span><span class="arrow">←涉及→</span><span class="chip">车辆/文档/视频</span></div></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div></div>
+ </div>
+</div>
+</body>
+</html>

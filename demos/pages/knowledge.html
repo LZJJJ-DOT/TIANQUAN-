@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天权 · 知识库与智能问答</title>
+<link rel="stylesheet" href="p.css">
+</head>
+<body>
+<div id="app">
+ <div class="sb">
+  <div class="sb-brand"><div class="sb-logo">权</div><div><b>天权</b><span>多智能体协同平台</span></div></div>
+  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i" href="dashboard.html"><span class="ic">◧</span>工作台</a><div class="sb-g">智能协同</div><a class="sb-i" href="command.html"><span class="ic">◎</span>指挥中心<span class="bdg">2</span></a><a class="sb-i" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与多模态</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><a class="sb-i" href="multimodal.html"><span class="ic">▣</span>多模态中心</a><div class="sb-g">研发与知识</div><a class="sb-i" href="zcode.html"><span class="ic">⌨</span>Zcode 智能研发</a><a class="sb-i on" href="knowledge.html"><span class="ic">▤</span>知识库</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
+  <div class="sb-pill">
+   <div class="pl"><b>Zcode</b>创建和迭代智能体</div>
+   <div class="pl"><b>AutoClaw</b>组织和协同智能体</div>
+   <div class="pl"><b>FDE</b>让智能体理解数据</div>
+   <div class="pl"><b>Skill</b>沉淀业务经验能力</div>
+  </div>
+  <div class="sb-ft">DEMO v1.0 · 演示环境<br>全部数据为本地模拟</div>
+ </div>
+ <div class="main">
+  <div class="hd">
+   <div><div class="tt">知识库与智能问答</div><div class="ts">法规规范 · Agentic Search</div></div>
+   <div class="sp"></div>
+   <span class="demo">演示环境 · 数据均为模拟</span>
+   <span class="st"><i></i>系统正常</span>
+   <span class="bell">◔<i></i></span>
+   <span class="user"><span class="ava">张</span>张警官</span>
+   <span class="clk">12:50</span>
+  </div>
+  <div class="ct">
+<div class="pg-h"><h1>知识库与智能问答</h1><span class="sub">5,220 篇 · 223,480 切片 · 命中率 91%%</span></div>
+<div class="pg-d">法规规范沉淀 + Agentic Search 智能问答。</div>
+<div class="tabs"><span class="tab on">知识库</span><span class="tab">智能问答</span></div>
+<div class="row" style="margin-bottom:16px">
+ <div class="kpis" style="flex:1">
+  <div class="kpi"><div class="kl">知识总量</div><div class="kv">5,220</div><div class="kd">篇 · 5 个库</div></div>
+  <div class="kpi"><div class="kl">切片数</div><div class="kv">223K</div><div class="kd">已全部向量化</div></div>
+  <div class="kpi"><div class="kl">今日检索</div><div class="kv">1,286</div><div class="kd up">命中率 91%%</div></div>
+  <div class="kpi"><div class="kl">平均耗时</div><div class="kv">0.42s</div><div class="kd up">P95 0.8s</div></div>
+ </div>
+</div>
+<div class="g2" style="margin-bottom:16px">
+ <div class="panel">
+  <div class="ph"><b>知识库</b><span class="sp"></span><span class="btn ghost sm">＋ 新建库</span></div>
+  <div class="pb" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <div class="pcard"><div class="pc-head"><span class="pc-name">法律法规库</span><span class="bdg done" style="margin-left:auto"><i></i>已向量化</span></div><div class="pc-stat" style="margin-top:2px"><span>1,180 篇 · 48K 切片</span></div></div>
+   <div class="pccard" style="border:1px solid var(--line);border-left:2px solid var(--brand);background:var(--brandSoft);border-radius:7px;padding:6px 10px"><div class="pc-head"><span class="pc-name">业务规范库</span><span class="bdg done" style="margin-left:auto"><i></i>已向量化</span></div><div class="pc-stat" style="margin-top:2px"><span>860 篇 · 31K 切片</span></div></div>
+   <div class="pcard" style="border-left-color:#9DB0CB;background:transparent"><div class="pc-head"><span class="pc-name">操作指南库</span><span class="bdg done" style="margin-left:auto"><i></i>已向量化</span></div><div class="pc-stat" style="margin-top:2px"><span>640 篇 · 22K 切片</span></div></div>
+   <div class="pcard" style="border-left-color:#9DB0CB;background:transparent"><div class="pc-head"><span class="pc-name">办案规范库</span><span class="bdg gray" style="margin-left:auto">处理中</span></div><div class="pc-stat" style="margin-top:2px"><span>510 篇 · 18K 切片</span></div></div>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="ph"><b>智能问答 · Agentic Search</b><span class="sp"></span><span class="tag brand">glm-5.3 · 联网</span></div>
+  <div class="pb">
+   <div class="row" style="margin-bottom:10px"><span class="chip on">海淀警情变化</span><span class="chip">全市 30 天趋势</span><span class="chip">重复报警区域</span></div>
+   <div class="steps" style="margin-bottom:12px">
+    <span class="stp done"><span class="n">1</span>识别问题</span><span class="arrow">→</span>
+    <span class="stp done"><span class="n">2</span>拆解查询</span><span class="arrow">→</span>
+    <span class="stp done"><span class="n">3</span>警情库检索</span><span class="arrow">→</span>
+    <span class="stp on"><span class="n">4</span>统计分析</span><span class="arrow">→</span>
+    <span class="stp"><span class="n">5</span>组织答案</span></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">一句话结论</span></div>
+    <div style="font-size:12.5px;color:var(--txt);line-height:1.7;margin-top:4px">近 30 天海淀区警情总量<b>稳中有降</b>（-6.4%%），电信网络诈骗类占比上升至 21%%，为当前主要风险点。</div>
+    <div class="pc-stats">数据来源：警情库 15.2 万行 · 参与：天权/态势研判 · Skill：NL2SQL+趋势分析</div></div>
+  </div>
+ </div>
+</div>
+<div class="panel">
+ <div class="ph"><b>知识文档</b><span class="sp"></span><span class="inp" style="padding:4px 11px;font-size:12px">搜索文档…</span></div>
+ <div class="pb"><table>
+  <tr><th>文档名</th><th>所属库</th><th>入库时间</th><th>状态</th></tr>
+  <tr><td><b>治安管理处罚法（节选）</b></td><td>法律法规库</td><td class="mono">11-02</td><td><span class="bdg done"><i></i>已入库</span></td></tr>
+  <tr><td><b>接处警工作规范</b></td><td>业务规范库</td><td class="mono">11-05</td><td><span class="bdg done"><i></i>已入库</span></td></tr>
+  <tr><td><b>大型活动安保指引</b></td><td>操作指南库</td><td class="mono">11-12</td><td><span class="bdg gray">处理中</span></td></tr>
+  <tr><td><b>电信诈骗劝阻话术手册</b></td><td>办案规范库</td><td class="mono">11-18</td><td><span class="bdg done"><i></i>已入库</span></td></tr>
+ </table></div>
+</div></div>
+ </div>
+</div>
+</body>
+</html>
