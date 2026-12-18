@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>样张 F · 光球×聊天×进程面板 组合</title>
+<title>样张 F · 指挥对话×光球×进程面板</title>
 <style>
 :root{--bg:#070D1A;--text:#E8EEF9;--mid:#9FB2CC;--dim:#5E7292;
 --blue:#4D8DFF;--gold:#F5C451;--cyan:#2EE6D6;--mono:Consolas,'JetBrains Mono',monospace}
@@ -20,76 +20,31 @@ body{background:var(--bg);color:var(--text);font:14px/1.6 system-ui,'Segoe UI','
  radial-gradient(1.6px 1.6px at 78% 14%,rgba(232,238,249,.4),transparent 100%),
  radial-gradient(1px 1px at 88% 58%,rgba(232,238,249,.3),transparent 100%),
  radial-gradient(1.3px 1.3px at 93% 86%,rgba(159,178,204,.35),transparent 100%)}
-/* ── 主舞台：左面板 + 右区 ── */
-#stage{position:fixed;inset:64px 0 46px;display:flex;gap:14px;padding:12px 16px}
-/* 进程面板 */
-#panel{flex:none;width:404px;display:flex;flex-direction:column;min-height:0;
- border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.015);overflow:hidden;
- transition:opacity .8s ease,filter .8s ease}
-body.theater #panel{opacity:.26;filter:blur(1px);pointer-events:none}
-.b-head{flex:none;display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
-.b-head .bt{font-size:12.5px;font-weight:600}
-.b-head .bid{font:10px var(--mono);color:var(--dim)}
-.chip{display:flex;align-items:center;gap:6px;margin-left:auto;font:10px var(--mono);
- border:1px solid rgba(46,230,214,.35);color:var(--cyan);border-radius:999px;padding:2px 9px}
-.chip i{width:5px;height:5px;border-radius:50%;background:var(--cyan);animation:blink 1.2s ease-in-out infinite}
-.chip.done{border-color:rgba(245,196,81,.4);color:var(--gold)}
-.chip.done i{background:var(--gold);animation:none}
-@keyframes blink{50%{opacity:.35}}
-.req{flex:none;padding:6px 14px;border-bottom:1px solid rgba(255,255,255,.05);font-size:11px;color:var(--mid)}
-.req .who{display:inline-block;font-size:10px;color:var(--dim);border:1px solid rgba(255,255,255,.12);
- border-radius:4px;padding:0 5px;margin-right:6px;font-family:var(--mono)}
-.feed{flex:1;min-height:0;overflow-y:auto;padding:8px 10px;scrollbar-width:thin}
-.empty{font:10.5px var(--mono);color:var(--dim);opacity:.6;padding:6px 4px}
-.pcard{border:1px solid rgba(255,255,255,.07);border-left:2px solid rgba(46,230,214,.85);
- background:rgba(255,255,255,.022);border-radius:7px;padding:6px 10px 5px;margin:6px 0;overflow:hidden}
-.pcard.dead{border-left-color:rgba(255,255,255,.14);border-color:rgba(255,255,255,.05);
- background:transparent;opacity:.55;padding:4px 10px;margin:3px 0}
-.pcard.ask{border-left-color:var(--gold);background:rgba(245,196,81,.04)}
-.pcard.flash{animation:hflash .55s ease}
-@keyframes hflash{25%{background:rgba(245,196,81,.09);border-left-color:var(--gold)}}
-.pc-sum{font:10.5px var(--mono);color:#8A9AB4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-sum b{color:#B9C6DB;font-weight:400}
-.pc-head{display:flex;align-items:baseline;gap:8px}
-.pc-name{font-size:12px;font-weight:600}
-.pc-pid{font:9.5px var(--mono);color:var(--dim)}
-.pc-age{font:9.5px var(--mono);color:var(--cyan);margin-left:auto}
-.pc-log{margin:3px 0 2px;font:10px var(--mono);color:var(--mid);line-height:1.6}
-.pc-log i{color:var(--dim);font-style:normal;margin-right:6px}
-.pc-log div{animation:lgIn .18s ease-out}
-@keyframes lgIn{from{opacity:0;transform:translateY(3px)}}
-.pc-stat{display:flex;gap:7px;align-items:baseline;font:10.5px var(--mono);color:#C9D6EA}
-.spin{color:var(--cyan);display:inline-block;width:1.1em;flex:none}
-.pc-count{color:var(--cyan);margin-left:auto}
-.pc-acts{display:flex;gap:8px;margin-top:6px}
-.btn{font:11px var(--mono);border-radius:6px;padding:3px 12px;cursor:pointer;user-select:none}
-.btn.gold{color:#1A1206;background:var(--gold)}
-.btn.ghost{color:var(--mid);border:1px solid rgba(255,255,255,.18)}
-.b-foot{flex:none;display:flex;align-items:center;gap:14px;padding:6px 14px;
- border-top:1px solid rgba(255,255,255,.07);font:10px var(--mono);color:var(--dim);background:rgba(255,255,255,.015)}
-.b-foot b{color:var(--cyan);font-weight:400}
-/* 右区：球 + 聊天 */
-#right{flex:1;position:relative;min-width:0}
-#orb{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
- width:330px;height:330px;opacity:.5;filter:blur(2.5px) saturate(.85);
- transition:width .95s cubic-bezier(.5,0,.2,1),height .95s cubic-bezier(.5,0,.2,1),
+/* ── 主舞台：左对话 + 右进程面板 ── */
+#stage{position:fixed;inset:62px 0 46px;display:flex;gap:18px;padding:14px 20px}
+/* 对话区（左，主） */
+#chatzone{flex:1;position:relative;min-width:0}
+#orb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+ width:340px;height:340px;opacity:.5;filter:blur(2.5px) saturate(.85);
+ transition:width 1s cubic-bezier(.5,0,.2,1),height 1s cubic-bezier(.5,0,.2,1),
   opacity .85s ease,filter .85s ease}
-body.theater #orb{width:560px;height:560px;opacity:1;filter:none}
-#ring{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
- width:590px;height:590px;border-radius:50%;border:1px solid rgba(46,230,214,.0);
+body.theater #orb{width:620px;height:620px;opacity:1;filter:none}
+#ring{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+ width:540px;height:540px;border-radius:50%;border:1px solid rgba(46,230,214,0);
  transition:border-color .6s;pointer-events:none}
-body.theater #ring{border-color:rgba(46,230,214,.35)}
+body.theater #ring{border-color:rgba(46,230,214,.4)}
 body.theater #ring::after{content:'';position:absolute;inset:-1px;border-radius:50%;
- border:1px dashed rgba(46,230,214,.25);animation:spinR 14s linear infinite}
+ border:1px dashed rgba(46,230,214,.22);animation:spinR 16s linear infinite}
 @keyframes spinR{to{transform:rotate(360deg)}}
 #chatwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;
  transition:opacity .8s ease,transform .8s ease}
 body.theater #chatwrap{opacity:0;transform:translateY(20px);pointer-events:none}
-#chatpanel{width:min(720px,96%);height:100%;max-height:100%;display:flex;flex-direction:column;
+#chatpanel{width:min(700px,97%);height:100%;display:flex;flex-direction:column;
  border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;
  background:rgba(9,15,30,.55);backdrop-filter:blur(14px)}
 .cp-head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
 .cp-head .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
 .cp-head b{font-size:13px;font-weight:600}
 .cp-head span{font:10px var(--mono);color:var(--dim)}
 #msgs{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;scrollbar-width:thin;display:flex;flex-direction:column;gap:11px}
@@ -116,28 +71,93 @@ body.theater #chatwrap{opacity:0;transform:translateY(20px);pointer-events:none}
 .dock .send{flex:none;font-size:12px;color:var(--text);background:rgba(77,141,255,.15);
  border:1px solid rgba(77,141,255,.45);border-radius:9px;padding:7px 14px;cursor:pointer}
 .dock .send:hover{background:rgba(77,141,255,.28)}
-#subtitle{position:absolute;left:50%;top:72%;transform:translate(-50%,0);z-index:3;
+#subtitle{position:absolute;left:50%;top:71%;transform:translate(-50%,0);z-index:3;
  font-size:20px;letter-spacing:1px;color:var(--text);text-align:center;max-width:80%;
  text-shadow:0 2px 18px rgba(7,13,26,.9);opacity:0;transition:opacity .5s}
 #subtitle.show{opacity:1}
 #subtitle .caret{color:var(--cyan);animation:blink .7s infinite}
-#subhint{position:absolute;left:50%;top:80%;transform:translateX(-50%);z-index:3;
+#subhint{position:absolute;left:50%;top:79%;transform:translateX(-50%);z-index:3;
  font:11px var(--mono);color:var(--cyan);opacity:0;transition:opacity .5s;letter-spacing:2px}
 #subhint.show{opacity:.85}
-#dispatch{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:4;
+#dispatch{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:4;
  font:14px var(--mono);color:var(--gold);letter-spacing:1px;opacity:0;pointer-events:none;
  border:1px solid rgba(245,196,81,.4);border-radius:11px;padding:9px 20px;
  background:rgba(7,13,26,.85);backdrop-filter:blur(6px)}
 #dispatch.show{animation:disp 1.5s ease forwards}
 @keyframes disp{0%{opacity:0;transform:translate(-50%,-50%) scale(.92)}
  15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
-#chip{position:fixed;top:16px;right:20px;z-index:6;display:flex;align-items:center;gap:8px;
+/* ── 进程面板（右） ── */
+#panel{flex:none;width:438px;display:flex;flex-direction:column;min-height:0;
+ border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.015);overflow:hidden;
+ transition:opacity .8s ease,filter .8s ease}
+body.theater #panel{opacity:.26;filter:blur(1px);pointer-events:none}
+.b-head{flex:none;display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.b-head .bt{font-size:12.5px;font-weight:600}
+.b-head .bid{font:10px var(--mono);color:var(--dim)}
+.chip{display:flex;align-items:center;gap:6px;margin-left:auto;font:10px var(--mono);
+ border:1px solid rgba(46,230,214,.35);color:var(--cyan);border-radius:999px;padding:2px 9px}
+.chip i{width:5px;height:5px;border-radius:50%;background:var(--cyan);animation:blink 1.2s ease-in-out infinite}
+.chip.done{border-color:rgba(245,196,81,.4);color:var(--gold)}
+.chip.done i{background:var(--gold);animation:none}
+.req{flex:none;padding:6px 14px;border-bottom:1px solid rgba(255,255,255,.05);font-size:11px;color:var(--mid)}
+.req .who{display:inline-block;font-size:10px;color:var(--dim);border:1px solid rgba(255,255,255,.12);
+ border-radius:4px;padding:0 5px;margin-right:6px;font-family:var(--mono)}
+.feed{flex:1;min-height:0;overflow-y:auto;padding:8px 10px;scrollbar-width:thin}
+.empty{font:10.5px var(--mono);color:var(--dim);opacity:.6;padding:6px 4px}
+.pcard{border:1px solid rgba(255,255,255,.07);border-left:2px solid rgba(46,230,214,.85);
+ background:rgba(255,255,255,.022);border-radius:7px;padding:6px 10px 5px;margin:6px 0;overflow:hidden}
+.pcard.dead{border-left-color:rgba(255,255,255,.14);border-color:rgba(255,255,255,.05);
+ background:transparent;opacity:.62}
+.pcard.dead:hover,.pcard:hover{border-color:rgba(255,255,255,.16)}
+.pcard.ask{border-left-color:var(--gold);background:rgba(245,196,81,.04)}
+.pcard.flash{animation:hflash .55s ease}
+@keyframes hflash{25%{background:rgba(245,196,81,.09);border-left-color:var(--gold)}}
+.pc-main{cursor:pointer}
+.pc-sum{font:10.5px var(--mono);color:#8A9AB4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-sum b{color:#B9C6DB;font-weight:400}
+.pc-head{display:flex;align-items:baseline;gap:8px}
+.pc-name{font-size:12px;font-weight:600}
+.pc-pid{font:9.5px var(--mono);color:var(--dim)}
+.pc-age{font:9.5px var(--mono);color:var(--cyan);margin-left:auto}
+.pc-chv{font:9px var(--mono);color:var(--dim);flex:none;transition:transform .25s}
+.pcard.open .pc-chv{transform:rotate(90deg);color:var(--cyan)}
+.pc-log{margin:3px 0 2px;font:10px var(--mono);color:var(--mid);line-height:1.6}
+.pc-log i{color:var(--dim);font-style:normal;margin-right:6px}
+.pc-log div{animation:lgIn .18s ease-out}
+@keyframes lgIn{from{opacity:0;transform:translateY(3px)}}
+.pc-stat{display:flex;gap:7px;align-items:baseline;font:10.5px var(--mono);color:#C9D6EA}
+.spin{color:var(--cyan);display:inline-block;width:1.1em;flex:none}
+.pc-count{color:var(--cyan);margin-left:auto}
+/* 展开明细 */
+.pc-more{display:none;border-top:1px dashed rgba(255,255,255,.09);margin-top:5px;padding-top:5px}
+.pcard.open .pc-more{display:block;animation:lgIn .2s ease-out}
+.cr{display:flex;gap:7px;align-items:baseline;font:10px var(--mono);color:var(--mid);line-height:1.75}
+.cr .ct{flex:none;width:52px;text-align:center;border-radius:4px;font-size:9px;padding:0 4px}
+.cr .ct.skill{color:var(--cyan);border:1px solid rgba(46,230,214,.35)}
+.cr .ct.tool{color:var(--blue);border:1px solid rgba(77,141,255,.35)}
+.cr .ct.agent{color:var(--mid);border:1px solid rgba(255,255,255,.22)}
+.cr .ct.hand{color:var(--gold);border:1px solid rgba(245,196,81,.35)}
+.cr .cn{color:#C9D6DB;flex:none}
+.cr .ci{color:var(--dim);margin-left:auto;text-align:right}
+.cr .ctt{color:var(--dim);flex:none;width:34px}
+.pc-stats{margin-top:4px;font:9.5px var(--mono);color:var(--dim);
+ border-top:1px solid rgba(255,255,255,.05);padding-top:4px}
+.pc-acts{display:flex;gap:8px;margin-top:6px}
+.btn{font:11px var(--mono);border-radius:6px;padding:3px 12px;cursor:pointer;user-select:none}
+.btn.gold{color:#1A1206;background:var(--gold)}
+.btn.ghost{color:var(--mid);border:1px solid rgba(255,255,255,.18)}
+.b-foot{flex:none;display:flex;align-items:center;gap:14px;padding:6px 14px;
+ border-top:1px solid rgba(255,255,255,.07);font:10px var(--mono);color:var(--dim);background:rgba(255,255,255,.015)}
+.b-foot b{color:var(--cyan);font-weight:400}
+.b-foot .hint{margin-left:auto;opacity:.7}
+/* 徽标/页眉/页脚 */
+#chip{position:fixed;top:15px;right:20px;z-index:6;display:flex;align-items:center;gap:8px;
  font:11px var(--mono);color:var(--mid);border:1px solid rgba(255,255,255,.12);border-radius:999px;
  padding:4px 13px;background:rgba(7,13,26,.6);backdrop-filter:blur(6px)}
 #chip i{width:7px;height:7px;border-radius:50%;background:var(--dim);transition:background .4s}
 #chip.theater i{background:var(--cyan);box-shadow:0 0 8px rgba(46,230,214,.7)}
 #chip.gold i{background:var(--gold)}
-header{position:fixed;top:14px;left:20px;z-index:6;display:flex;align-items:baseline;gap:13px}
+header{position:fixed;top:13px;left:20px;z-index:6;display:flex;align-items:baseline;gap:13px}
 header h1{font-size:15px;font-weight:600}
 header .tag{font:10.5px var(--mono);color:var(--cyan);border:1px solid rgba(46,230,214,.35);border-radius:999px;padding:2px 9px}
 header .cap{font-size:11.5px;color:var(--dim)}
@@ -152,20 +172,12 @@ footer{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-ite
 <body class="reading">
 <div class="stars"></div>
 <header>
- <h1>样张 F · 光球×聊天×进程面板</h1><span class="tag">组合版</span>
- <span class="cap">阅读态球退背景 · 唤醒上台说话（面板压暗不退场）· 派发后进程面板开跑 · 一镜到底</span>
+ <h1>样张 F · 指挥对话×光球×进程面板</h1><span class="tag">组合 v3</span>
+ <span class="cap">左对话右面板 · 球形变严格限于圆框内 · 卡片点击展开调用明细（Skill/工具/交接）</span>
 </header>
 <div id="stage">
- <div id="panel">
-   <div class="b-head"><span class="bt">进程面板</span><span class="bid">BJGA-T-1221</span>
-     <span class="chip" id="pchip"><i></i><span id="pchipT">待命</span></span></div>
-   <div class="req"><span class="who">任务</span>朝阳商圈近 7 日警情态势研判</div>
-   <div class="feed" id="feed"><div class="empty">等待进程派生…</div></div>
-   <div class="b-foot"><span>活跃 <b id="agA">0</b></span><span>完成 <b id="agD">0</b></span>
-     <span>产出 <b id="agP">0</b></span><span>吞吐 <b id="agT">0</b> tok/s</span></div>
- </div>
- <div id="right">
-   <canvas id="orb" width="1000" height="1000"></canvas>
+ <div id="chatzone">
+   <canvas id="orb" width="1600" height="1600"></canvas>
    <div id="ring"></div>
    <div id="chatwrap"><div id="chatpanel">
      <div class="cp-head"><span class="dot"></span><b>天权 · 指挥对话</b><span>VOICE × CHAT · 双入口同槽</span></div>
@@ -180,10 +192,19 @@ footer{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-ite
    <div id="subhint">● LISTENING</div>
    <div id="dispatch">✓ 任务已派发 · BJGA-T-1221</div>
  </div>
+ <div id="panel">
+   <div class="b-head"><span class="bt">进程面板</span><span class="bid">BJGA-T-1221</span>
+     <span class="chip" id="pchip"><i></i><span id="pchipT">待命</span></span></div>
+   <div class="req"><span class="who">任务</span>朝阳商圈近 7 日警情态势研判</div>
+   <div class="feed" id="feed"><div class="empty">等待进程派生…（卡片可点击展开明细）</div></div>
+   <div class="b-foot"><span>活跃 <b id="agA">0</b></span><span>完成 <b id="agD">0</b></span>
+     <span>产出 <b id="agP">0</b></span><span>吞吐 <b id="agT">0</b> tok/s</span>
+     <span class="hint">▸ 点卡片看明细</span></div>
+ </div>
 </div>
 <div id="chip"><i></i><span id="chipT">阅读态</span></div>
 <footer>
- <span>自动演示：3s 阅读态 → 剧场说话 → 派发 → 进程面板开跑 → 人工确认（可真点）· 🎤 可手动触发 · 输入框可打字</span>
+ <span>自动演示：阅读态 → 剧场说话 → 派发 → 面板开跑 → 人工确认（可真点）· 🎤 手动触发 · 输入框可打字</span>
  <button id="replay">↺ 重放</button>
 </footer>
 <script>
@@ -195,7 +216,7 @@ var INIT_MSGS=[
  {who:'user',txt:'调出昨夜朝阳的聚集类警情',badge:'键'},
  {who:'agent',txt:'已调取 · 聚集类 3 起（三里屯 2 · 国贸 1）· 明细已同步态势大屏。'}];
 
-/* ── 点云球（voice-core 同款；半径/透视收敛 + 越界点剔除，杜绝画布边缘硬切线） ── */
+/* ── 点云球：透视按未形变坐标计算 + 位移软限幅 + 1600 大画布 → 形变严格在圆框内 ── */
 var cv=$('orb'),ctx=cv.getContext('2d');
 function fib(n,r){var a=[],ga=Math.PI*(3-Math.sqrt(5));
  for(var i=0;i<n;i++){var y=1-(i/(n-1))*2,rad=Math.sqrt(Math.max(0,1-y*y)),th=ga*i;
@@ -216,20 +237,22 @@ function render(now){
  amp+=((0.08+vol*1.25)-amp)*0.4;
  spd+=((1+vol*5)-spd)*0.2;
  var t=now/1000,ph=t*(0.55+0.5*Math.min(2.4,spd)),rot=t*0.24+0.18*Math.sin(t*0.4);
- ctx.clearRect(0,0,1000,1000);
+ ctx.clearRect(0,0,1600,1600);
  ctx.globalCompositeOperation='lighter';
  var cR=Math.cos(rot),sR=Math.sin(rot),cX=Math.cos(-.35),sX=Math.sin(-.35);
  for(var i=0;i<PTS.length;i++){var q=PTS[i],p=q.p;
   var n=sn(p[0]*2.1,p[1]*2.1,p[2]*2.1,ph+q.k*7);
-  var rr=1+amp*.55*n;
+  var nc=n/(1+0.22*Math.abs(n));                 /* 位移软限幅 */
+  var rr=1+amp*.55*nc;
   var x=p[0]*rr,y=p[1]*rr,z=p[2]*rr;
   var x1=x*cR-z*sR,z1=x*sR+z*cR;
   var y2=y*cX-z1*sX,z2=y*sX+z1*cX;
-  var s=1.6/(1.6-z2*0.5);
-  var px=500+x1*s*300,py=500+y2*s*300;
-  if(px<10||px>990||py<10||py>990)continue;      /* 越界点剔除：不出硬切线 */
-  var depth=(s-0.76)/0.5;
-  var r=(0.9+1.7*depth),al=0.16+0.66*depth;
+  var zu=p[1]*sX+(p[0]*sR+p[2]*cR)*cX;           /* 透视用未形变 z：s∈[0.8,1.33] */
+  var s=1.6/(1.6-zu*0.4);
+  var px=800+x1*s*240,py=800+y2*s*240;
+  if(px<20||px>1580||py<20||py>1580)continue;    /* 保险（正常永不触发） */
+  var depth=(s-0.79)/0.45;
+  var r=(1.2+2.1*depth),al=0.16+0.66*depth;
   if(q.k===0)ctx.fillStyle='rgba(126,168,255,'+al.toFixed(3)+')';
   else ctx.fillStyle='rgba(46,230,214,'+(al*0.9).toFixed(3)+')';
   ctx.beginPath();ctx.arc(px,py,r,0,6.2832);ctx.fill();}
@@ -251,18 +274,39 @@ function streamReply(txt,done){
   if(i>=txt.length){clearInterval(iv);if(done)done();}},34);
  timers.push(iv);}
 
-/* ── 进程面板 ── */
+/* ── 进程面板（卡片可展开调用明细） ── */
 var feed=$('feed'),PROCS={},deadN=0,agP=0;
 var SPIN=['⠋','⠙','⠹','⠸','⠼','⠴','⠦','⠧','⠇','⠏'];
+var CATN={skill:'SKILL',tool:'TOOL',agent:'AGENT',hand:'交接'};
+function renderMore(p){
+ var rows=p.calls.map(function(c){
+  return '<div class="cr"><span class="ctt">'+c.t.toFixed(1)+'s</span>'
+   +'<span class="ct '+c.cat+'">'+CATN[c.cat]+'</span>'
+   +'<span class="cn">'+c.name+'</span><span class="ci">'+c.info+'</span></div>';}).join('');
+ var ns={skill:0,tool:0,agent:0,hand:0};
+ p.calls.forEach(function(c){ns[c.cat]++;});
+ var el=p.el.querySelector('.pc-more');
+ if(el)el.innerHTML=rows
+  +'<div class="pc-stats">Skill ×'+ns.skill+' · 工具 ×'+ns.tool+' · 子代理 ×'+ns.agent
+  +' · 交接 ×'+ns.hand+' · 上级：天权编排</div>';}
+function pcall(p,cat,name,info){
+ p.calls.push({t:(performance.now()-p.born)/1000,cat:cat,name:name,info:info});
+ if(p.el.classList.contains('open'))renderMore(p);}
 function spawn(name,pid){
  var el=document.createElement('div');el.className='pcard';
- el.innerHTML='<div class="pc-head"><span class="pc-name">'+name+'</span>'
-  +'<span class="pc-pid">'+pid+'</span><span class="pc-age">存活 0.0s</span></div>'
+ el.innerHTML='<div class="pc-main">'
+  +'<div class="pc-head"><span class="pc-name">'+name+'</span>'
+  +'<span class="pc-pid">'+pid+'</span><span class="pc-age">存活 0.0s</span>'
+  +'<span class="pc-chv">▶</span></div>'
   +'<div class="pc-log"></div>'
-  +'<div class="pc-stat"><span class="spin">⠋</span><span class="pc-do">初始化…</span><span class="pc-count"></span></div>';
+  +'<div class="pc-stat"><span class="spin">⠋</span><span class="pc-do">初始化…</span><span class="pc-count"></span></div>'
+  +'</div><div class="pc-more"></div>';
  feed.appendChild(el);
  el.animate([{transform:'translateY(-8px)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'});
- var p={el:el,born:performance.now(),pid:pid,name:name,logs:[]};PROCS[pid]=p;agg();return p;}
+ var p={el:el,born:performance.now(),pid:pid,name:name,logs:[],calls:[]};
+ el.querySelector('.pc-main').addEventListener('click',function(){
+  el.classList.toggle('open');if(el.classList.contains('open'))renderMore(p);});
+ PROCS[pid]=p;agg();return p;}
 function plog(p,txt){
  p.logs.push('<i>'+((performance.now()-p.born)/1000).toFixed(1)+'s</i>'+txt);
  p.el.querySelector('.pc-log').innerHTML=p.logs.slice(-2).map(function(l){return '<div>'+l+'</div>';}).join('');}
@@ -270,11 +314,16 @@ function doing(p,txt){p.el.querySelector('.pc-do').textContent=txt;}
 function pcount(p,txt){p.el.querySelector('.pc-count').textContent=txt;}
 function flash(p){p.el.classList.remove('flash');void p.el.offsetWidth;p.el.classList.add('flash');}
 function die(p,sum){
- var el=p.el,h=el.offsetHeight;
+ var el=p.el;
  delete PROCS[p.pid];deadN++;
- var a=el.animate([{height:h+'px',opacity:1},{height:'22px',opacity:.55}],{duration:300,easing:'ease'});
- a.onfinish=function(){el.classList.add('dead');el.style.height='';
-  el.innerHTML='<div class="pc-sum">'+sum+'</div>';};
+ if(!el.classList.contains('open')){
+  var h=el.offsetHeight;
+  var a=el.animate([{height:h+'px',opacity:1},{height:'22px',opacity:.62}],{duration:300,easing:'ease'});
+  a.onfinish=function(){el.classList.add('dead');el.style.height='';};}
+ else el.classList.add('dead');
+ el.querySelector('.pc-main').innerHTML='<div class="pc-sum">'+sum
+  +'<span style="float:right;color:var(--dim)">▶ 明细</span></div>';
+ el.style.opacity='';
  agg();}
 function produce(n){agP+=n;$('agP').textContent=agP;}
 function agg(){var a=0;for(var k in PROCS)a++;
@@ -291,10 +340,10 @@ feed.addEventListener('click',function(e){
  var b=e.target.closest('[data-act]');if(!b)return;
  var card=b.closest('.pcard');
  if(b.dataset.act==='push'){
-  card.innerHTML='<div class="pc-sum"><b>✓ 已推送指挥群</b> · 全链路闭环 21.5s + 人工等待</div>';
+  card.innerHTML='<div class="pc-sum" style="padding:2px 0"><b>✓ 已推送指挥群</b> · 全链路闭环 21.5s + 人工等待</div>';
   $('pchip').classList.add('done');$('pchipT').textContent='已闭环';
  }else{
-  card.innerHTML='<div class="pc-sum">收到修订意见 · 报告组重新生成中…</div>';
+  card.innerHTML='<div class="pc-sum" style="padding:2px 0">收到修订意见 · 报告组重新生成中…</div>';
  }
  card.classList.add('dead');deadN++;agg();
  streamReply(b.dataset.act==='push'
@@ -336,37 +385,49 @@ function recede(){
  timers.push(setTimeout(function(){
   streamReply('已受理 · 组建 4 智能体协同小组（态势 / 核查 / 报告 + 编排）。');},750));}
 
-/* ── 一镜到底编排（面板事件 = 样张E时间轴 +11s 偏移） ── */
+/* ── 一镜到底编排（含调用明细记录） ── */
 var p1,p2,p3,p4;
 var EV=[
  [12000,function(){p1=spawn('数据接入','PID-01');doing(p1,'连接多源网关…');
-   plog(p1,'▸ 110 接报系统 · 握手 ✓');}],
- [12300,function(){plog(p1,'▸ 互联网舆情 · 增量拉取 7d');pcount(p1,'2/3 源');produce(1);}],
+   plog(p1,'▸ 110 接报系统 · 握手 ✓');pcall(p1,'tool','110 接报 API','握手 · 0.2s');}],
+ [12300,function(){plog(p1,'▸ 互联网舆情 · 增量拉取 7d');pcount(p1,'2/3 源');produce(1);
+   pcall(p1,'tool','舆情增量接口','7d · 0.3s');}],
  [12600,function(){plog(p1,'▸ 视频巡检 · 事件流订阅 ✓');pcount(p1,'3/3 源');produce(2);
-   doing(p1,'多源就绪 · 移交态势组');}],
+   doing(p1,'多源就绪 · 移交态势组');pcall(p1,'tool','视频巡检订阅','事件流 · 0.2s');}],
  [13000,function(){die(p1,'<b>✓ 数据接入</b> · 1.0s–2.0s · 3 源就绪 · 覆盖近 7 日');produce(3);}],
- [13050,function(){p2=spawn('态势研判','PID-02');doing(p2,'装载任务上下文…');}],
- [13150,function(){p3=spawn('核查校验','PID-03');doing(p3,'装载一致性规则集 v2.3');}],
+ [13050,function(){p2=spawn('态势研判','PID-02');doing(p2,'装载任务上下文…');
+   pcall(p2,'agent','数据接入子代理','PID-01 · 已归档');}],
+ [13150,function(){p3=spawn('核查校验','PID-03');doing(p3,'装载一致性规则集 v2.3');
+   pcall(p3,'tool','规则装载器','v2.3 · 阈值 3 组');}],
  [13500,function(){plog(p2,'▸ Skill·警情文本解析 · 命中 12 条');doing(p2,'解析警情文本');
-   pcount(p2,'12 条');produce(12);}],
- [13870,function(){plog(p3,'▸ 规则装载 ✓ · 阈值 3 组');pcount(p3,'3/3 规则');}],
- [14200,function(){doing(p2,'SQL 聚合 · 热点点位');pcount(p2,'41/120');}],
+   pcount(p2,'12 条');produce(12);pcall(p2,'skill','警情文本解析','命中 12 条 · 0.8s');}],
+ [13870,function(){plog(p3,'▸ 规则装载 ✓ · 阈值 3 组');pcount(p3,'3/3 规则');
+   pcall(p3,'tool','规则装载器','3/3 · 0.4s');}],
+ [14200,function(){doing(p2,'SQL 聚合 · 热点点位');pcount(p2,'41/120');
+   pcall(p2,'tool','SQL·热点聚合','120 行 · 执行中');}],
  [14500,function(){pcount(p2,'87/120');}],
  [14800,function(){pcount(p2,'118/120');}],
- [15020,function(){pcount(p2,'✓ 120/120');plog(p2,'▸ 三里屯41 · 国贸32 · 望京23 · 双井15');produce(4);}],
- [15200,function(){plog(p2,'▸ 传递 → 报告组 · 逐日要素 ×7');flash(p2);doing(p2,'要素移交完成');produce(7);}],
+ [15020,function(){pcount(p2,'✓ 120/120');plog(p2,'▸ 三里屯41 · 国贸32 · 望京23 · 双井15');produce(4);
+   pcall(p2,'tool','SQL·热点聚合','✓ 1.1s · 4 热点');}],
+ [15200,function(){plog(p2,'▸ 传递 → 报告组 · 逐日要素 ×7');flash(p2);doing(p2,'要素移交完成');produce(7);
+   pcall(p2,'hand','→ 报告组','逐日要素 ×7');}],
  [15400,function(){p4=spawn('报告生成','PID-04');doing(p4,'接收上游产出…');
-   plog(p4,'▸ 态势组 · 要素序列 ×7 ✓');pcount(p4,'1/2 上游');}],
+   plog(p4,'▸ 态势组 · 要素序列 ×7 ✓');pcount(p4,'1/2 上游');
+   pcall(p4,'hand','← 态势研判','要素序列 ×7');}],
  [15700,function(){plog(p4,'▸ 核查组 · 校验基线 ✓');pcount(p4,'2/2 上游');
-   doing(p4,'等待各方结论');plog(p3,'▸ 基线 → 报告组 移交 ✓');flash(p3);}],
+   doing(p4,'等待各方结论');plog(p3,'▸ 基线 → 报告组 移交 ✓');flash(p3);
+   pcall(p4,'hand','← 核查校验','校验基线');pcall(p3,'hand','→ 报告组','基线');}],
  [16600,function(){plog(p2,'▸ 热点点位 SQL 聚合完成 ✓');doing(p2,'产出整理…');}],
  [17300,function(){die(p2,'<b>✓ 态势研判</b> · 2.0s–6.3s · 产出×12 · 工具调用 4 次');produce(12);}],
- [18400,function(){plog(p3,'▸ 接收 聚合结果 ×12');doing(p3,'交叉验证');pcount(p3,'1/3');flash(p3);}],
+ [18400,function(){plog(p3,'▸ 接收 聚合结果 ×12');doing(p3,'交叉验证');pcount(p3,'1/3');flash(p3);
+   pcall(p3,'hand','← 态势研判','聚合结果 ×12');}],
  [18900,function(){pcount(p3,'2/3');plog(p3,'▸ 口径一致性 ✓');}],
- [19400,function(){pcount(p3,'✓ 3/3');plog(p3,'▸ 结论一致 · 无冲突');}],
+ [19400,function(){pcount(p3,'✓ 3/3');plog(p3,'▸ 结论一致 · 无冲突');
+   pcall(p3,'tool','交叉验证器','3/3 规则 · 0.9s');}],
  [19900,function(){die(p3,'<b>✓ 核查校验</b> · 2.1s–8.9s · 3/3 规则通过');produce(3);
    streamReply('态势与核查组已完成 ✓ · 报告组正在汇总。');}],
- [20100,function(){doing(p4,'生成正式报告…');pcount(p4,'排版中');}],
+ [20100,function(){doing(p4,'生成正式报告…');pcount(p4,'排版中');
+   pcall(p4,'tool','报告渲染器','模板 R-STD · 排版');}],
  [20700,function(){plog(p4,'▸ 《朝阳商圈近 7 日态势研判》产出 ✓');pcount(p4,'✓ 1 份');}],
  [21300,function(){die(p4,'<b>✓ 报告生成</b> · 4.4s–10.3s · 1 份报告 · 待人工确认');produce(1);}],
  [21450,function(){ask();$('pchipT').textContent='待确认';}]
@@ -388,7 +449,7 @@ function reset(){timers.forEach(function(t){clearTimeout(t);clearInterval(t);});
  $('subtitle').classList.remove('show');$('subtitle').innerHTML='';
  $('subhint').classList.remove('show');$('dispatch').classList.remove('show');
  $('msgs').innerHTML='';INIT_MSGS.forEach(function(m){addMsg(m.who,m.txt,m.badge);});
- PROCS={};deadN=0;agP=0;feed.innerHTML='<div class="empty">等待进程派生…</div>';
+ PROCS={};deadN=0;agP=0;feed.innerHTML='<div class="empty">等待进程派生…（卡片可点击展开明细）</div>';
  $('agA').textContent='0';$('agD').textContent='0';$('agP').textContent='0';$('agT').textContent='0';
  $('pchip').classList.remove('done');$('pchipT').textContent='待命';}
 function play(){reset();
