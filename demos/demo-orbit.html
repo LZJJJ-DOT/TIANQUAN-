@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>样张 A · 太阳系轨道</title>
+<style>
+:root{--bg:#070D1A;--text:#E8EEF9;--mid:#9FB2CC;--dim:#5E7292;
+--blue:#4D8DFF;--gold:#F5C451;--cyan:#2EE6D6;--mono:Consolas,'JetBrains Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:14px/1.6 system-ui,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;display:flex;flex-direction:column}
+.stars{position:fixed;inset:0;pointer-events:none;background:
+ radial-gradient(1.4px 1.4px at 8% 18%,rgba(232,238,249,.45),transparent 100%),
+ radial-gradient(1px 1px at 21% 64%,rgba(232,238,249,.3),transparent 100%),
+ radial-gradient(1.6px 1.6px at 33% 12%,rgba(159,178,204,.4),transparent 100%),
+ radial-gradient(1px 1px at 44% 82%,rgba(232,238,249,.28),transparent 100%),
+ radial-gradient(1.5px 1.5px at 57% 26%,rgba(232,238,249,.42),transparent 100%),
+ radial-gradient(1px 1px at 66% 70%,rgba(159,178,204,.3),transparent 100%),
+ radial-gradient(1.6px 1.6px at 78% 14%,rgba(232,238,249,.4),transparent 100%),
+ radial-gradient(1px 1px at 88% 58%,rgba(232,238,249,.3),transparent 100%),
+ radial-gradient(1.3px 1.3px at 93% 86%,rgba(159,178,204,.35),transparent 100%),
+ radial-gradient(1px 1px at 15% 42%,rgba(232,238,249,.25),transparent 100%)}
+.nebula{position:fixed;inset:-18%;pointer-events:none;filter:blur(70px);opacity:.5;
+ background:radial-gradient(620px 420px at 68% 32%,rgba(77,141,255,.10),transparent 70%),
+ radial-gradient(520px 400px at 28% 68%,rgba(46,230,214,.07),transparent 70%),
+ radial-gradient(430px 320px at 55% 88%,rgba(245,196,81,.05),transparent 70%);
+ animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(2.5%,-2%) scale(1.05)}}
+header{display:flex;align-items:baseline;gap:14px;padding:15px 24px 4px;flex:none}
+header h1{font-size:17px;font-weight:600;letter-spacing:.5px}
+header .tag{font:11px var(--mono);color:var(--cyan);border:1px solid rgba(46,230,214,.35);border-radius:999px;padding:2px 10px}
+header .cap{font-size:12px;color:var(--dim)}
+header .note{margin-left:auto;font:11px var(--mono);color:var(--dim);border:1px dashed rgba(255,255,255,.14);border-radius:8px;padding:3px 10px}
+.legend{display:flex;gap:16px;padding:2px 24px 0;flex:none}
+.lg{display:flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--dim)}
+.lg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.space{flex:1;position:relative;min-height:0}
+#orbits,#fx{position:absolute;inset:0;width:100%;height:100%}
+#fx{pointer-events:none;z-index:300;overflow:visible}
+.orbitE{fill:none;stroke:rgba(255,255,255,.09);stroke-width:1;stroke-dasharray:3 6;transition:stroke .4s}
+.orbitE.live{stroke:rgba(46,230,214,.32);stroke-dasharray:none}
+.orbitE.done{stroke:rgba(245,196,81,.35);stroke-dasharray:none}
+/* 恒星 */
+.star{position:absolute;left:0;top:0;width:0;height:0;z-index:120}
+.star .s-core{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;
+ background:radial-gradient(circle at 40% 35%,rgba(150,180,235,.5),rgba(60,100,190,.35) 50%,rgba(25,50,110,.3));
+ border:1px solid rgba(120,160,240,.35);transition:.5s}
+.star.live .s-core{background:radial-gradient(circle at 40% 35%,rgba(190,215,255,.95),rgba(77,141,255,.7) 45%,rgba(30,70,160,.5) 78%);
+ border-color:rgba(150,190,255,.8);box-shadow:0 0 30px rgba(77,141,255,.55),0 0 80px rgba(77,141,255,.25);
+ animation:starB 2.6s ease-in-out infinite}
+.star.done .s-core{background:radial-gradient(circle at 40% 35%,rgba(255,230,160,.95),rgba(245,196,81,.7) 45%,rgba(150,110,30,.5) 78%);
+ border-color:rgba(245,196,81,.8);box-shadow:0 0 30px rgba(245,196,81,.5),0 0 80px rgba(245,196,81,.22);animation:none}
+@keyframes starB{50%{box-shadow:0 0 40px rgba(77,141,255,.75),0 0 100px rgba(77,141,255,.32)}}
+.star .rip{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;
+ border:1px solid rgba(77,141,255,.5);opacity:0;transform:scale(.4)}
+.star.live .rip,.star.done .rip{animation:srip 3s ease-out infinite}
+.star.done .rip{border-color:rgba(245,196,81,.45)}
+.star .rip.r2{animation-delay:1.5s}
+@keyframes srip{0%{transform:scale(.4);opacity:.7}100%{transform:scale(2.8);opacity:0}}
+.slabel{position:absolute;top:30px;left:0;transform:translateX(-50%);font-size:13px;font-weight:600;
+ color:var(--mid);white-space:nowrap;transition:color .4s}
+.sstat{position:absolute;top:49px;left:0;transform:translateX(-50%);font:10.5px var(--mono);
+ color:var(--dim);white-space:nowrap;opacity:0;transition:opacity .4s}
+.star.live .slabel{color:var(--text)}
+.star.live .sstat,.star.done .sstat{opacity:1;color:var(--cyan)}
+.star.done .slabel{color:var(--gold)}
+.star.done .sstat{color:var(--mid)}
+/* 行星 */
+.planet{position:absolute;left:0;top:0;width:0;height:0;z-index:100}
+.planet .core{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),rgba(120,140,170,.22) 60%,rgba(90,110,140,.18));
+ border:1px solid rgba(255,255,255,.22);transition:background .4s,border-color .4s,box-shadow .4s}
+.planet.live .core{background:radial-gradient(circle at 35% 30%,rgba(130,255,240,.95),rgba(46,230,214,.6) 55%,rgba(18,110,100,.4));
+ border-color:var(--cyan);box-shadow:0 0 16px rgba(46,230,214,.65);animation:pB 1.6s ease-in-out infinite}
+.planet.done .core{background:radial-gradient(circle at 35% 30%,rgba(255,228,155,.95),rgba(245,196,81,.62) 55%,rgba(150,112,30,.42));
+ border-color:var(--gold);box-shadow:0 0 18px rgba(245,196,81,.6),0 0 0 5px rgba(245,196,81,.15);animation:none}
+@keyframes pB{50%{transform:scale(1.15)}}
+.plabel{position:absolute;top:-42px;left:0;transform:translateX(-50%);font-size:12px;font-weight:600;
+ color:var(--mid);white-space:nowrap;transition:color .4s}
+.pstat{position:absolute;top:19px;left:0;transform:translateX(-50%);font:10px var(--mono);
+ color:var(--dim);white-space:nowrap;opacity:0;transition:opacity .4s}
+.planet.live .plabel{color:var(--text)}
+.planet.live .pstat{opacity:1;color:var(--cyan)}
+.planet.done .plabel{color:var(--gold)}
+.planet.done .pstat{opacity:1;color:var(--mid)}
+/* 卫星 */
+.moon{position:absolute;left:0;top:0;width:7px;height:7px;margin:-3.5px;border-radius:50%;
+ background:rgba(255,255,255,.16);transition:background .4s,box-shadow .4s}
+.moon.on{background:var(--cyan);box-shadow:0 0 8px rgba(46,230,214,.8)}
+.moon.gold{background:var(--gold);box-shadow:0 0 8px rgba(245,196,81,.8)}
+/* 彗星拖尾 / 命中环 / 浮标 */
+.trail{opacity:.55;animation:trF .55s linear forwards}
+@keyframes trF{to{opacity:0}}
+.tagf{position:absolute;font:11px var(--mono);color:var(--gold);background:rgba(7,13,26,.78);
+ border:1px solid rgba(245,196,81,.32);border-radius:7px;padding:2px 8px;white-space:nowrap;
+ z-index:400;pointer-events:none;animation:tgF 2s ease forwards}
+@keyframes tgF{0%{opacity:0;transform:translate(-50%,7px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+.impact{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;
+ border:2px solid var(--gold);pointer-events:none;animation:imp .55s ease-out forwards}
+@keyframes imp{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+footer{flex:none;height:64px;display:flex;align-items:center;gap:18px;padding:0 24px;border-top:1px solid rgba(255,255,255,.07);background:rgba(7,13,26,.72);backdrop-filter:blur(8px)}
+#log{font:11.5px var(--mono);color:var(--mid);flex:1;line-height:1.5;overflow:hidden;height:54px}
+#log b{color:var(--gold);font-weight:400}
+#clock{font:12px var(--mono);color:var(--cyan);min-width:128px;text-align:right}
+#replay{font:12px var(--mono);color:var(--text);background:rgba(77,141,255,.14);border:1px solid rgba(77,141,255,.45);border-radius:9px;padding:7px 16px;cursor:pointer}
+#replay:hover{background:rgba(77,141,255,.26)}
+</style>
+</head>
+<body>
+<div class="stars"></div><div class="nebula"></div>
+<header>
+ <h1>候选 A · 太阳系轨道</h1><span class="tag">SAMPLE</span>
+ <span class="cap">天权为恒星 · agent 为行星 · 工具为卫星 · 传递即追航彗星</span>
+ <span class="note">样张 · 未并入主方案 · 自动播放 1 遍</span>
+</header>
+<div class="legend">
+ <span class="lg"><i style="background:rgba(255,255,255,.2)"></i>待命</span>
+ <span class="lg"><i style="background:var(--cyan)"></i>运行</span>
+ <span class="lg"><i style="background:var(--gold)"></i>完成 / 彗星传递</span>
+ <span class="lg"><i style="background:var(--blue)"></i>编排核恒星</span>
+</div>
+<div class="space" id="space">
+ <svg id="orbits">
+   <ellipse class="orbitE" id="orb-n1"/>
+   <ellipse class="orbitE" id="orb-n2"/>
+   <ellipse class="orbitE" id="orb-n3"/>
+ </svg>
+ <div class="star" id="star">
+   <div class="rip"></div><div class="rip r2"></div>
+   <div class="s-core"></div>
+   <div class="slabel">天权 · 编排核</div>
+   <div class="sstat" id="sstat"></div>
+ </div>
+ <div class="planet" id="n1"><div class="core"></div><div class="plabel">态势研判</div><div class="pstat" id="st-n1">待命</div></div>
+ <div class="planet" id="n2"><div class="core"></div><div class="plabel">核查校验</div><div class="pstat" id="st-n2">待命</div></div>
+ <div class="planet" id="n3"><div class="core"></div><div class="plabel">报告生成</div><div class="pstat" id="st-n3">待命</div></div>
+ <div class="moon" id="m1"></div><div class="moon" id="m2"></div>
+ <div class="moon" id="m3"></div><div class="moon" id="m4"></div>
+ <div class="moon" id="m5"></div>
+ <svg id="fx">
+  <defs>
+   <filter id="glow" x="-150%" y="-150%" width="400%" height="400%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+   </filter>
+  </defs>
+ </svg>
+</div>
+<footer>
+ <div id="log"><div style="opacity:.5">事件流即将自动播放 · 全程 11.3s</div></div>
+ <div id="clock">T+0.0s</div>
+ <button id="replay">↺ 重放</button>
+</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var NS='http://www.w3.org/2000/svg';
+var timers=[],t0=0,progTimer=null;
+var space=$('space'),fx=$('fx');
+var W=0,H=0,CX=0,CY=0,MIN=0;
+
+/* ── 天体定义 ── */
+var ORBS=[
+ {id:'n1',f:.155,sp:.22,ph:-1.2,x:0,y:0},
+ {id:'n2',f:.25,sp:-.15,ph:2.2,x:0,y:0},
+ {id:'n3',f:.345,sp:.10,ph:0.6,x:0,y:0}];
+var MOONS=[
+ {id:'m1',p:'n1',r:19,sp:2.8,ph:0.5},
+ {id:'m2',p:'n1',r:28,sp:-2.0,ph:2.4},
+ {id:'m3',p:'n2',r:19,sp:2.4,ph:1.2},
+ {id:'m4',p:'n2',r:28,sp:-1.7,ph:4.2},
+ {id:'m5',p:'n3',r:20,sp:2.2,ph:3.1}];
+function layout(){
+ W=space.clientWidth;H=space.clientHeight;CX=W/2;CY=H/2;MIN=Math.min(W,H);
+ var star=$('star');star.style.left=CX+'px';star.style.top=CY+'px';
+ ORBS.forEach(function(o){
+   o.el=$(o.id);o.Rx=MIN*o.f;o.Ry=o.Rx*.58;
+   var e=$('orb-'+o.id);
+   e.setAttribute('cx',CX);e.setAttribute('cy',CY);
+   e.setAttribute('rx',o.Rx);e.setAttribute('ry',o.Ry);});}
+layout();addEventListener('resize',layout);
+
+/* ── 公转主循环（绝对时间定位，rAF+interval 双驱动，冻结态也可推进） ── */
+function tick(now){
+ var t=now/1000;
+ ORBS.forEach(function(o){
+   var a=o.ph+o.sp*t;
+   o.x=CX+o.Rx*Math.cos(a);o.y=CY+o.Ry*Math.sin(a);
+   var depth=.82+.18*Math.sin(a);            /* 近大远小 */
+   o.el.style.transform='translate('+o.x.toFixed(1)+'px,'+o.y.toFixed(1)+'px) scale('+depth.toFixed(3)+')';
+   o.el.style.zIndex=100+Math.round(50*Math.sin(a));
+ });
+ MOONS.forEach(function(m){
+   var p=ORBS.find(function(o){return o.id===m.p});
+   if(!m.el){m.el=$(m.id);m.P=p;}
+   var a=m.ph+m.sp*t;
+   var x=p.x+m.r*Math.cos(a),y=p.y+m.r*.6*Math.sin(a);
+   m.el.style.left=x.toFixed(1)+'px';m.el.style.top=y.toFixed(1)+'px';
+   m.el.style.zIndex=100+Math.round(50*Math.sin(a));
+ });
+}
+(function l(now){tick(now||performance.now());requestAnimationFrame(l);})();
+setInterval(function(){tick(performance.now());},16);
+
+/* ── 彗星（追踪目标当前位置，interval 驱动步进） ── */
+function homing(dot,sx,sy,getT,dur,done){
+ var s=performance.now();
+ var iv=setInterval(function(){
+   var k=Math.min(1,(performance.now()-s)/dur);
+   var e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+   var tg=getT();
+   dot.setAttribute('cx',(sx+(tg.x-sx)*e).toFixed(1));
+   dot.setAttribute('cy',(sy+(tg.y-sy)*e).toFixed(1));
+   if(k>=1){clearInterval(iv);if(done)done();}
+ },16);}
+function impact(x,y,color){var d=document.createElement('div');
+ d.className='impact';d.style.left=x+'px';d.style.top=y+'px';
+ d.style.borderColor=color;space.appendChild(d);
+ d.addEventListener('animationend',function(){d.remove();});}
+function comet(from,to,color,dur){
+ var sx=from.x,sy=from.y,last=0;
+ var c=document.createElementNS(NS,'circle');
+ c.setAttribute('r','4.5');c.setAttribute('fill',color);c.setAttribute('filter','url(#glow)');
+ c.setAttribute('cx',sx);c.setAttribute('cy',sy);fx.appendChild(c);
+ var ti=setInterval(function(){
+   var x=parseFloat(c.getAttribute('cx')),y=parseFloat(c.getAttribute('cy'));
+   if(isNaN(x))return;
+   var tr=document.createElementNS(NS,'circle');
+   tr.setAttribute('cx',x);tr.setAttribute('cy',y);tr.setAttribute('r','2');
+   tr.setAttribute('fill',color);tr.setAttribute('class','trail');fx.appendChild(tr);
+   setTimeout(function(){tr.remove();},580);
+ },45);
+ homing(c,sx,sy,to,dur,function(){
+   clearInterval(ti);c.remove();impact(to.x,to.y,color);});}
+function tagf(o,txt){var d=document.createElement('div');
+ d.className='tagf';d.style.left=o.x+'px';d.style.top=(o.y+56)+'px';
+ d.textContent=txt;space.appendChild(d);
+ setTimeout(function(){d.remove();},2050);}
+
+/* ── 状态 ── */
+function setPlanet(id,state,stat){var el=$(id);
+ el.classList.remove('live','done');if(state)el.classList.add(state);
+ if(stat!==undefined)$('st-'+id).textContent=stat;
+ var oe=$('orb-'+id);oe.classList.remove('live','done');
+ if(state)oe.classList.add(state);}
+function setStar(state,stat){var el=$('star');
+ el.classList.remove('live','done');if(state)el.classList.add(state);
+ if(stat!==undefined)$('sstat').textContent=stat;}
+function moonOn(id,gold){var m=$(id);m.classList.remove('on','gold');m.classList.add(gold?'gold':'on');}
+function moonsOf(pid,gold){MOONS.forEach(function(m){if(m.p===pid)moonOn(m.id,gold);});}
+function log(s){var el=$('log'),d=document.createElement('div');
+ d.innerHTML='<b>T+'+Math.min(11.3,(performance.now()-t0)/1000).toFixed(1)+'s</b> '+s;
+ el.insertBefore(d,el.firstChild);while(el.children.length>3)el.lastChild.remove();}
+function starPt(){return {x:CX,y:CY};}
+
+/* ── 事件脚本（与其他样张同一时间轴） ── */
+var EV=[
+ [200,function(){log('指令接入 · 整合朝阳商圈近 7 日警情 · 输出态势研判');}],
+ [850,function(){setStar('live','受理 · 组建 4 智能体协同小组');
+   log('天权受理 · 组建协同小组 <b>BJGA-T-1221</b>');}],
+ [2050,function(){comet(starPt(),ORBS[0],'#2EE6D6',700);
+   setTimeout(function(){setPlanet('n1','live','并行拉取多源数据…');},700);}],
+ [2150,function(){comet(starPt(),ORBS[1],'#2EE6D6',700);
+   setTimeout(function(){setPlanet('n2','live','装载一致性规则集…');},700);}],
+ [2900,function(){tagf(ORBS[0],'调用 Skill「警情文本解析」');moonOn('m1');log('态势组 · 调用 Skill「警情文本解析」');}],
+ [3200,function(){tagf(ORBS[1],'装载规则集 v2.3');moonOn('m3');}],
+ [4200,function(){comet(ORBS[0],ORBS[2],'#F5C451',950);tagf(ORBS[0],'态势→报告 · 逐日要素 ×7');
+   setPlanet('n3','live','接收要素序列…');log('态势组 → 报告组 · 传递逐日要素序列 ×7');}],
+ [4500,function(){moonOn('m2');}],
+ [4700,function(){comet(ORBS[1],ORBS[2],'#F5C451',850);tagf(ORBS[1],'核查→报告 · 校验基线');
+   log('核查组 → 报告组 · 传递校验基线');}],
+ [5600,function(){moonOn('m2',true);tagf(ORBS[0],'SQL 聚合 ✓ 41·32·23');log('态势组 · 热点点位 SQL 聚合完成');}],
+ [6300,function(){setPlanet('n1','done','要素产出完毕 ✓');moonsOf('n1',true);log('态势组 · 任务完成');}],
+ [7400,function(){comet(ORBS[0],ORBS[1],'#F5C451',950);tagf(ORBS[0],'态势→核查 · 聚合结果 ×12');
+   setPlanet('n2','live','交叉验证中…');log('态势组 → 核查组 · 传递聚合结果 ×12');}],
+ [8500,function(){tagf(ORBS[1],'交叉验证 3/3 ✓');moonOn('m4',true);}],
+ [8900,function(){setPlanet('n2','done','校验通过 ✓');moonsOf('n2',true);log('核查组 · 任务完成');}],
+ [9100,function(){setPlanet('n3','live','生成正式报告…');moonOn('m5');}],
+ [9700,function(){tagf(ORBS[2],'《朝阳商圈近 7 日态势研判》');log('报告组 · 报告产出 · 待人工确认');}],
+ [10300,function(){setPlanet('n3','done','报告已产出 ✓');moonsOf('n3',true);
+   setStar('done','全链路闭环 · 11.3s');log('全链路闭环 <b>11.3s</b> · 待人工确认推送');}]
+];
+
+function reset(){timers.forEach(clearTimeout);timers=[];
+ ORBS.forEach(function(o){setPlanet(o.id,'','待命');});
+ setStar('','');moonsOf('n1');moonsOf('n2');moonsOf('n3');
+ document.querySelectorAll('.tagf,.impact').forEach(function(e){e.remove();});
+ clearInterval(progTimer);$('log').innerHTML='';}
+function play(){reset();t0=performance.now();
+ progTimer=setInterval(function(){var s=Math.min(11.3,(performance.now()-t0)/1000);
+   $('clock').textContent='T+'+s.toFixed(1)+'s'+(s>=11.3?' · 已闭环':'');},100);
+ EV.forEach(function(e){timers.push(setTimeout(e[1],e[0]));});}
+$('replay').addEventListener('click',play);
+setTimeout(play,700);
+</script>
+</body>
+</html>
