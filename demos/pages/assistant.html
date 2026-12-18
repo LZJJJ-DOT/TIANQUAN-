@@ -296,13 +296,22 @@ body[data-theme="t3"] .abtn.warm{color:#fff}
  <button class="tb" data-t="t3"><i style="background:#DCE9FB"></i>晨雾·琉白</button>
  <span style="flex:1"></span>
  <button class="tb act" id="btnNew">＋ 新建任务</button>
- <button class="tb act histwrap" id="btnHist">🕘 历史任务
+ <button class="tb act histwrap" id="btnHist">🕘 演示 / 历史任务
    <div class="histmenu" id="histMenu">
-    <div class="hl">最近任务 · 点击载入对话</div>
-    <div data-t="警情综合研判"><b>警情综合研判</b> · 今天 14:02 · 已完成</div>
-    <div data-t="三里屯商圈人流预警"><b>三里屯商圈人流预警</b> · 今天 13:41 · 已完成</div>
-    <div data-t="电信诈骗线索串并"><b>电信诈骗线索串并</b> · 今天 11:20 · 待确认</div>
-    <div data-t="冬季交通疏导预案"><b>冬季交通疏导预案</b> · 今天 09:58 · 已完成</div>
+    <div class="hl">演示任务 · 点击载入完整回放</div>
+    <div data-k="demo1"><b>海淀某警情综合分析</b> · 材料/视频/数据/法规/报告</div>
+    <div data-k="demo2"><b>近 30 天警情趋势分析</b> · NL2SQL + 趋势图</div>
+    <div data-k="demo3"><b>视频事件分析</b> · 3 段监控 · 时间轴</div>
+    <div data-k="demo4"><b>跨数据库信息查询</b> · FDE 四库关联</div>
+    <div data-k="demo5"><b>开发新的公安智能体</b> · Zcode · 发布确认</div>
+    <div class="hl">历史任务 · 通用回放</div>
+    <div data-k="h011"><b>某盗窃案材料梳理</b> · 李警官</div>
+    <div data-k="h012"><b>执法规范查询</b> · 王警官</div>
+    <div data-k="h013"><b>案件综合报告生成</b> · 李警官</div>
+    <div data-k="h014"><b>开发警情统计接口</b> · 刘工</div>
+    <div data-k="h015"><b>某辖区重复来电研判</b> · 张警官</div>
+    <div data-k="h016"><b>多模态材料联合分析</b> · 陈警官</div>
+    <div data-k="h017"><b>诈骗手法聚类分析</b> · 赵警官</div>
    </div>
  </button>
  <button class="tb act" id="btnReplay">↺ 重放</button>
@@ -519,10 +528,13 @@ function upload(kind,label,meta){
   el.classList.toggle('open');if(el.classList.contains('open'))renderMore(p);});
  PROCS[p.pid]=p;agg();
  addMsg('agent','已接收'+label+'（'+meta+'），多模态子代理已加入工作组进行要素提取，进度见右侧面板。');
- setTimeout(function(){plog(p,'▸ '+label+' 接入 ✓');doing(p,'要素提取…');pcall(p,'tool','OCR/多模态理解',meta);},600);
- setTimeout(function(){pcount(p,'✓ 3 项特征');pcall(p,'hand','→ 态势研判','要素 ×3');},1600);
- setTimeout(function(){die(p,'<b>✓ 多模态子代理</b> · 材料要素 ×3 已并入研判');
-  if(PROCS['PID-02'])flash(PROCS['PID-02']);},2300);}
+ timers.push(setTimeout(function(){if(!feed.contains(p.el))return;
+  plog(p,'▸ '+label+' 接入 ✓');doing(p,'要素提取…');pcall(p,'tool','OCR/多模态理解',meta);},600));
+ timers.push(setTimeout(function(){if(!feed.contains(p.el))return;
+  pcount(p,'✓ 3 项特征');pcall(p,'hand','→ 态势研判','要素 ×3');},1600));
+ timers.push(setTimeout(function(){if(!feed.contains(p.el))return;
+  die(p,'<b>✓ 多模态子代理</b> · 材料要素 ×3 已并入研判');
+  if(PROCS['PID-02'])flash(PROCS['PID-02']);},2300));}
 
 $('plus').addEventListener('click',function(e){
  e.stopPropagation();$('upmenu').classList.toggle('show');});
@@ -538,11 +550,10 @@ $('btnHist').addEventListener('click',function(e){
  e.stopPropagation();$('histMenu').classList.toggle('show');});
 document.addEventListener('click',function(e){
  if(!e.target.closest('#btnHist'))$('histMenu').classList.remove('show');});
-$('histMenu').querySelectorAll('div[data-t]').forEach(function(d){
+$('histMenu').querySelectorAll('div[data-k]').forEach(function(d){
  d.addEventListener('click',function(){
   $('histMenu').classList.remove('show');
-  $('tkName').textContent=d.dataset.t;$('pReq').textContent=d.dataset.t+' · 历史任务载入（演示）';
-  replay();});});
+  loadScript(d.dataset.k);});});
 $('btnNew').addEventListener('click',function(){$('mNew').classList.add('show');});
 $('mCancel').addEventListener('click',function(){$('mNew').classList.remove('show');});
 $('mOk').addEventListener('click',function(){
@@ -554,43 +565,67 @@ $('mOk').addEventListener('click',function(){
 
 /* ── 剧场态状态机：点击球 → 收音（LISTENING）→ 识别出指令 → 派发 ── */
 var czActive=false;
+var sched=[],t0=0;
+function at(t,fn){sched.push({t:t,done:false,fn:fn});}
+function pump(){var now=performance.now()-t0;
+ for(var i=0;i<sched.length;i++){var s=sched[i];
+  if(s.done)continue;
+  if(now<s.t)continue;
+  s.done=true;
+  try{s.fn();}
+  catch(e){s.err=String(e&&e.message||e);
+   window.__errs=window.__errs||[];window.__errs.push('sched@'+s.t+': '+s.err);}}}
 function wake(){
  if(czActive)return;czActive=true;listening=true;
  document.body.classList.add('theater');
  $('czSub').innerHTML='';$('czSub').classList.remove('show');
  $('czSubH').textContent='● LISTENING · 正在收音';
  $('czSubH').classList.add('show');
- timers.push(setTimeout(stopListen,3200));}
+ at(performance.now()-t0+3200,stopListen);}
 function stopListen(){
  listening=false;
  $('czSubH').textContent='● 识别完成';
- var el=$('czSub'),i=0,step=Math.max(46,SPEAK/CMD.length);
+ var el=$('czSub'),i=0,step=Math.max(46,SPEAK/curSc.desc.length);
  el.innerHTML='<span class="stx"></span><span class="caret">▍</span>';el.classList.add('show');
  var iv=setInterval(function(){i++;
-  el.querySelector('.stx').textContent=CMD.slice(0,i);
-  if(i>=CMD.length){clearInterval(iv);
+  el.querySelector('.stx').textContent=curSc.desc.slice(0,i);
+  if(i>=curSc.desc.length){clearInterval(iv);
    el.querySelector('.caret').remove();
    $('czSubH').classList.remove('show');
-   timers.push(setTimeout(dispatch,650));}},step);
+   at(performance.now()-t0+650,dispatch);}},step);
  timers.push(iv);}
 function dispatch(){
  $('czDisp').classList.add('show');
  timers.push(setTimeout(function(){$('czDisp').classList.remove('show');},1550));
- timers.push(setTimeout(recede,1500));}
+ at(performance.now()-t0+1500,recede);}
 function recede(){
  document.body.classList.remove('theater');
  czActive=false;
  $('czSub').classList.remove('show');$('czSub').innerHTML='';
  chipT('运行中');$('tkState').textContent='运行中';
- addMsg('user',CMD,'🎤');
- timers.push(setTimeout(function(){
-  streamReply('已受理。拆解为态势研判 / 核查校验 / 报告生成三个子任务并行执行，右侧面板实时展示各进程工作状态。');},750));}
+ var tNow=performance.now()-t0;
+ at(tNow+750,function(){addMsg('user',curSc.desc,'🎤');});
+ at(tNow+1500,function(){streamReply(curSc.accept);});}
 
 /* ── 一镜到底（剧场回场后面板开跑；左对话只由权同步简报） ── */
 var timers=[],czActive=false;
 var CMD='整合近 7 天朝阳商圈警情数据，输出态势研判报告';
+/* ── 剧本库（demoScripts.ts 5 演示任务 + misc.ts 7 历史任务） ── */
+function ASKS(){return '<div class="asks"><span class="abtn warm" data-a="push">确认推送</span>'
+ +'<span class="abtn ghost" data-a="revise">调整修改</span><span class="abtn ghost" data-a="stop">终止任务</span></div>';}
+function bindAsk(m,after){m.querySelector('.asks').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  var t=b.dataset.a;chipT(t==='push'?'已闭环':'已调整');$('tkState').textContent=t==='push'?'已闭环':'已调整';
+  m.querySelector('.mb').insertAdjacentHTML('beforeend','<div class="sysmsg" style="text-align:left;padding-top:6px">'
+   +(t==='push'?'✓ 已推送指挥群 · 全链路闭环 23.5s + 人工等待':t==='revise'?'✓ 已按修改意见重新生成':'✓ 任务已终止 · 结果已归档')+'</div>');
+  m.querySelectorAll('.abtn').forEach(function(x){x.classList.add('off');});
+  if(after)after(t);});}
+function askCard(sc){
+ var m=addMsg('agent','报告已完成：<b>《'+sc.name+'》</b><br>'+sc.conclude+'<br>推送属 L3 操作，请确认：'+ASKS());
+ bindAsk(m,function(){ $('tkName').textContent=sc.name; });}
+
 var p1,p2,p3,p4;
-var EV=[
+var DEMO1_EV=[
  [12500,function(){p1=spawn('数据接入','PID-01');doing(p1,'连接多源网关…');
   plog(p1,'▸ 110 接报系统 · 握手 ✓');pcall(p1,'tool','110 接报 API','握手 · 0.2s');}],
  [12800,function(){plog(p1,'▸ 互联网舆情 · 增量拉取 7d');pcount(p1,'2/3 源');produce(1);}],
@@ -631,17 +666,142 @@ var EV=[
   pcount(PROCS['PID-04']||{el:feed.lastElementChild},'✓ 1 份');}],
  [23100,function(){die(PROCS['PID-04'],'<b>✓ 报告生成</b> · 1 份报告 · 待人工确认');}],
  [23500,function(){chipT('待确认');$('tkState').textContent='待确认';
-  var m=addMsg('agent','报告已完成：<b>《朝阳商圈近 7 日态势研判》</b><br>要点：晚间 19-22 时高发占 63% · 聚集类 +18% · 建议增援点位 3 处。<br>推送属 L3 操作，请确认：'
-   +'<div class="asks"><span class="abtn warm" data-a="push">确认推送</span><span class="abtn ghost" data-a="revise">调整修改</span><span class="abtn ghost" data-a="stop">终止任务</span></div>');
-  m.querySelector('.asks').addEventListener('click',function(e){
-   var b=e.target.closest('[data-a]');if(!b)return;
-   var t=b.dataset.a;chipT(t==='push'?'已闭环':'已调整');$('tkState').textContent=t==='push'?'已闭环':'已调整';
-   m.querySelector('.mb').insertAdjacentHTML('beforeend','<div class="sysmsg" style="text-align:left;padding-top:6px">'
-    +(t==='push'?'✓ 已推送指挥群 · 全链路闭环 23.5s + 人工等待'
-    :t==='revise'?'✓ 已按修改意见重新生成'
-    :'✓ 任务已终止 · 结果已归档')+'</div>');
-   m.querySelectorAll('.abtn').forEach(function(x){x.classList.add('off');});});}]
+  var m=addMsg('agent','报告已完成：<b>《朝阳商圈近 7 日态势研判》</b><br>要点：晚间 19-22 时高发占 63% · 聚集类 +18% · 建议增援点位 3 处。<br>推送属 L3 操作，请确认：'+ASKS());
+  bindAsk(m);} ]
 ];
+var DEMO2_EV=[
+ [12500,function(){p1=spawn('数据研判','PID-01');doing(p1,'NL2SQL 意图解析…');
+  plog(p1,'▸ 自然语言 → SQL 生成 ✓');}],
+ [13000,function(){p1&&p1.el&&plog(p1,'▸ 扫描近 30 天 · 4,521 行');pcount(p1,'30 点序列');}],
+ [13800,function(){p2=spawn('报告生成','PID-02');doing(p2,'接收趋势数据…');}],
+ [14600,function(){pcount(p1,'✓ 30 点');produce(30);
+  addMsg('agent','近 30 天警情趋势已生成（总量 -6.4%，电诈类占比升至 21%）：'
+   +embedCard('近 30 天警情趋势','数据研判组','<div style="display:flex;align-items:flex-end;gap:3px;height:56px">'
+   +'<span style="flex:1;height:70%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:55%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:78%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:62%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:84%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:58%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:48%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:66%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:72%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:52%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:60%;background:rgba(var(--cyanC,.5));border-radius:2px"></span>'
+   +'<span style="flex:1;height:44%;background:var(--cyan);border-radius:2px"></span></div>'
+   +'<div style="display:flex;justify-content:space-between;font:9.5px Consolas,monospace;color:var(--dim);margin-top:4px"><span>11-18</span><span>今天</span></div>',
+   '<span class="n1">均值 148/日</span><span class="n2">峰值 196</span><span class="n4">环比 -6.4%</span>'));}],
+ [15400,function(){die(p1,'<b>✓ 数据研判</b> · NL2SQL ×3 · 30 点趋势');}],
+ [16000,function(){doing(p2,'组织分析报告…');}],
+ [16800,function(){die(p2,'<b>✓ 报告生成</b> · 趋势分析报告 1 份');}],
+ [17300,function(){chipT('待确认');$('tkState').textContent='待确认';
+  var m=addMsg('agent','趋势分析已完成：<b>《近 30 天警情趋势分析》</b><br>结论：总量环比 -6.4% · 电诈类占比 21% · 关注三里屯周末峰值。'+ASKS());
+  bindAsk(m,function(){ $('tkName').textContent='近 30 天警情趋势分析'; });}]
+];
+var DEMO3_EV=[
+ [12500,function(){p1=spawn('视频事件分析','PID-01');doing(p1,'接入 3 段监控…');
+  plog(p1,'▸ 视频流解码 ✓ · 12′40″');}],
+ [13000,function(){p2=spawn('多模态研判','PID-02');doing(p2,'跨模态对齐…');}],
+ [13600,function(){plog(p1,'▸ 事件检测：聚集 ×2 · 徘徊 ×1');pcount(p1,'3 事件');}],
+ [14200,function(){plog(p2,'▸ 事件时间轴生成 ✓');produce(9);
+  addMsg('agent','视频事件时间轴已生成：'+embedCard('视频事件时间轴（第 2 段）','00:00–02:30',
+   '<div>00:18 人员聚集（≥10 人）· 持续 40s</div><div>01:06 快速移动 · 向东侧出口</div><div>02:12 目标人物徘徊 · 3 次折返</div>',
+   '<span class="n1">关键帧 6 张</span><span class="n4">已同步态势大屏</span>'));}],
+ [15600,function(){die(p1,'<b>✓ 视频事件分析</b> · 3 段 · 事件 ×3');}],
+ [16200,function(){die(p2,'<b>✓ 多模态研判</b> · 时间轴 1 份');}],
+ [17000,function(){chipT('待确认');$('tkState').textContent='待确认';
+  var m=addMsg('agent','视频事件分析已完成，时间轴已同步态势大屏。是否需要生成处置建议？'+ASKS());
+  bindAsk(m,function(){ $('tkName').textContent='视频事件分析'; });}]
+];
+var DEMO4_EV=[
+ [12500,function(){p1=spawn('FDE 数据融合','PID-01');doing(p1,'统一数据空间检索…');
+  plog(p1,'▸ 4 库联查：警情/案件/车辆/人员');}],
+ [13200,function(){p2=spawn('数据研判','PID-02');doing(p2,'关联分析…');
+  plog(p2,'▸ 实体对齐 ✓ · 置信度 0.87');}],
+ [14300,function(){produce(6);plog(p1,'▸ 命中 6 组关联记录');
+  addMsg('agent','跨库关联完成，命中 6 组：'+embedCard('跨库关联结果','FDE · 0.9s',
+   '<div>人员 李某（脱敏）↔ 案件 A20261133 · 车辆 京A·12345(演示)</div><div>警情 ×4 ↔ 案件 ×1 · 时间线吻合度 87%</div>',
+   '<span class="n1">警情库 15.2 万</span><span class="n4">扫描 0.9s</span>'));}],
+ [15600,function(){die(p1,'<b>✓ FDE 数据融合</b> · 4 库联查 · 6 组');}],
+ [16300,function(){die(p2,'<b>✓ 数据研判</b> · 关联分析 ✓');}],
+ [17000,function(){chipT('待确认');$('tkState').textContent='待确认';
+  var m=addMsg('agent','跨库信息查询已完成：6 组关联记录已推送指挥群，是否需要生成专项报告？'+ASKS());
+  bindAsk(m,function(){ $('tkName').textContent='跨数据库信息查询'; });}]
+];
+var DEMO5_EV=[
+ [12500,function(){p1=spawn('Zcode 智能研发','PID-01');doing(p1,'需求理解 · 「重复警情分析」…');
+  plog(p1,'▸ 检索参考 · 复用警情文本解析 Skill');}],
+ [13600,function(){plog(p1,'▸ 生成 agent.yaml ✓');produce(1);
+  addMsg('agent','智能体定义已生成：'+embedCard('agents/repeat-alert.yaml','YAML · 48 行',
+   '<div>metadata.name: repeat-alert-analyst</div><div>spec.model: glm-5.3（角色绑定解析）</div><div>spec.skills: 警情文本解析 / NL2SQL / 重复模式识别</div>',
+   '<span class="n1">单测 3 用例 ✓</span><span class="n4">人工确认后发布</span>'));}],
+ [14800,function(){plog(p1,'▸ System Prompt 生成 ✓ · 单测 3 用例通过');produce(2);}],
+ [15900,function(){die(p1,'<b>✓ Zcode 智能研发</b> · agent.yaml + Prompt + 单测');}],
+ [16400,function(){chipT('待确认');$('tkState').textContent='待确认';
+  var m=addMsg('agent','「重复警情分析助手」已就绪。发布属 L3 操作，请确认：'+ASKS());
+  bindAsk(m,function(t){ if(t==='push'){$('tkName').textContent='开发新的公安智能体';
+   addMsg('agent','✓「重复警情分析助手」已发布至智能体广场，可在广场查看详情。');}
+   else $('tkName').textContent='开发新的公安智能体'; });}]
+];
+function histEv(sc){
+ var ev=[];var T=12500;
+ sc.agents.forEach(function(nm,i){
+  var pid='PID-'+String(i+11);
+  var sk=sc.skills[i%sc.skills.length];
+  ev.push([T,(function(n,p){return function(){var pp=spawn(n,p);doing(pp,'装载任务上下文…');
+   plog(pp,'▸ '+sk+' ✓');};})(nm,pid)]);
+  T+=900;
+  ev.push([T,(function(n){return function(){var pp=PROCS[p];if(pp){doing(pp,'执行中…');produce(4);}};})(pid)]);
+  T+=1500;
+  ev.push([T,(function(n){return function(){var pp=PROCS[n];if(pp)die(pp,'<b>✓ '+n+'</b> · 已完成 · 产出 ×3');};})(nm)]);
+  T+=400;
+ });
+ ev.push([T,function(){chipT('待确认');$('tkState').textContent='待确认';
+  var m=addMsg('agent',sc.conclude+'<br>推送属 L3 操作，请确认：'+ASKS());
+  bindAsk(m);}]);
+ return ev;}
+var HISTS={
+ h011:{name:'某盗窃案材料梳理',req:'梳理盗窃案 18 份材料，抽取人物关系与时间线',agents:['案件材料分析','案件关联'],skills:['笔录要素抽取','关系图谱'],conclude:'已抽取人物关系 8 组 · 时间线 14 节点'},
+ h012:{name:'执法规范查询',req:'查询噪声扰序类警情处置依据与流程',agents:['法规适用'],skills:['法规条款检索'],conclude:'命中《治安管理处罚法》第 23 条等 4 项依据'},
+ h013:{name:'案件综合报告生成',req:'汇总案件全部研判结果生成综合报告',agents:['报告生成','案件材料分析','数据研判'],skills:['研判报告生成','笔录要素抽取'],conclude:'综合报告初稿 7 章节已生成'},
+ h014:{name:'开发警情统计接口',req:'开发近 30 天警情统计 RESTful 接口',agents:['Zcode 智能研发'],skills:['代码生成','单测生成'],conclude:'接口 + 单测 3 用例已生成 · 待人工确认'},
+ h015:{name:'某辖区重复来电研判',req:'分析某小区近 7 天重复报警与升级风险',agents:['数据研判','案件关联','报告生成'],skills:['重复模式识别'],conclude:'7 天重复来电 23 次 · 纠纷升级风险中等'},
+ h016:{name:'多模态材料联合分析',req:'照片、录音与视频材料联合分析',agents:['多模态研判','案件材料分析','报告生成'],skills:['多模态联合分析'],conclude:'三模态要素对齐 · 交叉印证 5 处'},
+ h017:{name:'诈骗手法聚类分析',req:'近 90 天电诈警情文本手法聚类',agents:['数据研判','案件关联'],skills:['文本聚类'],conclude:'聚为 4 类手法 · 冒充客服类占 38%'}};
+var SCRIPTS={
+ demo1:{id:'1221',name:'海淀某警情综合分析',req:'分析海淀某警情全部掌握信息，整理事件时间线并形成情况报告',
+  desc:'分析海淀某警情目前掌握的所有信息，结合材料、视频和历史数据整理事件时间线，形成初步情况报告',
+  accept:'已受理。拆解为材料 / 视频 / 数据 / 法规 / 报告五个子任务并行执行。',
+  conclude:'晚间 19-22 时高发占 63% · 聚集类 +18% · 建议增援点位 3 处。',
+  ev:DEMO1_EV},
+ demo2:{id:'2102',name:'近 30 天警情趋势分析',req:'统计近 30 天全市警情趋势，输出趋势与异常波动分析',
+  desc:'统计最近 30 天全市警情趋势，输出趋势变化与异常波动的分析报告',
+  accept:'已受理。数据研判与报告生成两组协同执行。',
+  conclude:'总量环比 -6.4% · 电诈类占比 21% · 关注三里屯周末峰值。',
+  ev:DEMO2_EV},
+ demo3:{id:'2103',name:'视频事件分析',req:'分析某点位 3 段监控视频，生成事件时间轴',
+  desc:'分析某点位 3 段监控视频，识别人员聚集、快速移动等事件并生成时间轴',
+  accept:'已受理。视频 / 多模态 / 数据三组协同执行。',
+  conclude:'事件 ×3（聚集/快速移动/徘徊）· 关键帧 6 张已同步大屏。',
+  ev:DEMO3_EV},
+ demo4:{id:'2104',name:'跨数据库信息查询',req:'跨警情/案件/车辆/人员四库关联查询',
+  desc:'基于统一数据空间，跨警情库/案件库/车辆库/人员库关联查询某事件相关信息',
+  accept:'已受理。FDE 统一数据空间四库联查启动。',
+  conclude:'命中 6 组关联记录 · 时间线吻合度 87%。',
+  ev:DEMO4_EV},
+ demo5:{id:'2105',name:'开发新的公安智能体',req:'创建重复警情分析智能体并发布',
+  desc:'创建一个重复警情分析 Agent，识别同一主体或地点的重复报警并生成专项报告',
+  accept:'已受理。Zcode 智能研发按 7 步流程执行，产物待人工确认发布。',
+  conclude:'agent.yaml + System Prompt + 单测 3 用例已生成。',
+  ev:DEMO5_EV}
+};
+['h011','h012','h013','h014','h015','h016','h017'].forEach(function(k){
+ var sc=HISTS[k];sc.id=k.toUpperCase();
+ sc.desc=sc.req;sc.accept='已受理。按参与智能体并行执行。';
+ SCRIPTS[k]={id:sc.id,name:sc.name,req:sc.req,desc:sc.desc,accept:sc.accept,
+  conclude:sc.conclude,ev:histEv(sc)};});
+var curKey='demo1',curSc=SCRIPTS.demo1;
+
 
 /* ── 全局节拍 ── */
 setInterval(function(){var s=SPIN[Math.floor(performance.now()/80)%SPIN.length];
@@ -655,7 +815,8 @@ setInterval(function(){var a=0;for(var k in PROCS)a++;
 
 /* ── 播放控制 ── */
 function reset(){timers.forEach(function(t){clearTimeout(t);clearInterval(t);});timers=[];
- czActive=false;speaking=false;
+ sched=[];t0=performance.now();
+ czActive=false;speaking=false;listening=false;
  document.body.classList.remove('theater');
  $('czSub').classList.remove('show');$('czSub').innerHTML='';
  $('czSubH').classList.remove('show');$('czDisp').classList.remove('show');
@@ -663,9 +824,13 @@ function reset(){timers.forEach(function(t){clearTimeout(t);clearInterval(t);});
  PROCS={};deadN=0;agP=0;feed.innerHTML='<div class="cz-empty" style="font:10.5px Consolas,monospace;color:var(--dim);opacity:.6;padding:6px 4px">等待进程派生…（卡片可点击展开明细）</div>';
  ['agA','agD','agP','agT'].forEach(function(id){$(id).textContent='0';});
  chipT('待命');$('tkState').textContent='运行中';}
+function loadScript(key){curKey=key;curSc=SCRIPTS[key];play();}
 function play(){reset();
- timers.push(setTimeout(wake,2600));
- EV.forEach(function(e){timers.push(setTimeout(e[1],e[0]));});}
+ $('tkName').textContent=curSc.name;$('pReq').textContent=curSc.req;
+ $('tkId').textContent='BJGA-T-'+curSc.id;$('tkState').textContent='运行中';
+ at(2600,wake);
+ curSc.ev.forEach(function(e){at(e[0],e[1]);});
+ timers.push(setInterval(pump,100));}
 function replay(){play();}
 $('btnReplay').addEventListener('click',replay);
 $('mic').addEventListener('click',function(){if(!czActive)wake();});
