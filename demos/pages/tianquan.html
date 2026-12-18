@@ -10,7 +10,7 @@
 <div id="app">
  <div class="sb">
   <div class="sb-brand"><div class="sb-logo">权</div><div><b>天权</b><span>多智能体协同平台</span></div></div>
-  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i" href="screen.html"><span class="ic">◉</span>态势指挥大屏</a><div class="sb-g">智能协同</div><a class="sb-i on" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与知识</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
+  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i" href="screen.html"><span class="ic">◉</span><span class="st">态势指挥大屏</span></a><div class="sb-g">智能协同</div><a class="sb-i on" href="tianquan.html"><span class="ic">◍</span><span class="st">天权助手</span></a><a class="sb-i" href="agents.html"><span class="ic">▦</span><span class="st">智能体广场</span></a><a class="sb-i" href="skills.html"><span class="ic">◈</span><span class="st">Skill 中心</span></a><div class="sb-g">数据与知识</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span><span class="st">数据融合中心</span></a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span><span class="st">评测与进化</span></a><a class="sb-i" href="models.html"><span class="ic">⊞</span><span class="st">模型与工具</span></a><a class="sb-i" href="system.html"><span class="ic">▧</span><span class="st">系统管理</span></a></div>
   <div class="sb-ft">DEMO v1.0 · 演示环境<br>全部数据为本地模拟</div>
  </div>
  <div class="main">
@@ -24,15 +24,15 @@
    <span class="clk">12:50</span>
   </div>
   <div class="ct">
-<div class="pg-h"><h1>天权助手</h1><span class="sub">指挥对话 × 进程面板 × 语音剧场</span>
- <span class="sp" style="flex:1"></span><span class="btn ghost sm">↺ 重放演示</span></div>
-<div class="pg-d">语音 / 打字 / 多模态材料同槽输入；右侧进程面板实时展示各智能体工作过程，卡片可展开明细。点左下点阵球进入语音剧场。</div>
-<div style="display:flex;gap:18px;height:calc(100vh - 172px)">
- <div class="col" style="flex:1;min-width:0">
-  <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
-   <div class="ph"><span class="bdg run"><i></i>运行中</span><b>任务 BJGA-T-1221 · 警情综合研判</b>
-    <span class="sp"></span><span class="chip">1x</span><span class="btn ghost sm">任务图</span><span class="btn ghost sm">导出报告</span></div>
-   <div style="flex:1;overflow-y:auto;padding:16px 18px">
+<div style="display:flex;gap:20px;height:calc(100vh - 104px);padding:0 26px">
+ <div class="czv">
+  <div class="orb-bg"></div>
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;z-index:2">
+   <div class="cz-top">
+    <span class="bdg run"><i></i>运行中</span><b>任务 BJGA-T-1221 · 警情综合研判</b>
+    <span class="chip">1x</span><span class="chip">任务图</span>
+    <span style="flex:1"></span><span class="btn ghost sm">导出报告</span><span class="btn ghost sm">↺ 重放演示</span></div>
+   <div style="flex:1;overflow-y:auto;padding:10px 8px">
     <div class="sysmsg">── 张警官 创建任务 · 自动组建 4 智能体协同小组 ──</div>
     <div class="msg user"><div class="ma">张</div><div class="mb"><span class="badge">🎤</span>整合近 7 天朝阳商圈警情数据，输出态势研判报告</div></div>
     <div class="msg"><div class="ma">权</div><div class="mb"><div class="who">天权 · 主控</div>已受理。拆解为态势研判 / 核查校验 / 报告生成三个子任务并行执行。</div></div>
@@ -46,7 +46,7 @@
       <div class="pc-stat"><span>三里屯 41</span><span>国贸 32</span><span>望京 23</span><span class="cnt">双井 15</span></div></div></div></div>
     <div class="sysmsg"><b>⚑ 核查校验请求人工确认</b> · 报告推送属 L3 操作</div>
    </div>
-   <div style="padding:0 16px 12px">
+   <div style="padding:0 4px 6px">
     <div class="dock" style="border-top:none;padding-top:4px">
      <span class="orbSlot" title="语音输入 · 点击进入剧场态"></span>
      <span class="upl">📎 文件</span><span class="upl">🖼 图片</span><span class="upl">🎬 视频</span>
@@ -55,7 +55,7 @@
     </div></div>
   </div>
  </div>
- <div class="panel col" style="flex:none;width:452px;display:flex">
+ <div class="panel" style="flex:none;width:452px;display:flex;flex-direction:column;min-height:0">
   <div class="ph"><b>进程面板</b><span class="mono" style="font-size:10px;color:var(--dim)">BJGA-T-1221</span>
    <span class="sp"></span><span class="bdg run"><i></i>运行中</span></div>
   <div style="padding:7px 14px;border-bottom:1px solid var(--headLn);font-size:11px;color:var(--sub)"><span class="tag">任务</span> 朝阳商圈近 7 日警情态势研判（含照片要素）</div>
