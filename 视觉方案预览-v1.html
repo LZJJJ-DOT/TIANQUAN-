@@ -37,7 +37,7 @@
     --dimC:119,128,143;
     --okC:88,168,140;
     --gridC:148,180,255;
-    --starsO:1;
+    --starsO:.75;
     --glow-blue:0 0 18px rgba(77,107,254,.45);
     --glow-cyan:0 0 14px rgba(77,107,254,.5);
     --glow-gold:0 0 16px rgba(206,200,187,.4);
@@ -52,40 +52,34 @@
   }
   /* 全局背景：网格 + 顶部氛围光 + 星点由 JS 一次性绘制 */
   #bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
-  body::before{ /* 网格 */
-    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-    background-image:
-      linear-gradient(rgba(var(--gridC,.03)) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(var(--gridC,.03)) 1px,transparent 1px);
-    background-size:44px 44px;
-  }
-  body::after{ /* 顶部氛围光 */
+  body::after{ /* 角落光晕（theme-lab 同款：右上 + 左下两簇品牌光） */
     content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
     background:
-      radial-gradient(900px 420px at 18% -8%,rgba(var(--blueDeepC,.16)),transparent 62%),
-      radial-gradient(760px 380px at 85% -10%,rgba(var(--goldC,.08)),transparent 60%);
+      radial-gradient(900px 600px at 78% 16%,rgba(32,74,126,.38),transparent 62%),
+      radial-gradient(700px 500px at 10% 88%,rgba(32,74,126,.22),transparent 65%);
   }
   main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 28px 90px}
 
   /* ============ 通用组件 ============ */
-  .glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  .glass-hi{background:var(--glass-strong);border:1px solid var(--line-strong);border-radius:14px;
-    backdrop-filter:blur(16px)}
+  .glass{background:var(--glass);border:1px solid var(--line);border-radius:12px;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .glass-hi{background:var(--glass-strong);border:1px solid var(--line-strong);border-radius:12px;
+    backdrop-filter:blur(10px)}
   .mono{font-family:var(--mono)}
   .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
     font-size:12px;border:1px solid var(--line);color:var(--text-mid)}
   .dot{width:6px;height:6px;border-radius:50%;flex:none}
-  .sec-title{display:flex;align-items:baseline;gap:14px;margin:72px 0 8px}
-  .sec-title .no{font-family:var(--mono);color:var(--gold);font-size:13px;letter-spacing:.15em}
-  .sec-title h2{font-size:21px;font-weight:650;letter-spacing:.02em}
+  .sec-title{display:flex;align-items:center;gap:14px;margin:78px 0 10px}
+  .sec-title .no{font-family:var(--mono);color:var(--blue);font-size:12px;letter-spacing:.22em}
+  .sec-title h2{font-size:20px;font-weight:600;letter-spacing:.02em}
+  .sec-title::after{content:'';flex:1;height:1px;background:var(--line)}
   .sec-desc{color:var(--text-dim);font-size:13px;margin-bottom:22px;max-width:760px}
 
   /* ============ Hero ============ */
   .hero{padding:66px 0 8px}
-  .hero .kicker{font-family:var(--mono);color:var(--gold);letter-spacing:.35em;font-size:12px;margin-bottom:14px}
+  .hero .kicker{font-family:var(--mono);color:var(--blue);letter-spacing:.35em;font-size:12px;margin-bottom:14px}
   .hero h1{font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1.3}
-  .hero h1 em{font-style:normal;background:linear-gradient(92deg,#6FAEFF 8%,var(--gold) 88%);
+  .hero h1 em{font-style:normal;background:linear-gradient(92deg,var(--blue) 8%,var(--gold) 88%);
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{color:var(--text-mid);margin-top:14px;max-width:720px}
   .hero .chips{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
@@ -110,7 +104,7 @@
   .sb a svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;opacity:.8}
   .sb a.on{color:var(--text-hi);background:rgba(var(--blueC,.12));border:1px solid rgba(var(--blueC,.28))}
   .sb a.on::before{content:'';position:absolute;left:-1px;top:9px;bottom:9px;width:3px;border-radius:3px;
-    background:var(--gold);box-shadow:var(--glow-gold)}
+    background:var(--blue)}
   .sb a:hover{color:var(--text-hi)}
   .shell-main{flex:1;min-width:0;display:flex;flex-direction:column;z-index:1}
   .hd{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;
@@ -178,10 +172,8 @@
   .g-block{padding:18px}
   .g-block h4{font-size:12px;color:var(--text-dim);letter-spacing:.15em;margin-bottom:14px;font-weight:500}
   .btn{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:9px;font-size:13px;
-    border:1px solid transparent;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--blue-deep),var(--blue));
-    box-shadow:0 2px 14px rgba(var(--blueDeepC,.4))}
-  .btn.gold{background:linear-gradient(135deg,var(--gold-deep),var(--gold));color:#1A1206;
-    box-shadow:0 2px 14px rgba(var(--goldC,.35));font-weight:600}
+    border:1px solid transparent;cursor:pointer;color:#fff;background:var(--blue)}
+  .btn.gold{background:var(--gold);color:var(--bg-deep);font-weight:600}
   .btn.ghost{background:rgba(var(--txHiC,0.04));border-color:var(--line-strong);color:var(--text-mid);box-shadow:none}
   .btn.ghost:hover{color:var(--text-hi)}
   /* 聊天气泡 */
@@ -425,8 +417,7 @@
   .cc-btn{padding:5px 14px;border-radius:8px;font-size:12px;cursor:pointer;border:1px solid var(--line-strong);
     background:rgba(var(--txHiC,0.04));color:var(--text-mid);user-select:none}
   .cc-btn:hover{color:var(--text-hi)}
-  .cc-btn.primary{background:linear-gradient(135deg,var(--blue-deep),var(--blue));color:#fff;
-    border-color:transparent;box-shadow:0 2px 12px rgba(var(--blueDeepC,.4))}
+  .cc-btn.primary{background:var(--blue);color:#fff;border-color:transparent}
   .cc-speed{font-family:var(--mono);font-size:11px;color:var(--gold);min-width:40px;text-align:center}
   .cc-main{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;min-height:460px}
   .cc-chat{border-radius:12px;border:1px solid var(--line);background:rgba(var(--txHiC,0.02));
@@ -538,8 +529,8 @@
   }
   body[data-theme="t3"]::after{
     background:
-      radial-gradient(900px 420px at 18% -8%,rgba(29,95,214,.10),transparent 62%),
-      radial-gradient(760px 380px at 85% -10%,rgba(154,123,69,.08),transparent 60%);
+      radial-gradient(900px 600px at 78% 12%,rgba(190,212,244,.55),transparent 62%),
+      radial-gradient(700px 500px at 10% 90%,rgba(222,233,248,.5),transparent 65%);
   }
   body[data-theme="t3"] .glass,body[data-theme="t3"] .glass-hi{box-shadow:0 4px 18px rgba(29,95,214,.07)}
   #bgfx{opacity:var(--starsO)}
