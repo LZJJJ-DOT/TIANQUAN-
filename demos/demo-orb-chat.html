@@ -25,7 +25,7 @@ body{background:var(--bg);color:var(--text);font:14px/1.6 system-ui,'Segoe UI','
 /* 对话区（左，主） */
 #chatzone{flex:1;position:relative;min-width:0}
 #orb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
- width:340px;height:340px;opacity:.5;filter:blur(2.5px) saturate(.85);
+ width:340px;height:340px;opacity:.38;filter:blur(3px) saturate(.85);
  transition:width 1s cubic-bezier(.5,0,.2,1),height 1s cubic-bezier(.5,0,.2,1),
   opacity .85s ease,filter .85s ease}
 body.theater #orb{width:620px;height:620px;opacity:1;filter:none}
@@ -39,10 +39,8 @@ body.theater #ring::after{content:'';position:absolute;inset:-1px;border-radius:
 #chatwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;
  transition:opacity .8s ease,transform .8s ease}
 body.theater #chatwrap{opacity:0;transform:translateY(20px);pointer-events:none}
-#chatpanel{width:min(700px,97%);height:100%;display:flex;flex-direction:column;
- border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;
- background:rgba(9,15,30,.55);backdrop-filter:blur(14px)}
-.cp-head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+#chatpanel{width:100%;height:100%;display:flex;flex-direction:column}
+.cp-head{flex:none;display:flex;align-items:center;gap:10px;padding:2px 6px 8px}
 .cp-head .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
 .cp-head b{font-size:13px;font-weight:600}
@@ -59,15 +57,13 @@ body.theater #chatwrap{opacity:0;transform:translateY(20px);pointer-events:none}
 .msg.user .mb{background:rgba(77,141,255,.13);border:1px solid rgba(77,141,255,.22)}
 .msg .mb .badge{display:inline-block;font:9.5px var(--mono);color:var(--dim);border:1px solid rgba(255,255,255,.14);
  border-radius:4px;padding:0 5px;margin-right:7px;vertical-align:1px}
-.dock{flex:none;display:flex;align-items:center;gap:10px;padding:11px 13px;border-top:1px solid rgba(255,255,255,.07)}
+.dock{flex:none;display:flex;align-items:center;gap:12px;padding:10px 6px 4px;border-top:1px solid rgba(255,255,255,.06)}
 .dock input{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;
  padding:8px 13px;color:var(--text);font-size:13px;outline:none;transition:border-color .3s}
 .dock input:focus{border-color:rgba(77,141,255,.5)}
 .dock input::placeholder{color:var(--dim)}
-.dock .mic{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(46,230,214,.35);
- background:rgba(46,230,214,.08);color:var(--cyan);font-size:14px;display:flex;align-items:center;
- justify-content:center;cursor:pointer;user-select:none;transition:.3s}
-.dock .mic:hover{background:rgba(46,230,214,.18)}
+#micOrb{flex:none;width:48px;height:48px;cursor:pointer}
+#micOrb:hover{filter:brightness(1.35)}
 .dock .send{flex:none;font-size:12px;color:var(--text);background:rgba(77,141,255,.15);
  border:1px solid rgba(77,141,255,.45);border-radius:9px;padding:7px 14px;cursor:pointer}
 .dock .send:hover{background:rgba(77,141,255,.28)}
@@ -183,8 +179,8 @@ footer{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-ite
      <div class="cp-head"><span class="dot"></span><b>天权 · 指挥对话</b><span>VOICE × CHAT · 双入口同槽</span></div>
      <div id="msgs"></div>
      <div class="dock">
-       <span class="mic" id="mic" title="按下说话（演示：触发剧场态）">🎤</span>
-       <input id="inp" placeholder="语音或输入指令…（🎤 触发语音剧场）" autocomplete="off">
+       <canvas id="micOrb" width="480" height="480" title="语音输入 · 点击说话（触发剧场态）"></canvas>
+       <input id="inp" placeholder="语音或输入指令…（点左侧点阵球说话）" autocomplete="off">
        <span class="send" id="send">发送</span>
      </div>
    </div></div>
@@ -257,8 +253,34 @@ function render(now){
   else ctx.fillStyle='rgba(46,230,214,'+(al*0.9).toFixed(3)+')';
   ctx.beginPath();ctx.arc(px,py,r,0,6.2832);ctx.fill();}
  ctx.globalCompositeOperation='source-over';}
-(function l(now){render(now||performance.now());requestAnimationFrame(l);})();
-setInterval(function(){render(performance.now());},33);
+/* ── 迷你点阵语音球（dock 入口，常时低速呼吸 · 剧场态提速） ── */
+var mcv=$('micOrb'),mctx=mcv.getContext('2d');
+var MPTS=fib(340,1).map(function(p,i){return{p:p,k:i%3===0?1:0}});
+function renderMic(now){
+ var t=now/1000,th=document.body.classList.contains('theater');
+ var mSpd=th?3.4:0.55,mAmp=th?.52:.11;
+ var ph=t*mSpd,rot=t*(th?.9:.26);
+ mctx.clearRect(0,0,480,480);
+ mctx.globalCompositeOperation='lighter';
+ var cR=Math.cos(rot),sR=Math.sin(rot),cX=Math.cos(-.4),sX=Math.sin(-.4);
+ for(var i=0;i<MPTS.length;i++){var q=MPTS[i],p=q.p;
+  var n=sn(p[0]*2.1,p[1]*2.1,p[2]*2.1,ph+q.k*7);
+  var nc=n/(1+0.22*Math.abs(n));
+  var rr=1+mAmp*.5*nc;
+  var x=p[0]*rr,y=p[1]*rr,z=p[2]*rr;
+  var x1=x*cR-z*sR,z1=x*sR+z*cR;
+  var y2=y*cX-z1*sX;
+  var zu=p[1]*sX+(p[0]*sR+p[2]*cR)*cX;
+  var s=1.6/(1.6-zu*0.4);
+  var px=240+x1*s*185,py=240+y2*s*185;
+  if(px<14||px>466||py<14||py>466)continue;
+  var depth=(s-0.79)/0.45;
+  mctx.fillStyle=q.k?'rgba(46,230,214,'+(0.22+0.62*depth).toFixed(3)+')'
+                    :'rgba(126,168,255,'+(0.18+0.56*depth).toFixed(3)+')';
+  mctx.beginPath();mctx.arc(px,py,0.8+2.2*depth,0,6.2832);mctx.fill();}
+ mctx.globalCompositeOperation='source-over';}
+(function l(now){var n=now||performance.now();render(n);renderMic(n);requestAnimationFrame(l);})();
+setInterval(function(){var n=performance.now();render(n);renderMic(n);},33);
 
 /* ── 聊天 ── */
 function addMsg(who,txt,badge){
@@ -456,7 +478,7 @@ function play(){reset();
  timers.push(setTimeout(wake,3000));
  EV.forEach(function(e){timers.push(setTimeout(e[1],e[0]));});}
 $('replay').addEventListener('click',play);
-$('mic').addEventListener('click',function(){if(!active)wake();});
+$('micOrb').addEventListener('click',function(){if(!active)wake();});
 $('send').addEventListener('click',sendTyped);
 $('inp').addEventListener('keydown',function(e){if(e.key==='Enter')sendTyped();});
 function sendTyped(){var v=$('inp').value.trim();if(!v||active)return;
