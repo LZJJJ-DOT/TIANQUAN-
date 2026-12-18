@@ -22,17 +22,6 @@ body[data-theme="t1"]{
  --btnBg:#CEC8BB;--btnTx:#15161A;--sendBg:rgba(77,107,254,.2);--sendLn:rgba(77,107,254,.5);
  --dead:#7A828F;--cSkill:#7E96FF;--cTool:#8FB3FF;--cAgent:#B9C2D0;--cHand:#CEC8BB;
  --starsO:.75;--orbOp:.42;--shadow:none;--headLn:rgba(255,255,255,.08)}
-body[data-theme="t2"]{
- --bgImg:linear-gradient(176deg,#071838 0%,#0D2F66 52%,#17549E 100%);
- --panelBg:rgba(240,248,255,.07);--panelLine:rgba(150,195,255,.2);
- --txt:#F4F9FF;--sub:#C4D8F4;--dim:#8FA9CC;
- --brand:#3B82F6;--brandSoft:rgba(59,130,246,.2);--warm:#DCEBFF;
- --bubbleA:rgba(240,248,255,.08);--bubbleALn:rgba(150,195,255,.2);
- --bubbleU:rgba(59,130,246,.22);--bubbleULn:rgba(120,175,255,.4);
- --inputBg:rgba(240,248,255,.08);--inputLn:rgba(150,195,255,.26);
- --btnBg:#3B82F6;--btnTx:#F4F9FF;--sendBg:rgba(59,130,246,.28);--sendLn:rgba(120,175,255,.55);
- --dead:#8FA9CC;--cSkill:#7EB1FF;--cTool:#A5C8FF;--cAgent:#C4D8F4;--cHand:#DCEBFF;
- --starsO:0;--orbOp:.4;--shadow:none;--headLn:rgba(150,195,255,.16)}
 body[data-theme="t3"]{
  --bgImg:linear-gradient(180deg,#F5FAFF 0%,#E4EFFC 60%,#DCE9FA 100%);
  --panelBg:rgba(255,255,255,.82);--panelLine:#D8E4F4;
@@ -44,18 +33,6 @@ body[data-theme="t3"]{
  --btnBg:#1D5FD6;--btnTx:#FFFFFF;--sendBg:#1D5FD6;--sendLn:#1D5FD6;
  --dead:#9DB0CB;--cSkill:#1D5FD6;--cTool:#5B87D8;--cAgent:#42608C;--cHand:#9A7B45;
  --starsO:0;--orbOp:.3;--shadow:0 6px 22px rgba(29,95,214,.08);--headLn:#E2EBF7}
-body[data-theme="t4"]{
- --bgImg:radial-gradient(820px 560px at 82% 10%,rgba(206,200,187,.08),transparent 60%),
-         radial-gradient(600px 460px at 8% 92%,rgba(107,135,201,.09),transparent 62%),#0A0F1E;
- --panelBg:rgba(255,255,255,.04);--panelLine:rgba(206,200,187,.15);
- --txt:#F2EFE8;--sub:#C9C3B4;--dim:#8B8779;
- --brand:#D8CBA8;--brandSoft:rgba(216,203,168,.14);--warm:#D8CBA8;
- --bubbleA:rgba(242,239,232,.055);--bubbleALn:rgba(206,200,187,.13);
- --bubbleU:rgba(216,203,168,.12);--bubbleULn:rgba(216,203,168,.3);
- --inputBg:rgba(242,239,232,.05);--inputLn:rgba(206,200,187,.2);
- --btnBg:#D8CBA8;--btnTx:#151310;--sendBg:rgba(216,203,168,.16);--sendLn:rgba(216,203,168,.42);
- --dead:#8B8779;--cSkill:#E3D9BE;--cTool:#8FA6D8;--cAgent:#C9C3B4;--cHand:#D8CBA8;
- --starsO:.5;--orbOp:.42;--shadow:none;--headLn:rgba(206,200,187,.12)}
 /* ═══ 装饰层 ═══ */
 .stars{position:fixed;inset:0;pointer-events:none;opacity:var(--starsO);background:
  radial-gradient(1.4px 1.4px at 8% 18%,rgba(232,238,249,.45),transparent 100%),
@@ -67,10 +44,6 @@ body[data-theme="t4"]{
  radial-gradient(1.6px 1.6px at 78% 14%,rgba(232,238,249,.4),transparent 100%),
  radial-gradient(1px 1px at 88% 58%,rgba(232,238,249,.3),transparent 100%)}
 .decor{position:fixed;inset:0;pointer-events:none;display:none}
-body[data-theme="t2"] .d2{display:block}
-.d2 svg{position:absolute;bottom:-4%;left:0;width:100%;height:46%;opacity:.5}
-.d2 .wv{fill:none;stroke-width:1.1;animation:wvD 14s ease-in-out infinite alternate}
-@keyframes wvD{to{transform:translateX(-46px)}}
 body[data-theme="t3"] .d3{display:block}
 .d3{background:radial-gradient(700px 420px at 16% 8%,rgba(255,255,255,.9),transparent 60%),
     radial-gradient(640px 400px at 88% 90%,rgba(190,214,246,.55),transparent 62%)}
@@ -108,8 +81,14 @@ body[data-theme="t3"] .d3{display:block}
 .msg .mb .badge{display:inline-block;font:9.5px Consolas,monospace;color:var(--dim);
  border:1px solid var(--panelLine);border-radius:4px;padding:0 5px;margin-right:7px;vertical-align:1px}
 .dock{flex:none;display:flex;align-items:center;gap:12px;padding:12px 4px 2px;border-top:1px solid var(--headLn)}
-#micOrb{flex:none;width:52px;height:52px;cursor:pointer}
-#micOrb:hover{filter:brightness(1.3)}
+.micwrap{flex:none;position:relative;width:66px;height:66px;cursor:pointer}
+.micwrap::before{content:'';position:absolute;inset:-7px;border-radius:50%;
+ background:radial-gradient(circle,var(--brandSoft) 0%,transparent 72%)}
+.micwrap::after{content:'';position:absolute;inset:3px;border-radius:50%;
+ border:1px solid var(--brand);opacity:.55;animation:micPulse 2.8s ease-out infinite}
+.micwrap:hover::after{animation-duration:1.3s;background:var(--brandSoft)}
+@keyframes micPulse{0%{transform:scale(.7);opacity:.7}75%{transform:scale(1.22);opacity:0}100%{opacity:0}}
+#micOrb{width:66px;height:66px;display:block;position:relative}
 .dock input{flex:1;background:var(--inputBg);border:1px solid var(--inputLn);border-radius:10px;
  padding:9px 14px;color:var(--txt);font-size:13px;outline:none}
 .dock input::placeholder{color:var(--dim)}
@@ -164,19 +143,12 @@ body[data-theme="t3"] .d3{display:block}
 </head>
 <body data-theme="t1">
 <div class="stars"></div>
-<div class="decor d2"><svg viewBox="0 0 1440 420" preserveAspectRatio="none">
- <path class="wv" style="stroke:rgba(140,190,255,.4)" d="M-40,300 C 260,220 520,360 820,270 C 1080,195 1300,300 1480,240"/>
- <path class="wv" style="stroke:rgba(140,190,255,.28);animation-delay:-4s" d="M-40,340 C 300,260 560,400 880,310 C 1120,240 1320,330 1480,280"/>
- <path class="wv" style="stroke:rgba(200,225,255,.34);animation-delay:-8s" d="M-40,260 C 240,190 540,320 860,240 C 1100,180 1320,260 1480,205"/>
-</svg></div>
 <div class="decor d3"></div>
 
 <div class="themebar">
  <span class="tt">配色方案试验台</span>
  <button class="tb active" data-t="t1"><i style="background:#4D6BFE"></i>曜石·蓝焰</button>
- <button class="tb" data-t="t2"><i style="background:#3B82F6"></i>青禾·流光</button>
  <button class="tb" data-t="t3"><i style="background:#DCE9FB"></i>晨雾·琉白</button>
- <button class="tb" data-t="t4"><i style="background:#D8CBA8"></i>暖砂·夜航</button>
  <span id="tdesc"></span>
 </div>
 
@@ -193,7 +165,7 @@ body[data-theme="t3"] .d3{display:block}
     <div class="msg agent"><div class="ma">权</div><div class="mb">已受理 · 组建 4 智能体协同小组，各进程已并行启动。</div></div>
    </div>
    <div class="dock">
-    <canvas id="micOrb" width="480" height="480" title="语音输入 · 点击说话"></canvas>
+    <div class="micwrap" id="mic" title="语音输入 · 点击说话"><canvas id="micOrb" width="480" height="480"></canvas></div>
     <input placeholder="语音或输入指令…（点左侧点阵球说话）">
     <span class="send">发送</span>
    </div>
@@ -250,10 +222,8 @@ body[data-theme="t3"] .d3{display:block}
 var $=function(id){return document.getElementById(id)};
 /* ── 主题切换 ── */
 var TDESC={
- t1:'① 曜石·蓝焰 —— 你的色板 1:1 落地：近黑冷调 #08090C，唯一品牌蓝 #4D6BFE 只点亮交互态，高光用暖白 #CEC8BB。最克制、最「贵」。',
- t2:'② 青禾·流光 —— 深蓝渐变 + 流光波浪（参考站风格），政务企业官网质感。最「大气」，汇报大屏友好。',
- t3:'③ 晨雾·琉白 —— 浅色日间模式，白卡+蓝主色，与 BJGA 现有明色 UI 最接近，迁移成本最低，日间作战厅友好。',
- t4:'④ 暖砂·夜航 —— 深夜航蓝 + 暖砂 #D8CBA8 单点亮色：把「亮部带米黄」用在主强调上。辨识度最高，最不像别人家。'};
+ t1:'① 曜石·蓝焰 —— 近黑冷调 #08090C，唯一品牌蓝 #4D6BFE 只点亮交互态，高光用暖白 #CEC8BB。最克制、最「贵」。夜间/暗光指挥厅。',
+ t3:'③ 晨雾·琉白 —— 浅色日间模式，白卡+蓝主色，与 BJGA 现有明色 UI 最接近，迁移成本最低。日间作战厅。'};
 function setTheme(t){document.body.dataset.theme=t;
  document.querySelectorAll('.tb').forEach(function(b){b.classList.toggle('active',b.dataset.t===t);});
  $('tdesc').textContent=TDESC[t];}
@@ -264,9 +234,7 @@ setTheme('t1');
 /* ── 点云（颜色随主题） ── */
 var CT={
  t1:{op:'lighter',p1:'126,168,255',p2:'77,107,254'},
- t2:{op:'lighter',p1:'150,195,255',p2:'59,130,246'},
- t3:{op:'source-over',p1:'29,95,214',p2:'96,150,235'},
- t4:{op:'lighter',p1:'216,203,168',p2:'107,135,201'}};
+ t3:{op:'source-over',p1:'29,95,214',p2:'96,150,235'}};
 function fib(n,r){var a=[],ga=Math.PI*(3-Math.sqrt(5));
  for(var i=0;i<n;i++){var y=1-(i/(n-1))*2,rad=Math.sqrt(Math.max(0,1-y*y)),th=ga*i;
   a.push([Math.cos(th)*rad*r,y*r,Math.sin(th)*rad*r]);}return a;}
@@ -274,7 +242,8 @@ function sn(x,y,z,t){return Math.sin(x*1.7+t)+Math.sin(y*2.3+t*1.1)+Math.sin(z*1
 function mkPts(n1,n2){return fib(n1,1).map(function(p,i){return{p:p,k:i%3===0?1:0}});}
 var cv=$('orb'),ctx=cv.getContext('2d'),PTS=mkPts(1500,620);
 var mcv=$('micOrb'),mctx=mcv.getContext('2d'),MPTS=mkPts(340,0);
-function drawOrb(ctx,pts,S,now,amp,spd,cx,cy,sc){
+function drawOrb(ctx,pts,S,now,amp,spd,cx,cy,sc,o){
+ o=o||{};var boost=o.boost||1,dotR=o.dotR||2.6;
  var c=CT[document.body.dataset.theme]||CT.t1,t=now/1000;
  var ph=t*(0.55+0.5*Math.min(2.4,spd)),rot=t*0.26+0.18*Math.sin(t*0.4);
  ctx.clearRect(0,0,S,S);ctx.globalCompositeOperation=c.op;
@@ -291,14 +260,15 @@ function drawOrb(ctx,pts,S,now,amp,spd,cx,cy,sc){
   if(px<S*.015||px>S*.985||py<S*.015||py>S*.985)continue;
   var depth=(s-0.79)/0.45;
   var col=q.k?c.p2:c.p1;
-  ctx.fillStyle='rgba('+col+','+(0.16+0.6*depth).toFixed(3)+')';
-  ctx.beginPath();ctx.arc(px,py,(1.1+2.2*depth)*(S/1000),0,6.2832);ctx.fill();}
+  var al=Math.min(1,(0.16+0.6*depth)*boost);
+  ctx.fillStyle='rgba('+col+','+al.toFixed(3)+')';
+  ctx.beginPath();ctx.arc(px,py,dotR*(0.8+1.6*depth),0,6.2832);ctx.fill();}
  ctx.globalCompositeOperation='source-over';}
 function frame(now){now=now||performance.now();
  var th=performance.now()/1000;
  var amb=(Math.sin(th*.5)+1)/2;
- drawOrb(ctx,PTS,1000,now,.07+amb*.05,.7,500,460,300);
- drawOrb(mctx,MPTS,480,now,.1+amb*.06,1.1,240,240,168);}
+ drawOrb(ctx,PTS,1000,now,.07+amb*.05,.7,500,460,300,{dotR:2.6});
+ drawOrb(mctx,MPTS,480,now,.17+amb*.09,1.7,240,240,168,{dotR:6.5,boost:1.3});}
 (function l(n){frame(n);requestAnimationFrame(l);})();
 setInterval(function(){frame(performance.now());},33);
 
