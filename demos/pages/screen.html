@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天权 · 态势指挥大屏</title>
+<link rel="stylesheet" href="p.css">
+</head>
+<body>
+<div id="app">
+ <div class="sb">
+  <div class="sb-brand"><div class="sb-logo">权</div><div><b>天权</b><span>多智能体协同平台</span></div></div>
+  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i on" href="screen.html"><span class="ic">◉</span>态势指挥大屏</a><div class="sb-g">智能协同</div><a class="sb-i" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与知识</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
+  <div class="sb-ft">DEMO v1.0 · 演示环境<br>全部数据为本地模拟</div>
+ </div>
+ <div class="main">
+  <div class="hd">
+   <div><div class="tt">态势指挥大屏</div><div class="ts">TIANQUAN SCREEN v2 · 北京片区点阵联动</div></div>
+   <div class="sp"></div>
+   <span class="demo">演示环境 · 数据均为模拟</span>
+   <span class="st"><i></i>系统正常</span>
+   <span class="bell">◔<i></i></span>
+   <span class="user"><span class="ava">张</span>张警官</span>
+   <span class="clk">12:50</span>
+  </div>
+  <div class="ct">
+<div class="pg-h"><h1>态势指挥大屏</h1><span class="sub mono">TIANQUAN SCREEN v2</span>
+ <span class="sp" style="flex:1"></span>
+ <span class="btn sm">▶ 一键演示 · 警情综合研判</span><span class="btn ghost sm">FDE 融合演示</span></div>
+<div class="pg-d">早 08:00 以来全市警情平稳。点击地图区可聚焦联动（语音「天权，聚焦海淀区」等效）。</div>
+<div class="kpis" style="margin-bottom:14px">
+ <div class="kpi"><div class="kl">今日接报警情</div><div class="kv">128</div><div class="kd warn">较昨日 +12%%</div></div>
+ <div class="kpi"><div class="kl">预警事件</div><div class="kv" style="color:var(--danger)">7</div><div class="kd down">较前 15 分钟 +2</div></div>
+ <div class="kpi"><div class="kl">在办协同任务</div><div class="kv">12</div><div class="kd">含 1 项待确认</div></div>
+ <div class="kpi"><div class="kl">运行态势指数</div><div class="kv" style="color:var(--brand)">82</div><div class="kd up">环比 +3</div></div>
+ <div class="kpi"><div class="kl">今日 Skill 调用</div><div class="kv">853</div><div class="kd up">96.8%%</div></div>
+ <div class="kpi"><div class="kl">数据查询</div><div class="kv">2,846</div><div class="kd">FDE 统一空间</div></div>
+</div>
+<div style="display:flex;gap:14px;margin-bottom:14px;height:38vh;min-height:300px">
+ <div class="scr-map" style="flex:1.9">
+  <span class="tagline">北京全域 · 点阵态势 · 可点选 · 8 处警情脉冲</span>
+  <canvas id="bjmap" style="position:absolute;inset:0;width:100%%;height:100%%"></canvas>
+  <div class="focusbox">
+   <h6>海淀区 <span class="bdg run"><i></i>态势聚焦</span></h6>
+   <div class="frw"><span>今日接报警情</span><b>42</b></div>
+   <div class="frw"><span>在办协同任务</span><b style="color:var(--brand)">5</b></div>
+   <div class="frw"><span>主要警情类型</span><b>电信诈骗 · 纠纷</b></div>
+   <div class="frw"><span>运行态势指数</span><b style="color:var(--warm)">76</b></div>
+   <span class="btn ghost sm" style="margin-top:7px">取消聚焦 · 回全市</span>
+  </div>
+ </div>
+ <div class="col" style="flex:none;width:300px">
+  <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
+   <div class="ph"><b>天权语音轨</b><span class="sp"></span><span class="tag brand">剧场态就绪</span></div>
+   <div class="pb col" style="flex:1;overflow:auto">
+    <div style="display:flex;justify-content:center;padding:4px 0 8px"><span class="orbSlot" style="width:64px;height:64px"></span></div>
+    <div class="msg" style="max-width:100%%"><div class="ma">张</div><div class="mb" style="font-size:12px"><span class="badge">🎤</span>天权，聚焦海淀区</div></div>
+    <div class="msg" style="max-width:100%%"><div class="ma">权</div><div class="mb" style="font-size:12px">已聚焦海淀区。今日接报 42 起，电诈类占比 21%%，5 项协同任务在办。</div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+     <span class="chip">聚焦朝阳</span><span class="chip">回全市</span><span class="chip">推送简报</span></div>
+   </div>
+  </div>
+  <div class="panel" style="flex:none">
+   <div class="ph"><b>处置动态</b><span class="sp"></span><span class="tag">LIVE</span></div>
+   <div class="pb">
+    <div class="feedrow"><span class="ft">14:04</span><span style="flex:1">三里屯商圈人流聚集 · 态势组已介入核查</span><span class="fb" style="color:var(--brand)">处置中</span></div>
+    <div class="feedrow"><span class="ft">14:03</span><span style="flex:1">中关村电诈预警 · 反诈中心同步劝阻</span><span class="fb" style="color:var(--brand)">处置中</span></div>
+    <div class="feedrow"><span class="ft">14:01</span><span style="flex:1">西站南广场密度回落至阈值内</span><span class="fb" style="color:var(--ok)">已解除</span></div>
+    <div class="feedrow"><span class="ft">13:52</span><span style="flex:1">望京聚集类警情结案归档</span><span class="fb" style="color:var(--ok)">已结</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="panel" style="margin-bottom:14px">
+ <div class="ph"><b>四源信息流</b><span class="tag brand">海淀区 · 已过滤</span><span class="sp"></span><span class="legend"><span><i style="background:var(--brand)"></i>110 接报</span><span><i style="background:var(--warm)"></i>舆情</span><span><i style="background:#5B87D8"></i>视频巡检</span><span><i style="background:var(--ok)"></i>物联感知</span></span></div>
+ <div class="pb" style="display:flex;gap:18px">
+  <div class="srcol"><div class="srch"><span class="bdg run"><i></i>110 接报流</span><span class="live">LIVE · 14:0x</span></div>
+   <div class="rkrow"><span class="no">1</span><span class="rt">海淀·中关村电信网络诈骗</span><span class="hv">8 起</span></div>
+   <div class="rkrow"><span class="no">2</span><span class="rt">海淀·五道口商圈纠纷</span><span class="hv">5 起</span></div>
+   <div class="rkrow"><span class="no">3</span><span class="rt">朝阳·三里屯商圈聚集纠纷</span><span class="hv">12 起</span></div>
+   <div class="rkrow"><span class="no">4</span><span class="rt">丰台·货运纠纷类警情</span><span class="hv">6 起</span></div>
+   <div class="rkrow"><span class="no">5</span><span class="rt">东城·王府井求助类</span><span class="hv">5 起</span></div></div>
+  <div class="srcol"><div class="srch"><span class="bdg confirm"><i></i>互联网舆情</span><span class="live">公开信息</span></div>
+   <div class="rkrow"><span class="no">1</span><span class="rt">本地春晚节目相关话题</span><span class="hv">278 万</span></div>
+   <div class="rkrow"><span class="no">2</span><span class="rt">春运出行攻略热搜</span><span class="hv">94 万</span></div>
+   <div class="rkrow"><span class="no">3</span><span class="rt">庙会交通管制讨论</span><span class="hv">61 万</span></div>
+   <div class="rkrow"><span class="no">4</span><span class="rt">反诈宣传短视频热传</span><span class="hv">48 万</span></div>
+   <div class="rkrow"><span class="no">5</span><span class="rt">城市冰雪天气关注</span><span class="hv">41 万</span></div></div>
+  <div class="srcol"><div class="srch"><span class="bdg run"><i></i>视频巡检</span><span class="live">3.6 万路</span></div>
+   <div class="rkrow"><span class="no">1</span><span class="rt">中关村大街 · 人流密度偏高</span><span class="hv">黄色</span></div>
+   <div class="rkrow"><span class="no">2</span><span class="rt">西客站北广场 · 排队滞留</span><span class="hv">黄色</span></div>
+   <div class="rkrow"><span class="no">3</span><span class="rt">五道口地铁站口 · 聚集</span><span class="hv">橙色</span></div>
+   <div class="rkrow"><span class="no">4</span><span class="rt">奥体中心周边 · 平稳</span><span class="hv" style="color:var(--ok)">正常</span></div>
+   <div class="rkrow"><span class="no">5</span><span class="rt">清河枢纽 · 平稳</span><span class="hv" style="color:var(--ok)">正常</span></div></div>
+  <div class="srcol"><div class="srch"><span class="bdg done"><i></i>物联感知</span><span class="live">在线 98.2%%</span></div>
+   <div class="rkrow"><span class="no">1</span><span class="rt">海淀南部 · 噪声传感器群触发</span><span class="hv">3 处</span></div>
+   <div class="rkrow"><span class="no">2</span><span class="rt">知春路 · 井盖位移告警</span><span class="hv">1 处</span></div>
+   <div class="rkrow"><span class="no">3</span><span class="rt">全区电网负荷</span><span class="hv">76%%</span></div>
+   <div class="rkrow"><span class="no">4</span><span class="rt">河道水位 · 平稳</span><span class="hv" style="color:var(--ok)">正常</span></div>
+   <div class="rkrow"><span class="no">5</span><span class="rt">空气 AQI</span><span class="hv">62 良</span></div></div>
+ </div>
+</div>
+<div style="display:flex;gap:14px">
+ <div class="panel" style="flex:1">
+  <div class="ph"><b>正在执行的任务</b><span class="tag brand">3 ACTIVE</span></div>
+  <div class="pb">
+   <div class="pcard"><div class="pc-head"><span class="pc-name">朝阳商圈人群态势研判</span><span class="pc-age">态势组 · 理解阶段</span></div>
+    <div style="display:flex;align-items:center;gap:9px;margin-top:5px"><div class="bar"><i style="width:32%%"></i></div><span class="mono" style="font-size:10.5px;color:var(--dim)">32%%</span><span class="bdg run"><i></i>运行</span></div></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">昨晚接报警情汇总报告</span><span class="pc-age">笔录组 · 汇总阶段</span></div>
+    <div style="display:flex;align-items:center;gap:9px;margin-top:5px"><div class="bar w"><i style="width:86%%"></i></div><span class="mono" style="font-size:10.5px;color:var(--dim)">86%%</span><span class="bdg confirm"><i></i>待确认</span></div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 同类案件串并案分析</b> · 刑侦组 · 已完成 · 6 组关联</div></div>
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 冬季安防宣传材料生成</b> · 宣传组 · 已推送</div></div>
+  </div>
+ </div>
+ <div class="panel" style="flex:1.6">
+  <div class="ph"><b>最近协同任务</b><span class="sp"></span><span class="inp" style="padding:4px 11px;font-size:12px">搜索任务…</span></div>
+  <div class="pb" style="overflow-x:auto"><table>
+   <tr><th>任务名称</th><th>时间</th><th>发起人</th><th>参与</th><th>状态</th><th>耗时</th><th>操作</th></tr>
+   <tr><td><b>警情综合研判</b> <span class="tag warm">演示</span></td><td class="mono">14:02</td><td>张警官</td><td><span class="ava-stack"><span class="ava-s" style="background:#1D5FD6">态</span><span class="ava-s" style="background:#0E9F6E">查</span><span class="ava-s" style="background:#B8935C">报</span></span></td><td><span class="bdg done"><i></i>已完成</span></td><td class="mono">2′06″</td><td><span class="btn ghost sm">回放</span></td></tr>
+   <tr><td><b>三里屯人流预警</b></td><td class="mono">13:41</td><td>总控自动</td><td><span class="ava-stack"><span class="ava-s" style="background:#1D5FD6">态</span><span class="ava-s" style="background:#5B87D8">视</span></span></td><td><span class="bdg run"><i></i>运行中</span></td><td class="mono">—</td><td><span class="btn ghost sm">查看</span></td></tr>
+   <tr><td><b>电诈线索串并</b></td><td class="mono">11:20</td><td>李警官</td><td><span class="ava-stack"><span class="ava-s" style="background:#5B3FA8">关</span><span class="ava-s" style="background:#0E9F6E">查</span></span></td><td><span class="bdg confirm"><i></i>待确认</span></td><td class="mono">18′</td><td><span class="btn ghost sm">确认</span></td></tr>
+   <tr><td><b>积雪路段视频巡检</b> <span class="tag warm">演示</span></td><td class="mono">09:12</td><td>张警官</td><td><span class="ava-stack"><span class="ava-s" style="background:#5B87D8">视</span><span class="ava-s" style="background:#5B3FA8">多</span></span></td><td><span class="bdg done"><i></i>已完成</span></td><td class="mono">3′48″</td><td><span class="btn ghost sm">回放</span></td></tr>
+  </table></div>
+ </div>
+</div></div>
+ </div>
+</div>
+
+<script src="map-data.js"></script>
+<script>
+(function(){
+ var cv=document.getElementById('bjmap');if(!cv||!window.BJMAP)return;
+ var dpr=2;cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;
+ var ctx=cv.getContext('2d');
+ var xs=[],ys=[];
+ for(var n in BJMAP)for(var k=0;k<BJMAP[n].length;k++)for(var i=0;i<BJMAP[n][k].length;i++){xs.push(BJMAP[n][k][i][0]);ys.push(BJMAP[n][k][i][1]);}
+ var minx=Math.min.apply(null,xs),maxx=Math.max.apply(null,xs),miny=Math.min.apply(null,ys),maxy=Math.max.apply(null,ys);
+ var W=cv.width,H=cv.height,pad=22*dpr;
+ var s=Math.min((W-2*pad)/(maxx-minx),(H-2*pad)/(maxy-miny));
+ var ox=(W-(maxx-minx)*s)/2,oy=(H-(maxy-miny)*s)/2;
+ function P(pt){return[ox+(pt[0]-minx)*s,oy+(maxy-pt[1])*s];}
+ function inRing(x,y,r){var c=false;
+  for(var i=0,j=r.length-1;i<r.length;j=i++){
+   if(((r[i][1]>y)!==(r[j][1]>y))&&(x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0]))c=!c;}
+  return c;}
+ for(var n in BJMAP)for(var k=0;k<BJMAP[n].length;k++){var r=BJMAP[n][k];
+  var a=1e9,b=-1e9,c=1e9,d=-1e9;
+  for(var i=0;i<r.length;i++){if(r[i][0]<a)a=r[i][0];if(r[i][0]>b)b=r[i][0];if(r[i][1]<c)c=r[i][1];if(r[i][1]>d)d=r[i][1];}
+  r._x0=a;r._x1=b;r._y0=c;r._y1=d;}
+ function which(x,y){
+  for(var n in BJMAP)for(var k=0;k<BJMAP[n].length;k++){var r=BJMAP[n][k];
+   if(x<r._x0||x>r._x1||y<r._y0||y>r._y1)continue;
+   if(inRing(x,y,r))return n;}
+  return null;}
+ var SEL='海淀区',step=6.5*dpr;
+ for(var gy=pad;gy<H-pad;gy+=step)for(var gx=pad;gx<W-pad;gx+=step){
+  var n=which(minx+(gx-ox)/s,maxy-(gy-oy)/s);
+  if(!n)continue;
+  ctx.fillStyle=n===SEL?'rgba(29,95,214,.85)':'rgba(29,95,214,.24)';
+  ctx.beginPath();ctx.arc(gx,gy,(n===SEL?2.1:1.3)*dpr,0,6.2832);ctx.fill();}
+ var HOT=[[116.455,39.936,'三里屯'],[116.316,39.984,'中关村'],[116.46,39.909,'国贸'],[116.411,39.914,'王府井'],
+  [116.322,39.895,'北京西站'],[116.361,39.467,'大兴机场'],[116.474,39.996,'望京'],[116.287,39.829,'丽泽']];
+ for(var h=0;h<HOT.length;h++){var p=P([HOT[h][0],HOT[h][1]]);
+  ctx.strokeStyle='rgba(154,123,69,.55)';ctx.lineWidth=1.2*dpr;
+  ctx.beginPath();ctx.arc(p[0],p[1],6*dpr,0,6.2832);ctx.stroke();
+  ctx.fillStyle='rgba(154,123,69,.95)';
+  ctx.beginPath();ctx.arc(p[0],p[1],2.4*dpr,0,6.2832);ctx.fill();
+  ctx.fillStyle='rgba(66,96,140,.9)';ctx.font=(10*dpr)+'px Consolas';
+  ctx.fillText(HOT[h][2],p[0]+8*dpr,p[1]+3*dpr);}
+})();
+</script>
+</body>
+</html>

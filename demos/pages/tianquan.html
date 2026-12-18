@@ -10,18 +10,12 @@
 <div id="app">
  <div class="sb">
   <div class="sb-brand"><div class="sb-logo">权</div><div><b>天权</b><span>多智能体协同平台</span></div></div>
-  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i" href="dashboard.html"><span class="ic">◧</span>工作台</a><div class="sb-g">智能协同</div><a class="sb-i" href="command.html"><span class="ic">◎</span>指挥中心<span class="bdg">2</span></a><a class="sb-i on" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与多模态</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><a class="sb-i" href="multimodal.html"><span class="ic">▣</span>多模态中心</a><div class="sb-g">研发与知识</div><a class="sb-i" href="zcode.html"><span class="ic">⌨</span>Zcode 智能研发</a><a class="sb-i" href="knowledge.html"><span class="ic">▤</span>知识库</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
-  <div class="sb-pill">
-   <div class="pl"><b>Zcode</b>创建和迭代智能体</div>
-   <div class="pl"><b>AutoClaw</b>组织和协同智能体</div>
-   <div class="pl"><b>FDE</b>让智能体理解数据</div>
-   <div class="pl"><b>Skill</b>沉淀业务经验能力</div>
-  </div>
+  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i" href="screen.html"><span class="ic">◉</span>态势指挥大屏</a><div class="sb-g">智能协同</div><a class="sb-i on" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与知识</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
   <div class="sb-ft">DEMO v1.0 · 演示环境<br>全部数据为本地模拟</div>
  </div>
  <div class="main">
   <div class="hd">
-   <div><div class="tt">天权助手</div><div class="ts">语音驱动的总控智能体</div></div>
+   <div><div class="tt">天权助手</div><div class="ts">指挥对话 × 进程面板 × 语音剧场 · 多模态输入</div></div>
    <div class="sp"></div>
    <span class="demo">演示环境 · 数据均为模拟</span>
    <span class="st"><i></i>系统正常</span>
@@ -30,76 +24,73 @@
    <span class="clk">12:50</span>
   </div>
   <div class="ct">
-<div class="pg-h"><h1>天权助手</h1><span class="sub">语音驱动的总控智能体 · 标准模式</span></div>
-<div class="pg-d">左：语音交互 · 中：会话 · 右：任务情报。真实模式下经 AutoClaw 编排专业智能体执行。</div>
-<div style="display:flex;gap:16px;height:calc(100vh - 168px)">
- <div class="panel col" style="flex:none;width:296px;display:flex">
-  <div class="ph"><b>语音助手</b><span class="sp"></span><span class="bdg run"><i></i>聆听中</span></div>
-  <div class="pb col" style="flex:1">
-   <div style="display:flex;justify-content:center;padding:14px 0 6px">
-    <div style="width:150px;height:150px;border-radius:50%;position:relative;
-     background:radial-gradient(circle at 38% 34%,rgba(29,95,214,.18),rgba(29,95,214,.06) 60%,transparent 78%),
-      radial-gradient(var(--brand) 1.2px,transparent 2px),radial-gradient(rgba(29,95,214,.5) 1px,transparent 1.8px);
-     background-size:auto,10px 10px,15px 15px;background-position:0 0,4px 6px,8px 11px">
-     <div style="position:absolute;inset:8px;border-radius:50%;border:1px solid var(--brandLn)"></div>
-     <div style="position:absolute;inset:-12px;border-radius:50%;border:1px dashed var(--brandLn);opacity:.5"></div>
-    </div></div>
-   <div style="text-align:center;font-size:11.5px;color:var(--brand);letter-spacing:.2em;margin-bottom:12px">LISTENING · 聆听</div>
-   <div class="g2" style="gap:8px">
-    <div style="border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff"><div style="font-size:10.5px;color:var(--dim)">音量</div><div class="mono" style="font-size:15px;font-weight:600">0.42</div></div>
-    <div style="border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff"><div style="font-size:10.5px;color:var(--dim)">语速</div><div class="mono" style="font-size:15px;font-weight:600">4.2<span style="font-size:10px;color:var(--dim)"> 音节/s</span></div></div>
-    <div style="border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff"><div style="font-size:10.5px;color:var(--dim)">基频</div><div class="mono" style="font-size:15px;font-weight:600">128 Hz</div></div>
-    <div style="border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff"><div style="font-size:10.5px;color:var(--dim)">VAD</div><div class="mono" style="font-size:15px;font-weight:600;color:var(--ok)">说话中</div></div>
+<div class="pg-h"><h1>天权助手</h1><span class="sub">指挥对话 × 进程面板 × 语音剧场</span>
+ <span class="sp" style="flex:1"></span><span class="btn ghost sm">↺ 重放演示</span></div>
+<div class="pg-d">语音 / 打字 / 多模态材料同槽输入；右侧进程面板实时展示各智能体工作过程，卡片可展开明细。点左下点阵球进入语音剧场。</div>
+<div style="display:flex;gap:18px;height:calc(100vh - 172px)">
+ <div class="col" style="flex:1;min-width:0">
+  <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
+   <div class="ph"><span class="bdg run"><i></i>运行中</span><b>任务 BJGA-T-1221 · 警情综合研判</b>
+    <span class="sp"></span><span class="chip">1x</span><span class="btn ghost sm">任务图</span><span class="btn ghost sm">导出报告</span></div>
+   <div style="flex:1;overflow-y:auto;padding:16px 18px">
+    <div class="sysmsg">── 张警官 创建任务 · 自动组建 4 智能体协同小组 ──</div>
+    <div class="msg user"><div class="ma">张</div><div class="mb"><span class="badge">🎤</span>整合近 7 天朝阳商圈警情数据，输出态势研判报告</div></div>
+    <div class="msg"><div class="ma">权</div><div class="mb"><div class="who">天权 · 主控</div>已受理。拆解为态势研判 / 核查校验 / 报告生成三个子任务并行执行。</div></div>
+    <div class="msg user"><div class="ma">张</div><div class="mb"><span class="badge">图</span>补充现场照片，一并纳入研判
+     <div class="pcard" style="margin-top:7px;background:#fff"><div class="pc-head"><span class="pc-name">📎 现场照片_02.jpg</span><span class="pc-age">4032×3024 · 1.8MB</span></div>
+     <div class="pc-stat" style="margin-top:3px"><span>OCR 要素已提取 · 3 项目标特征</span></div></div></div></div>
+    <div class="msg"><div class="ma">态</div><div class="mb"><div class="who">态势研判</div>照片要素已并入研判上下文。7 日警情解析完成，热点聚合如下：
+     <div class="pcard" style="margin-top:8px;background:#fff">
+      <div class="pc-head"><span class="pc-name">SQL · 热点聚合</span><span class="pc-age">1.1s · 120 行</span></div>
+      <div class="pc-log"><div>SELECT district, COUNT(*) FROM police_event</div><div>WHERE ts &gt; NOW() - INTERVAL '7d' GROUP BY 1</div></div>
+      <div class="pc-stat"><span>三里屯 41</span><span>国贸 32</span><span>望京 23</span><span class="cnt">双井 15</span></div></div></div></div>
+    <div class="sysmsg"><b>⚑ 核查校验请求人工确认</b> · 报告推送属 L3 操作</div>
    </div>
-   <div class="hairline" style="margin:12px 0"></div>
-   <div style="font-size:11px;color:var(--dim);margin-bottom:7px">快捷指令</div>
-   <div style="display:flex;flex-wrap:wrap;gap:6px">
-    <span class="chip">今日重点警情</span><span class="chip">近期重复警情</span><span class="chip">案件材料分析</span>
-    <span class="chip">视频事件分析</span><span class="chip">生成综合报告</span><span class="chip">查询相关法规</span></div>
-   <div class="hairline" style="margin:12px 0"></div>
-   <div style="display:flex;gap:8px;align-items:center"><span class="tag">TTS 千问</span><span class="tag">ASR 千问</span><span style="font-size:10.5px;color:var(--dim)">按住 Space 说话</span></div>
+   <div style="padding:0 16px 12px">
+    <div class="dock" style="border-top:none;padding-top:4px">
+     <span class="orbSlot" title="语音输入 · 点击进入剧场态"></span>
+     <span class="upl">📎 文件</span><span class="upl">🖼 图片</span><span class="upl">🎬 视频</span>
+     <span class="inp" style="flex:1">语音或输入指令…（点球说话 / 拖入材料）</span>
+     <span class="btn sm">发送</span>
+    </div></div>
   </div>
  </div>
- <div class="panel col" style="flex:1;min-width:0;display:flex">
-  <div class="ph"><b>会话</b><span class="tag brand">glm-5.3</span><span class="tag">联网搜索</span>
-   <span class="sp"></span><span class="bdg run"><i></i>聆听中</span></div>
-  <div style="padding:9px 16px;border-bottom:1px solid var(--headLn);display:flex;align-items:center;gap:8px;font:10.5px var(--mono);color:var(--dim)">
-   <span class="tag brand">ASR ✓</span><span class="arrow">→</span><span class="tag brand">天权主控</span><span class="arrow">→</span>
-   <span class="tag">AutoClaw</span><span class="arrow">→</span><span class="tag">专业 Agent</span><span class="arrow">→</span><span class="tag">TTS</span></div>
-  <div style="flex:1;overflow-y:auto;padding:14px 16px">
-   <div class="sysmsg">── 语音会话 · 14:02 开始 ──</div>
-   <div class="msg user"><div class="ma">张</div><div class="mb"><span class="badge">🎤</span>天权，帮我分析一下今天上午的重点警情</div></div>
-   <div class="msg"><div class="ma">权</div><div class="mb"><div class="who">天权 · 主控</div>好的。已调取警情库并完成初步研判：
-    <div class="pcard" style="margin-top:8px;background:#fff"><div class="pc-head"><span class="pc-name">跨库查询 · 上午警情</span><span class="pc-age">0.9s · 326 条</span></div>
-    <div class="pc-log"><div>SELECT type, level, district FROM police_event WHERE ts BETWEEN '08:00' AND '12:00'</div></div>
-    <div class="pc-stat"><span>纠纷 41</span><span>侵财 28</span><span>求助 19</span><span class="cnt">其他 12</span></div></div>
-    上午共接报 100 起，三里屯商圈聚集纠纷环比上升，建议关注。</div></div>
-   <div class="msg user"><div class="ma">张</div><div class="mb"><span class="badge">🎤</span>和昨天上午对比一下</div></div>
-   <div class="msg"><div class="ma">权</div><div class="mb"><div class="who">天权 · 主控</div>对比昨日同时段：总量 -8%%，聚集类 +3 起（三里屯 +2），整体平稳。</div></div>
+ <div class="panel col" style="flex:none;width:452px;display:flex">
+  <div class="ph"><b>进程面板</b><span class="mono" style="font-size:10px;color:var(--dim)">BJGA-T-1221</span>
+   <span class="sp"></span><span class="bdg run"><i></i>运行中</span></div>
+  <div style="padding:7px 14px;border-bottom:1px solid var(--headLn);font-size:11px;color:var(--sub)"><span class="tag">任务</span> 朝阳商圈近 7 日警情态势研判（含照片要素）</div>
+  <div style="flex:1;overflow-y:auto;padding:8px 12px">
+   <div class="pcard dead"><div class="pc-sum"><b>✓ 数据接入</b> · 1.0s–2.0s · 3 源就绪 · 覆盖近 7 日</div>
+    <div class="pc-more"><div class="cr"><span class="ctt">0.2s</span><span class="ct tool">TOOL</span><span class="cn">110 接报 API</span><span class="ci">握手 · 0.2s</span></div>
+    <div class="cr"><span class="ctt">0.5s</span><span class="ct tool">TOOL</span><span class="cn">舆情增量接口</span><span class="ci">7d · 0.3s</span></div>
+    <div class="cr"><span class="ctt">0.8s</span><span class="ct tool">TOOL</span><span class="cn">多模态接入</span><span class="ci">照片 ×1 · OCR</span></div>
+    <div class="pc-stats">Skill ×0 · 工具 ×3 · 交接 ×1 · 上级：天权编排</div></div></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">态势研判</span><span class="pc-pid">PID-02</span><span class="pc-age">存活 5.4s</span><span style="font:9px var(--mono);color:var(--dim)">▶</span></div>
+    <div class="pc-log"><div><i>3.2s</i>▸ 三里屯41 · 国贸32 · 望京23 · 双井15</div><div><i>4.1s</i>▸ 传递 → 报告组 · 逐日要素 ×7</div></div>
+    <div class="pc-stat"><span>⠹</span><span>产出整理…</span><span class="cnt">✓ 120/120</span></div>
+    <div class="pc-more"><div class="cr"><span class="ctt">0.1s</span><span class="ct agent">AGT</span><span class="cn">数据接入子代理</span><span class="ci">PID-01 · 已归档</span></div>
+    <div class="cr"><span class="ctt">0.6s</span><span class="ct">SKILL</span><span class="cn">警情文本解析</span><span class="ci">命中 12 条 · 0.8s</span></div>
+    <div class="cr"><span class="ctt">1.4s</span><span class="ct tool">TOOL</span><span class="cn">SQL·热点聚合</span><span class="ci">✓ 1.1s · 4 热点</span></div>
+    <div class="cr"><span class="ctt">2.2s</span><span class="ct tool">TOOL</span><span class="cn">图片 OCR</span><span class="ci">3 项特征 · 0.6s</span></div>
+    <div class="cr"><span class="ctt">4.1s</span><span class="ct hand">交接</span><span class="cn">→ 报告组</span><span class="ci">逐日要素 ×7</span></div>
+    <div class="pc-stats">Skill ×1 · 工具 ×3 · 子代理 ×1 · 交接 ×1 · 上级：天权编排</div></div></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">核查校验</span><span class="pc-pid">PID-03</span><span class="pc-age">存活 5.2s</span></div>
+    <div class="pc-log"><div><i>2.9s</i>▸ 规则装载 v2.3 · 3/3</div></div>
+    <div class="pc-stat"><span>⠸</span><span>交叉验证 1/3</span></div></div>
+   <div class="pcard"><div class="pc-head"><span class="pc-name">报告生成</span><span class="pc-pid">PID-04</span><span class="pc-age">存活 1.1s</span></div>
+    <div class="pc-log"><div><i>0.3s</i>▸ 核查组 · 校验基线 ✓</div></div>
+    <div class="pc-stat"><span>⠼</span><span>等待各方结论</span><span class="cnt">2/2 上游</span></div></div>
+   <div class="pcard ask"><div class="pc-head"><span class="pc-name" style="color:var(--warm)">⚑ 人工确认</span><span class="pc-pid">L3 · 高影响操作</span></div>
+    <div style="display:flex;gap:8px;margin-top:6px"><span class="btn warm sm">确认推送</span><span class="btn ghost sm">调整修改</span></div></div>
   </div>
-  <div style="padding:0 16px 12px"><div class="dock" style="border-top:none;padding-top:4px">
-   <span class="orbSlot"></span><span class="inp" style="flex:1">按住 Space 说话，或文字输入…</span><span class="btn sm">发送</span></div></div>
- </div>
- <div class="panel col" style="flex:none;width:336px;display:flex">
-  <div class="ph"><b>任务情报</b><span class="sp"></span><span class="tag">MISSION</span></div>
-  <div style="flex:1;overflow-y:auto;padding:12px 14px" class="col">
-   <div class="pcard"><div class="pc-head"><span class="pc-name">上午重点警情分析</span><span class="pc-age">阶段：研判</span></div>
-    <div style="display:flex;align-items:center;gap:8px;margin-top:5px"><div class="bar"><i style="width:58%%"></i></div><span class="mono" style="font-size:10px;color:var(--dim)">2/4</span></div></div>
-   <div class="pcard dead"><div class="pc-sum"><b>✓ 天权主控</b> · 规划完成 · 4 步</div></div>
-   <div class="pcard"><div class="pc-head"><span class="pc-name">态势研判</span><span class="bdg run" style="margin-left:auto"><i></i>执行中</span></div></div>
-   <div class="pccard dead" style="border:1px solid var(--line);border-left:2px solid #9DB0CB;background:transparent;opacity:.68;border-radius:7px;padding:6px 10px;margin:6px 0"><div class="pc-sum"><b>✓ 数据查询</b> · 警情库 326 条</div></div>
-   <div class="pcard" style="border-left-color:#9DB0CB;background:transparent"><div class="pc-head"><span class="pc-name" style="color:var(--dim)">报告生成</span><span class="bdg gray" style="margin-left:auto">待命</span></div></div>
-   <div class="hairline"></div>
-   <div style="font-size:11px;color:var(--dim);margin:2px 0 6px">当前 Skill</div>
-   <div class="pcard"><div class="pc-head"><span class="pc-name">警情文本解析</span><span class="pc-age">执行中</span></div></div>
-   <div class="pcard" style="border-left-color:#9DB0CB;background:transparent"><div class="pc-head"><span class="pc-name" style="color:var(--dim)">趋势分析</span></div></div>
-   <div class="hairline"></div>
-   <div style="font-size:11px;color:var(--dim);margin:2px 0 6px">数据源</div>
-   <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip on">警情库</span><span class="chip">舆情</span><span class="chip">视频库</span></div>
-  </div>
+  <div style="padding:7px 14px;border-top:1px solid var(--headLn);display:flex;gap:14px;font:10px var(--mono);color:var(--dim)">
+   <span>活跃 <b style="color:var(--brand)">3</b></span><span>完成 <b style="color:var(--brand)">1</b></span>
+   <span>产出 <b style="color:var(--brand)">42</b></span><span>吞吐 <b style="color:var(--brand)">768</b> tok/s</span>
+   <span style="margin-left:auto;opacity:.75">▸ 点卡片看明细</span></div>
  </div>
 </div></div>
  </div>
 </div>
+
 </body>
 </html>

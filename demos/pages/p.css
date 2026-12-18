@@ -216,3 +216,35 @@ td .mono,th .mono{font-family:var(--mono)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+
+/* ═══ v2 增补：详情弹窗 / 富化卡 / 上传入口 / 大屏v2 ═══ */
+.mask{position:fixed;inset:0;background:rgba(22,50,79,.35);backdrop-filter:blur(2px);z-index:60;display:flex;align-items:center;justify-content:center;padding:24px}
+.pop{width:min(880px,94vw);max-height:84vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 70px rgba(22,50,79,.22)}
+.pop-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--headLn);position:sticky;top:0;background:#fff;z-index:2}
+.pop-h b{font-size:15px}
+.pop-x{margin-left:auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--dim);cursor:pointer;flex:none}
+.pop-b{padding:16px 18px}
+.card .cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;padding:9px 0 0;border-top:1px solid var(--headLn)}
+.card .cstats div{text-align:center}
+.card .cstats b{display:block;font-family:var(--mono);font-size:15px}
+.card .cstats span{font-size:10px;color:var(--dim)}
+.card .cfoot{display:flex;align-items:center;gap:8px;margin-top:9px}
+.card .cbtns{display:flex;gap:7px;margin-top:10px}
+.upl{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:9px;border:1px solid var(--lineHi);background:#fff;color:var(--sub);font-size:12px;cursor:pointer;white-space:nowrap}
+.upl:hover{color:var(--brand);border-color:var(--brandLn)}
+.scr-map{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.scr-map .tagline{position:absolute;left:12px;top:10px;font:10.5px var(--mono);color:var(--dim);z-index:2}
+.focusbox{position:absolute;left:12px;bottom:12px;z-index:2;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:210px;box-shadow:var(--shadow)}
+.focusbox h6{font-size:13px;display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.frw{display:flex;justify-content:space-between;gap:18px;font-size:11.5px;color:var(--sub);padding:2.5px 0}
+.frw b{font-family:var(--mono);color:var(--txt)}
+.srcol{flex:1;min-width:0}
+.srch{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--headLn);margin-bottom:6px}
+.srch .live{margin-left:auto;font:9.5px var(--mono);color:var(--brand);font-weight:400}
+.rkrow{display:flex;gap:8px;align-items:baseline;font-size:11.5px;color:var(--sub);padding:3.5px 0}
+.rkrow .no{font:10px var(--mono);color:var(--dim);width:12px;flex:none}
+.rkrow .rt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkrow .hv{font:10.5px var(--mono);color:var(--brand)}
+.feedrow{display:flex;gap:9px;align-items:baseline;font-size:11.5px;color:var(--sub);padding:4px 0}
+.feedrow .ft{font:10.5px var(--mono);color:var(--dim);flex:none}
+.feedrow .fb{margin-left:auto;font-size:10.5px;flex:none}

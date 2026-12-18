@@ -10,18 +10,12 @@
 <div id="app">
  <div class="sb">
   <div class="sb-brand"><div class="sb-logo">权</div><div><b>天权</b><span>多智能体协同平台</span></div></div>
-  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i" href="dashboard.html"><span class="ic">◧</span>工作台</a><div class="sb-g">智能协同</div><a class="sb-i" href="command.html"><span class="ic">◎</span>指挥中心<span class="bdg">2</span></a><a class="sb-i" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i on" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与多模态</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><a class="sb-i" href="multimodal.html"><span class="ic">▣</span>多模态中心</a><div class="sb-g">研发与知识</div><a class="sb-i" href="zcode.html"><span class="ic">⌨</span>Zcode 智能研发</a><a class="sb-i" href="knowledge.html"><span class="ic">▤</span>知识库</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
-  <div class="sb-pill">
-   <div class="pl"><b>Zcode</b>创建和迭代智能体</div>
-   <div class="pl"><b>AutoClaw</b>组织和协同智能体</div>
-   <div class="pl"><b>FDE</b>让智能体理解数据</div>
-   <div class="pl"><b>Skill</b>沉淀业务经验能力</div>
-  </div>
+  <div class="sb-nav"><div class="sb-g">总览</div><a class="sb-i" href="screen.html"><span class="ic">◉</span>态势指挥大屏</a><div class="sb-g">智能协同</div><a class="sb-i" href="tianquan.html"><span class="ic">◍</span>天权助手</a><a class="sb-i" href="agents.html"><span class="ic">▦</span>智能体广场</a><a class="sb-i on" href="skills.html"><span class="ic">◈</span>Skill 中心</a><div class="sb-g">数据与知识</div><a class="sb-i" href="datafusion.html"><span class="ic">⧉</span>数据融合中心</a><div class="sb-g">运营管理</div><a class="sb-i" href="evaluation.html"><span class="ic">◷</span>评测与进化</a><a class="sb-i" href="models.html"><span class="ic">⊞</span>模型与工具</a><a class="sb-i" href="system.html"><span class="ic">▧</span>系统管理</a></div>
   <div class="sb-ft">DEMO v1.0 · 演示环境<br>全部数据为本地模拟</div>
  </div>
  <div class="main">
   <div class="hd">
-   <div><div class="tt">Skill 中心</div><div class="ts">业务经验沉淀为可复用能力</div></div>
+   <div><div class="tt">Skill 中心</div><div class="ts">112 个 Skill · 点击卡片查看详情</div></div>
    <div class="sp"></div>
    <span class="demo">演示环境 · 数据均为模拟</span>
    <span class="st"><i></i>系统正常</span>
@@ -31,7 +25,7 @@
   </div>
   <div class="ct">
 <div class="pg-h"><h1>Skill 中心</h1><span class="sub">112 个 Skill · 今日调用 853 次</span></div>
-<div class="pg-d">Agent 回答「谁来干」，Skill 定义「怎么干」，工具提供「调用什么能力」。</div>
+<div class="pg-d">Agent 回答「谁来干」，Skill 定义「怎么干」，工具提供「调用什么」。点击卡片弹出工作流详情。</div>
 <div class="row" style="margin-bottom:14px">
  <span class="inp" style="width:300px">搜索 Skill…</span>
  <span class="chip on">全部</span><span class="chip">数据</span><span class="chip">文档</span><span class="chip">视频</span><span class="chip">知识</span><span class="chip">研发</span><span class="chip">报告</span><span class="chip">协同</span>
@@ -41,7 +35,7 @@
   <div class="cd">接警文本 → 结构化要素（类型/地点/时间/人物）。</div>
   <div class="cf"><span>调用 <b>1,284</b></span><span>成功率 <b>97.2%%</b></span></div>
   <div style="display:flex;gap:5px;margin-top:8px"><span class="ava-s" style="width:20px;height:20px;font-size:9px;background:#1D5FD6">态</span><span class="ava-s" style="width:20px;height:20px;font-size:9px;background:#0E9F6E">接</span><span style="font-size:10px;color:var(--dim);align-self:center">+2 绑定</span></div></div>
- <div class="card"><div class="ch"><span class="tag brand">文档</span><span class="cn">笔录要素抽取</span><span class="tag">v3.0</span></div>
+ <div class="card" style="border-color:var(--brandLn);box-shadow:0 0 0 2px var(--brandSoft),var(--shadow)"><div class="ch"><span class="tag brand">文档</span><span class="cn">笔录要素抽取</span><span class="tag">v3.0</span></div>
   <div class="cd">询问笔录 PDF → 人物/时间/行为要素表。</div>
   <div class="cf"><span>调用 <b>962</b></span><span>成功率 <b>97.5%%</b></span></div>
   <div style="display:flex;gap:5px;margin-top:8px"><span class="ava-s" style="width:20px;height:20px;font-size:9px;background:#B8935C">材</span></div></div>
@@ -70,23 +64,35 @@
   <div class="cf"><span>调用 <b>355</b></span><span>成功率 <b>97.8%%</b></span></div>
   <div style="display:flex;gap:5px;margin-top:8px"><span class="ava-s" style="width:20px;height:20px;font-size:9px;background:#1D5FD6">总</span></div></div>
 </div>
-<div class="panel" style="margin-top:16px">
- <div class="ph"><b>Skill 详情 · 警情文本解析</b><span class="sp"></span><span class="btn ghost sm">关闭</span></div>
- <div class="pb">
-  <div class="steps" style="margin-bottom:12px">
-   <span class="stp done"><span class="n">1</span>文本清洗</span><span class="arrow">→</span>
-   <span class="stp done"><span class="n">2</span>要素识别</span><span class="arrow">→</span>
-   <span class="stp on"><span class="n">3</span>类型归类</span><span class="arrow">→</span>
-   <span class="stp warm" style="border-color:var(--warmLn);color:var(--warm)"><span class="n">4</span>人工复核</span><span class="arrow">→</span>
-   <span class="stp"><span class="n">5</span>结构化输出</span></div>
-  <div class="g2">
-   <div><div style="font-size:11px;color:var(--dim);margin-bottom:5px">输入</div><div class="code">今晨接到群众报警：三里屯路口有十余人在聚集…</div></div>
-   <div><div style="font-size:11px;color:var(--dim);margin-bottom:5px">输出</div><div class="code">{ "type": "聚集纠纷", "location": "朝阳·三里屯路口",
- "time": "08:42", "level": "较高", "persons": 12 }</div></div>
+<div class="mask">
+ <div class="pop" style="width:min(720px,94vw)">
+  <div class="pop-h"><span class="tag brand">文档 · v3.0</span><b>笔录要素抽取</b>
+   <span class="sp"></span><span style="font:11px var(--mono);color:var(--dim)">调用 962 · 97.5%%</span><span class="pop-x">✕</span></div>
+  <div class="pop-b">
+   <div class="steps" style="margin-bottom:14px">
+    <span class="stp done"><span class="n">1</span>文档解析</span><span class="arrow">→</span>
+    <span class="stp done"><span class="n">2</span>要素识别</span><span class="arrow">→</span>
+    <span class="stp on"><span class="n">3</span>实体链接</span><span class="arrow">→</span>
+    <span class="stp warm" style="border-color:var(--warmLn);color:var(--warm)"><span class="n">4</span>人工复核</span><span class="arrow">→</span>
+    <span class="stp"><span class="n">5</span>结构化输出</span></div>
+   <div class="g2">
+    <div><div style="font-size:11px;color:var(--dim);margin-bottom:5px">输入</div><div class="code" style="min-height:110px">询问笔录.pdf（脱敏）
+问：请你描述当晚经过。
+答：21 点左右在三里屯路口，我先看到…</div></div>
+    <div><div style="font-size:11px;color:var(--dim);margin-bottom:5px">输出</div><div class="code" style="min-height:110px">{ "时间": "21:00±",
+  "地点": "朝阳·三里屯路口",
+  "人物": ["证人A"],
+  "行为": ["目击聚集"] }</div></div>
+   </div>
+   <div style="font-size:11px;color:var(--dim);margin:12px 0 6px">调用工具</div>
+   <div style="display:flex;gap:6px"><span class="chip on">OCR 识别</span><span class="chip">Vector Store</span></div>
+   <div style="font-size:11px;color:var(--dim);margin:12px 0 6px">绑定智能体</div>
+   <div style="display:flex;gap:6px"><span class="chip on"><span class="ava-s" style="width:16px;height:16px;font-size:8px;background:#B8935C;margin-right:4px">材</span>案件材料分析助手</span></div>
   </div>
  </div>
 </div></div>
  </div>
 </div>
+
 </body>
 </html>
