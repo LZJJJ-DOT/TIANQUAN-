@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配色方案试验台 · Theme Lab</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font:14px/1.6 system-ui,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:var(--txt);
+ background:var(--bgImg);transition:background .5s ease}
+/* ═══ 四套主题 ═══ */
+body[data-theme="t1"]{
+ --bgImg:radial-gradient(900px 600px at 78% 16%,rgba(32,74,126,.40),transparent 62%),
+         radial-gradient(700px 500px at 10% 88%,rgba(32,74,126,.24),transparent 65%),#08090C;
+ --panelBg:rgba(255,255,255,.055);--panelLine:rgba(255,255,255,.09);
+ --txt:#F5F7FA;--sub:#B9C2D0;--dim:#77808F;
+ --brand:#4D6BFE;--brandSoft:rgba(77,107,254,.17);--warm:#CEC8BB;
+ --bubbleA:rgba(255,255,255,.06);--bubbleALn:rgba(255,255,255,.09);
+ --bubbleU:rgba(77,107,254,.16);--bubbleULn:rgba(77,107,254,.36);
+ --inputBg:rgba(255,255,255,.045);--inputLn:rgba(255,255,255,.13);
+ --btnBg:#CEC8BB;--btnTx:#15161A;--sendBg:rgba(77,107,254,.2);--sendLn:rgba(77,107,254,.5);
+ --dead:#7A828F;--cSkill:#7E96FF;--cTool:#8FB3FF;--cAgent:#B9C2D0;--cHand:#CEC8BB;
+ --starsO:.75;--orbOp:.42;--shadow:none;--headLn:rgba(255,255,255,.08)}
+body[data-theme="t2"]{
+ --bgImg:linear-gradient(176deg,#071838 0%,#0D2F66 52%,#17549E 100%);
+ --panelBg:rgba(240,248,255,.07);--panelLine:rgba(150,195,255,.2);
+ --txt:#F4F9FF;--sub:#C4D8F4;--dim:#8FA9CC;
+ --brand:#3B82F6;--brandSoft:rgba(59,130,246,.2);--warm:#DCEBFF;
+ --bubbleA:rgba(240,248,255,.08);--bubbleALn:rgba(150,195,255,.2);
+ --bubbleU:rgba(59,130,246,.22);--bubbleULn:rgba(120,175,255,.4);
+ --inputBg:rgba(240,248,255,.08);--inputLn:rgba(150,195,255,.26);
+ --btnBg:#3B82F6;--btnTx:#F4F9FF;--sendBg:rgba(59,130,246,.28);--sendLn:rgba(120,175,255,.55);
+ --dead:#8FA9CC;--cSkill:#7EB1FF;--cTool:#A5C8FF;--cAgent:#C4D8F4;--cHand:#DCEBFF;
+ --starsO:0;--orbOp:.4;--shadow:none;--headLn:rgba(150,195,255,.16)}
+body[data-theme="t3"]{
+ --bgImg:linear-gradient(180deg,#F5FAFF 0%,#E4EFFC 60%,#DCE9FA 100%);
+ --panelBg:rgba(255,255,255,.82);--panelLine:#D8E4F4;
+ --txt:#16324F;--sub:#42608C;--dim:#8AA2C4;
+ --brand:#1D5FD6;--brandSoft:rgba(29,95,214,.1);--warm:#9A7B45;
+ --bubbleA:#FFFFFF;--bubbleALn:#E2EBF7;
+ --bubbleU:#E8F0FF;--bubbleULn:#C9DCF7;
+ --inputBg:#FFFFFF;--inputLn:#CFDEF2;
+ --btnBg:#1D5FD6;--btnTx:#FFFFFF;--sendBg:#1D5FD6;--sendLn:#1D5FD6;
+ --dead:#9DB0CB;--cSkill:#1D5FD6;--cTool:#5B87D8;--cAgent:#42608C;--cHand:#9A7B45;
+ --starsO:0;--orbOp:.3;--shadow:0 6px 22px rgba(29,95,214,.08);--headLn:#E2EBF7}
+body[data-theme="t4"]{
+ --bgImg:radial-gradient(820px 560px at 82% 10%,rgba(206,200,187,.08),transparent 60%),
+         radial-gradient(600px 460px at 8% 92%,rgba(107,135,201,.09),transparent 62%),#0A0F1E;
+ --panelBg:rgba(255,255,255,.04);--panelLine:rgba(206,200,187,.15);
+ --txt:#F2EFE8;--sub:#C9C3B4;--dim:#8B8779;
+ --brand:#D8CBA8;--brandSoft:rgba(216,203,168,.14);--warm:#D8CBA8;
+ --bubbleA:rgba(242,239,232,.055);--bubbleALn:rgba(206,200,187,.13);
+ --bubbleU:rgba(216,203,168,.12);--bubbleULn:rgba(216,203,168,.3);
+ --inputBg:rgba(242,239,232,.05);--inputLn:rgba(206,200,187,.2);
+ --btnBg:#D8CBA8;--btnTx:#151310;--sendBg:rgba(216,203,168,.16);--sendLn:rgba(216,203,168,.42);
+ --dead:#8B8779;--cSkill:#E3D9BE;--cTool:#8FA6D8;--cAgent:#C9C3B4;--cHand:#D8CBA8;
+ --starsO:.5;--orbOp:.42;--shadow:none;--headLn:rgba(206,200,187,.12)}
+/* ═══ 装饰层 ═══ */
+.stars{position:fixed;inset:0;pointer-events:none;opacity:var(--starsO);background:
+ radial-gradient(1.4px 1.4px at 8% 18%,rgba(232,238,249,.45),transparent 100%),
+ radial-gradient(1px 1px at 21% 64%,rgba(232,238,249,.3),transparent 100%),
+ radial-gradient(1.6px 1.6px at 33% 12%,rgba(159,178,204,.4),transparent 100%),
+ radial-gradient(1px 1px at 44% 82%,rgba(232,238,249,.28),transparent 100%),
+ radial-gradient(1.5px 1.5px at 57% 26%,rgba(232,238,249,.42),transparent 100%),
+ radial-gradient(1px 1px at 66% 70%,rgba(159,178,204,.3),transparent 100%),
+ radial-gradient(1.6px 1.6px at 78% 14%,rgba(232,238,249,.4),transparent 100%),
+ radial-gradient(1px 1px at 88% 58%,rgba(232,238,249,.3),transparent 100%)}
+.decor{position:fixed;inset:0;pointer-events:none;display:none}
+body[data-theme="t2"] .d2{display:block}
+.d2 svg{position:absolute;bottom:-4%;left:0;width:100%;height:46%;opacity:.5}
+.d2 .wv{fill:none;stroke-width:1.1;animation:wvD 14s ease-in-out infinite alternate}
+@keyframes wvD{to{transform:translateX(-46px)}}
+body[data-theme="t3"] .d3{display:block}
+.d3{background:radial-gradient(700px 420px at 16% 8%,rgba(255,255,255,.9),transparent 60%),
+    radial-gradient(640px 400px at 88% 90%,rgba(190,214,246,.55),transparent 62%)}
+/* ═══ 主题栏 ═══ */
+.themebar{position:fixed;top:0;left:0;right:0;z-index:10;height:54px;display:flex;align-items:center;gap:10px;
+ padding:0 20px;background:color-mix(in srgb,var(--panelBg) 88%,transparent);
+ backdrop-filter:blur(10px);border-bottom:1px solid var(--panelLine)}
+.tt{font-size:13.5px;font-weight:600;margin-right:6px}
+.tb{display:flex;align-items:center;gap:7px;font:12px var(--fmono,Consolas,monospace);color:var(--sub);
+ background:transparent;border:1px solid var(--panelLine);border-radius:999px;padding:5px 13px;cursor:pointer;transition:.25s}
+.tb i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(128,128,128,.3)}
+.tb:hover{color:var(--txt);border-color:var(--brand)}
+.tb.active{color:var(--txt);border-color:var(--brand);background:var(--brandSoft)}
+#tdesc{margin-left:auto;font-size:11.5px;color:var(--dim);max-width:46%;text-align:right}
+/* ═══ 主舞台 ═══ */
+#stage{position:fixed;inset:54px 0 0;display:flex;gap:18px;padding:14px 20px}
+#chatzone{flex:1;position:relative;min-width:0}
+#orb{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);opacity:var(--orbOp);
+ width:360px;height:360px;filter:saturate(.9)}
+#chatwrap{position:absolute;inset:0;display:flex;flex-direction:column;z-index:2}
+.cp-head{flex:none;display:flex;align-items:center;gap:10px;padding:4px 6px 10px;border-bottom:1px solid var(--headLn)}
+.cp-head .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.cp-head b{font-size:13px;font-weight:600}
+.cp-head span{font:10px Consolas,monospace;color:var(--dim)}
+#msgs{flex:1;min-height:0;overflow-y:auto;padding:16px 4px;scrollbar-width:thin;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:10px;max-width:82%}
+.msg .ma{flex:none;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+ font-size:12px;font-weight:600;margin-top:2px;background:var(--brandSoft);color:var(--brand)}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg.user .ma{background:var(--brandSoft);color:var(--txt)}
+.msg .mb{padding:8px 13px;border-radius:11px;font-size:13px;line-height:1.65;
+ background:var(--bubbleA);border:1px solid var(--bubbleALn);box-shadow:var(--shadow)}
+.msg.user .mb{background:var(--bubbleU);border-color:var(--bubbleULn)}
+.msg .mb .badge{display:inline-block;font:9.5px Consolas,monospace;color:var(--dim);
+ border:1px solid var(--panelLine);border-radius:4px;padding:0 5px;margin-right:7px;vertical-align:1px}
+.dock{flex:none;display:flex;align-items:center;gap:12px;padding:12px 4px 2px;border-top:1px solid var(--headLn)}
+#micOrb{flex:none;width:52px;height:52px;cursor:pointer}
+#micOrb:hover{filter:brightness(1.3)}
+.dock input{flex:1;background:var(--inputBg);border:1px solid var(--inputLn);border-radius:10px;
+ padding:9px 14px;color:var(--txt);font-size:13px;outline:none}
+.dock input::placeholder{color:var(--dim)}
+.dock .send{flex:none;font-size:12px;color:var(--btnTx);background:var(--sendBg);
+ border:1px solid var(--sendLn);border-radius:9px;padding:8px 16px;cursor:pointer}
+/* ═══ 进程面板 ═══ */
+#panel{flex:none;width:452px;display:flex;flex-direction:column;min-height:0;
+ border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);overflow:hidden;box-shadow:var(--shadow)}
+.b-head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--headLn)}
+.b-head .bt{font-size:12.5px;font-weight:600}
+.b-head .bid{font:10px Consolas,monospace;color:var(--dim)}
+.chip{display:flex;align-items:center;gap:6px;margin-left:auto;font:10px Consolas,monospace;
+ border:1px solid var(--brand);color:var(--brand);border-radius:999px;padding:2px 9px;background:var(--brandSoft)}
+.chip i{width:5px;height:5px;border-radius:50%;background:var(--brand);animation:blink 1.2s ease-in-out infinite}
+.req{flex:none;padding:7px 14px;border-bottom:1px solid var(--headLn);font-size:11px;color:var(--sub)}
+.req .who{display:inline-block;font-size:10px;color:var(--dim);border:1px solid var(--panelLine);
+ border-radius:4px;padding:0 5px;margin-right:6px;font-family:Consolas,monospace}
+.feed{flex:1;min-height:0;overflow-y:auto;padding:8px 10px;scrollbar-width:thin}
+.pcard{border:1px solid var(--panelLine);border-left:2px solid var(--brand);
+ background:var(--brandSoft);border-radius:7px;padding:6px 10px 5px;margin:6px 0;overflow:hidden;opacity:.94}
+.pcard.dead{border-left-color:var(--dead);background:transparent;opacity:.62}
+.pcard.open{opacity:1}
+.pc-sum{font:10.5px Consolas,monospace;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.pc-sum b{color:var(--txt);font-weight:400}
+.pc-head{display:flex;align-items:baseline;gap:8px}
+.pc-name{font-size:12px;font-weight:600}
+.pc-pid{font:9.5px Consolas,monospace;color:var(--dim)}
+.pc-age{font:9.5px Consolas,monospace;color:var(--brand);margin-left:auto}
+.pc-chv{font:9px Consolas,monospace;color:var(--dim);transition:transform .25s}
+.pcard.open .pc-chv{transform:rotate(90deg);color:var(--brand)}
+.pc-log{margin:3px 0 2px;font:10px Consolas,monospace;color:var(--sub);line-height:1.6}
+.pc-log i{color:var(--dim);font-style:normal;margin-right:6px}
+.pc-stat{display:flex;gap:7px;align-items:baseline;font:10.5px Consolas,monospace;color:var(--txt)}
+.spin{color:var(--brand);display:inline-block;width:1.1em;flex:none}
+.pc-count{color:var(--brand);margin-left:auto}
+.pc-more{border-top:1px dashed var(--panelLine);margin-top:5px;padding-top:5px}
+.cr{display:flex;gap:7px;align-items:baseline;font:10px Consolas,monospace;color:var(--sub);line-height:1.8}
+.cr .ctt{color:var(--dim);flex:none;width:34px}
+.cr .ct{flex:none;width:46px;text-align:center;border-radius:4px;font-size:9px;padding:0 4px;color:var(--cSkill);border:1px solid var(--cSkill)}
+.cr.tool{--c:var(--cTool)}.cr .ct.tool{color:var(--cTool);border-color:var(--cTool)}
+.cr .ct.agent{color:var(--cAgent);border-color:var(--cAgent)}
+.cr .ct.hand{color:var(--cHand);border-color:var(--cHand)}
+.cr .cn{color:var(--txt);flex:none}
+.cr .ci{color:var(--dim);margin-left:auto;text-align:right}
+.pc-stats{margin-top:4px;font:9.5px Consolas,monospace;color:var(--dim);
+ border-top:1px solid var(--panelLine);padding-top:4px}
+.b-foot{flex:none;display:flex;align-items:center;gap:14px;padding:7px 14px;
+ border-top:1px solid var(--headLn);font:10px Consolas,monospace;color:var(--dim)}
+.b-foot b{color:var(--brand);font-weight:400}
+.b-foot .hint{margin-left:auto;opacity:.75}
+</style>
+</head>
+<body data-theme="t1">
+<div class="stars"></div>
+<div class="decor d2"><svg viewBox="0 0 1440 420" preserveAspectRatio="none">
+ <path class="wv" style="stroke:rgba(140,190,255,.4)" d="M-40,300 C 260,220 520,360 820,270 C 1080,195 1300,300 1480,240"/>
+ <path class="wv" style="stroke:rgba(140,190,255,.28);animation-delay:-4s" d="M-40,340 C 300,260 560,400 880,310 C 1120,240 1320,330 1480,280"/>
+ <path class="wv" style="stroke:rgba(200,225,255,.34);animation-delay:-8s" d="M-40,260 C 240,190 540,320 860,240 C 1100,180 1320,260 1480,205"/>
+</svg></div>
+<div class="decor d3"></div>
+
+<div class="themebar">
+ <span class="tt">配色方案试验台</span>
+ <button class="tb active" data-t="t1"><i style="background:#4D6BFE"></i>曜石·蓝焰</button>
+ <button class="tb" data-t="t2"><i style="background:#3B82F6"></i>青禾·流光</button>
+ <button class="tb" data-t="t3"><i style="background:#DCE9FB"></i>晨雾·琉白</button>
+ <button class="tb" data-t="t4"><i style="background:#D8CBA8"></i>暖砂·夜航</button>
+ <span id="tdesc"></span>
+</div>
+
+<div id="stage">
+ <div id="chatzone">
+  <canvas id="orb" width="1000" height="1000"></canvas>
+  <div id="chatwrap">
+   <div class="cp-head"><span class="dot"></span><b>天权 · 指挥对话</b><span>VOICE × CHAT</span></div>
+   <div id="msgs">
+    <div class="msg agent"><div class="ma">权</div><div class="mb">早上好，张队。当前全市警情平稳，朝阳区昨夜接报 12 起。</div></div>
+    <div class="msg user"><div class="ma">张</div><div class="mb"><span class="badge">键</span>调出昨夜朝阳的聚集类警情</div></div>
+    <div class="msg agent"><div class="ma">权</div><div class="mb">已调取 · 聚集类 3 起（三里屯 2 · 国贸 1）· 明细已同步态势大屏。</div></div>
+    <div class="msg user"><div class="ma">张</div><div class="mb"><span class="badge">🎤</span>整合近 7 天朝阳商圈警情数据，输出态势研判报告</div></div>
+    <div class="msg agent"><div class="ma">权</div><div class="mb">已受理 · 组建 4 智能体协同小组，各进程已并行启动。</div></div>
+   </div>
+   <div class="dock">
+    <canvas id="micOrb" width="480" height="480" title="语音输入 · 点击说话"></canvas>
+    <input placeholder="语音或输入指令…（点左侧点阵球说话）">
+    <span class="send">发送</span>
+   </div>
+  </div>
+ </div>
+ <div id="panel">
+  <div class="b-head"><span class="bt">进程面板</span><span class="bid">BJGA-T-1221</span>
+   <span class="chip"><i></i>运行中</span></div>
+  <div class="req"><span class="who">任务</span>朝阳商圈近 7 日警情态势研判</div>
+  <div class="feed" id="feed">
+   <div class="pcard dead"><div class="pc-sum" data-x="x1"><b>✓ 数据接入</b> · 1.0s–2.0s · 3 源就绪 · 覆盖近 7 日<span style="float:right">▶ 明细</span></div>
+    <div class="pc-more">
+     <div class="cr"><span class="ctt">0.2s</span><span class="ct">TOOL</span><span class="cn">110 接报 API</span><span class="ci">握手 · 0.2s</span></div>
+     <div class="cr"><span class="ctt">0.5s</span><span class="ct tool">TOOL</span><span class="cn">舆情增量接口</span><span class="ci">7d · 0.3s</span></div>
+     <div class="cr"><span class="ctt">0.8s</span><span class="ct tool">TOOL</span><span class="cn">视频巡检订阅</span><span class="ci">事件流 · 0.2s</span></div>
+     <div class="pc-stats">Skill ×0 · 工具 ×3 · 子代理 ×0 · 交接 ×1 · 上级：天权编排</div>
+    </div></div>
+   <div class="pcard open" id="liveCard">
+    <div class="pc-head" style="cursor:pointer" data-x="x2"><span class="pc-name">态势研判</span>
+     <span class="pc-pid">PID-02</span><span class="pc-age">存活 3.2s</span><span class="pc-chv">▶</span></div>
+    <div class="pc-log">
+     <div><i>2.1s</i>▸ 传递 → 报告组 · 逐日要素 ×7</div>
+     <div><i>2.9s</i>▸ 三里屯41 · 国贸32 · 望京23 · 双井15</div>
+    </div>
+    <div class="pc-stat"><span class="spin">⠋</span><span>产出整理…</span><span class="pc-count">✓ 120/120</span></div>
+    <div class="pc-more">
+     <div class="cr"><span class="ctt">0.1s</span><span class="ct agent">AGT</span><span class="cn">数据接入子代理</span><span class="ci">PID-01 · 已归档</span></div>
+     <div class="cr"><span class="ctt">0.6s</span><span class="ct">SKILL</span><span class="cn">警情文本解析</span><span class="ci">命中 12 条 · 0.8s</span></div>
+     <div class="cr"><span class="ctt">1.4s</span><span class="ct tool">TOOL</span><span class="cn">SQL·热点聚合</span><span class="ci">✓ 1.1s · 4 热点</span></div>
+     <div class="cr"><span class="ctt">2.1s</span><span class="ct hand">交接</span><span class="cn">→ 报告组</span><span class="ci">逐日要素 ×7</span></div>
+     <div class="pc-stats">Skill ×1 · 工具 ×2 · 子代理 ×1 · 交接 ×1 · 上级：天权编排</div>
+    </div></div>
+   <div class="pcard dead"><div class="pc-sum" data-x="x3"><b>✓ 核查校验</b> · 2.1s–8.9s · 3/3 规则通过<span style="float:right">▶ 明细</span></div>
+    <div class="pc-more">
+     <div class="cr"><span class="ctt">0.1s</span><span class="ct tool">TOOL</span><span class="cn">规则装载器</span><span class="ci">v2.3 · 3/3</span></div>
+     <div class="cr"><span class="ctt">6.4s</span><span class="ct hand">交接</span><span class="cn">← 态势研判</span><span class="ci">聚合结果 ×12</span></div>
+     <div class="cr"><span class="ctt">7.6s</span><span class="ct tool">TOOL</span><span class="cn">交叉验证器</span><span class="ci">3/3 · 0.9s</span></div>
+     <div class="pc-stats">Skill ×0 · 工具 ×2 · 子代理 ×0 · 交接 ×1 · 上级：天权编排</div>
+    </div></div>
+   <div class="pcard" id="liveCard2">
+    <div class="pc-head"><span class="pc-name">报告生成</span>
+     <span class="pc-pid">PID-04</span><span class="pc-age">存活 1.1s</span><span class="pc-chv">▶</span></div>
+    <div class="pc-log"><div><i>0.3s</i>▸ 核查组 · 校验基线 ✓</div></div>
+    <div class="pc-stat"><span class="spin">⠋</span><span>等待各方结论</span><span class="pc-count">2/2 上游</span></div>
+   </div>
+  </div>
+  <div class="b-foot"><span>活跃 <b>2</b></span><span>完成 <b>2</b></span>
+   <span>产出 <b>45</b></span><span>吞吐 <b>768</b> tok/s</span>
+   <span class="hint">▸ 点卡片看明细</span></div>
+ </div>
+</div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+/* ── 主题切换 ── */
+var TDESC={
+ t1:'① 曜石·蓝焰 —— 你的色板 1:1 落地：近黑冷调 #08090C，唯一品牌蓝 #4D6BFE 只点亮交互态，高光用暖白 #CEC8BB。最克制、最「贵」。',
+ t2:'② 青禾·流光 —— 深蓝渐变 + 流光波浪（参考站风格），政务企业官网质感。最「大气」，汇报大屏友好。',
+ t3:'③ 晨雾·琉白 —— 浅色日间模式，白卡+蓝主色，与 BJGA 现有明色 UI 最接近，迁移成本最低，日间作战厅友好。',
+ t4:'④ 暖砂·夜航 —— 深夜航蓝 + 暖砂 #D8CBA8 单点亮色：把「亮部带米黄」用在主强调上。辨识度最高，最不像别人家。'};
+function setTheme(t){document.body.dataset.theme=t;
+ document.querySelectorAll('.tb').forEach(function(b){b.classList.toggle('active',b.dataset.t===t);});
+ $('tdesc').textContent=TDESC[t];}
+document.querySelectorAll('.tb').forEach(function(b){
+ b.addEventListener('click',function(){setTheme(b.dataset.t);});});
+setTheme('t1');
+
+/* ── 点云（颜色随主题） ── */
+var CT={
+ t1:{op:'lighter',p1:'126,168,255',p2:'77,107,254'},
+ t2:{op:'lighter',p1:'150,195,255',p2:'59,130,246'},
+ t3:{op:'source-over',p1:'29,95,214',p2:'96,150,235'},
+ t4:{op:'lighter',p1:'216,203,168',p2:'107,135,201'}};
+function fib(n,r){var a=[],ga=Math.PI*(3-Math.sqrt(5));
+ for(var i=0;i<n;i++){var y=1-(i/(n-1))*2,rad=Math.sqrt(Math.max(0,1-y*y)),th=ga*i;
+  a.push([Math.cos(th)*rad*r,y*r,Math.sin(th)*rad*r]);}return a;}
+function sn(x,y,z,t){return Math.sin(x*1.7+t)+Math.sin(y*2.3+t*1.1)+Math.sin(z*1.9+t*.9)+Math.sin((x+y+z)*1.3+t*1.3);}
+function mkPts(n1,n2){return fib(n1,1).map(function(p,i){return{p:p,k:i%3===0?1:0}});}
+var cv=$('orb'),ctx=cv.getContext('2d'),PTS=mkPts(1500,620);
+var mcv=$('micOrb'),mctx=mcv.getContext('2d'),MPTS=mkPts(340,0);
+function drawOrb(ctx,pts,S,now,amp,spd,cx,cy,sc){
+ var c=CT[document.body.dataset.theme]||CT.t1,t=now/1000;
+ var ph=t*(0.55+0.5*Math.min(2.4,spd)),rot=t*0.26+0.18*Math.sin(t*0.4);
+ ctx.clearRect(0,0,S,S);ctx.globalCompositeOperation=c.op;
+ var cR=Math.cos(rot),sR=Math.sin(rot),cX=Math.cos(-.35),sX=Math.sin(-.35);
+ for(var i=0;i<pts.length;i++){var q=pts[i],p=q.p;
+  var n=sn(p[0]*2.1,p[1]*2.1,p[2]*2.1,ph+q.k*7);
+  var nc=n/(1+0.22*Math.abs(n));
+  var rr=1+amp*.55*nc;
+  var x=p[0]*rr,y=p[1]*rr,z=p[2]*rr;
+  var x1=x*cR-z*sR,z1=x*sR+z*cR;
+  var y2=y*cX-z1*sX,z2=y*sX+z1*cX;
+  var s=1.6/(1.6-z2*0.4);
+  var px=cx+x1*s*sc,py=cy+y2*s*sc;
+  if(px<S*.015||px>S*.985||py<S*.015||py>S*.985)continue;
+  var depth=(s-0.79)/0.45;
+  var col=q.k?c.p2:c.p1;
+  ctx.fillStyle='rgba('+col+','+(0.16+0.6*depth).toFixed(3)+')';
+  ctx.beginPath();ctx.arc(px,py,(1.1+2.2*depth)*(S/1000),0,6.2832);ctx.fill();}
+ ctx.globalCompositeOperation='source-over';}
+function frame(now){now=now||performance.now();
+ var th=performance.now()/1000;
+ var amb=(Math.sin(th*.5)+1)/2;
+ drawOrb(ctx,PTS,1000,now,.07+amb*.05,.7,500,460,300);
+ drawOrb(mctx,MPTS,480,now,.1+amb*.06,1.1,240,240,168);}
+(function l(n){frame(n);requestAnimationFrame(l);})();
+setInterval(function(){frame(performance.now());},33);
+
+/* ── 交互小件 ── */
+setInterval(function(){var S=['⠋','⠙','⠹','⠸','⠼','⠴','⠦','⠧'];
+ var s=S[Math.floor(performance.now()/80)%S.length];
+ document.querySelectorAll('.spin').forEach(function(el){el.textContent=s;});},80);
+document.querySelectorAll('[data-x]').forEach(function(el){
+ el.addEventListener('click',function(){el.closest('.pcard').classList.toggle('open');});});
+document.getElementById('liveCard').classList.add('open');
+</script>
+</body>
+</html>
