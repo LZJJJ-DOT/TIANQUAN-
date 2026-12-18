@@ -23,7 +23,8 @@ body[data-theme="t1"]{
  --sendBg:rgba(77,107,254,.2);--sendLn:rgba(77,107,254,.5);
  --dead:#7A828F;--cSkill:#7E96FF;--cTool:#8FB3FF;--cAgent:#B9C2D0;--cHand:#CEC8BB;
  --embedBg:rgba(255,255,255,.05);--embedLn:rgba(255,255,255,.1);
- --starsO:.75;--orbOp:.42;--shadow:none;--headLn:rgba(255,255,255,.08);
+ --starsO:.75;--orbOp:.21;--shadow:none;--headLn:rgba(255,255,255,.08);
+ --sbSolid:#121924;
  --ok:#5FBF9B;--okSoft:rgba(95,191,155,.1);--okLn:rgba(95,191,155,.32);
  --danger:#FF6B6B;--dangerSoft:rgba(255,107,107,.08);--dangerLn:rgba(255,107,107,.3)}
 body[data-theme="t3"]{
@@ -38,7 +39,8 @@ body[data-theme="t3"]{
  --sendBg:#1D5FD6;--sendLn:#1D5FD6;
  --dead:#9DB0CB;--cSkill:#1D5FD6;--cTool:#5B87D8;--cAgent:#42608C;--cHand:#9A7B45;
  --embedBg:#FFFFFF;--embedLn:#E2EBF7;
- --starsO:0;--shadow:0 6px 22px rgba(29,95,214,.08);--headLn:#E2EBF7;--orbOp:.3;
+ --starsO:0;--shadow:0 6px 22px rgba(29,95,214,.08);--headLn:#E2EBF7;--orbOp:.15;
+ --sbSolid:#FFFFFF;
  --ok:#0E9F6E;--okSoft:rgba(14,159,110,.09);--okLn:rgba(14,159,110,.3);
  --danger:#D64545;--dangerSoft:rgba(214,69,69,.08);--dangerLn:rgba(214,69,69,.3)}
 .stars{position:fixed;inset:0;pointer-events:none;opacity:var(--starsO);background:
@@ -81,7 +83,7 @@ body.theater .themebar{opacity:.3}
 .tb.active{color:var(--txt);border-color:var(--brand);background:var(--brandSoft)}
 .tb.act{color:var(--txt);border-color:var(--brandLn);background:var(--brandSoft)}
 .tb.act:hover{border-color:var(--brand)}
-#tdesc{margin-left:auto;font-size:11px;color:var(--dim);white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+#tdesc{display:none}
 .histwrap{position:relative}
 .histmenu{position:absolute;top:40px;right:0;width:252px;background:var(--panelBg);backdrop-filter:blur(12px);
  border:1px solid var(--panelLine);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:none;z-index:50}
@@ -94,7 +96,7 @@ body.theater .themebar{opacity:.3}
 .sbar{position:fixed;top:54px;bottom:0;left:0;z-index:30;width:56px;
  background:color-mix(in srgb,var(--panelBg) 88%,transparent);backdrop-filter:blur(10px);
  border-right:1px solid var(--panelLine);overflow:hidden;transition:width .28s ease,opacity .6s ease;cursor:default}
-.sbar:hover,.sbar:focus-within{width:216px}
+.sbar:hover,.sbar:focus-within{width:216px;background:var(--sbSolid)}
 body.theater .sbar{opacity:.22;pointer-events:none}
 .sb-logo{width:32px;height:32px;border-radius:9px;margin:12px 12px 10px;background:linear-gradient(135deg,#174BAA,#1D5FD6);
  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
@@ -296,7 +298,7 @@ body[data-theme="t3"] .abtn.warm{color:#fff}
  <button class="tb" data-t="t3"><i style="background:#DCE9FB"></i>晨雾·琉白</button>
  <span style="flex:1"></span>
  <button class="tb act" id="btnNew">＋ 新建任务</button>
- <button class="tb act histwrap" id="btnHist">🕘 演示 / 历史任务
+ <button class="tb act histwrap" id="btnHist">演示 / 历史任务
    <div class="histmenu" id="histMenu">
     <div class="hl">演示任务 · 点击载入完整回放</div>
     <div data-k="demo1"><b>海淀某警情综合分析</b> · 材料/视频/数据/法规/报告</div>
@@ -315,7 +317,6 @@ body[data-theme="t3"] .abtn.warm{color:#fff}
    </div>
  </button>
  <button class="tb act" id="btnReplay">↺ 重放</button>
- <span id="tdesc">交互精修 · 剧场态说话时仅光球动，其余全部虚化</span>
 </div>
 
 <div class="sbar">
@@ -392,8 +393,7 @@ var $=function(id){return document.getElementById(id)};
 /* ── 主题 ── */
 var TDESC={t1:'曜石·蓝焰 —— 夜间/暗光指挥厅',t3:'晨雾·琉白 —— 浅色日间模式'};
 function setTheme(t){document.body.dataset.theme=t;
- document.querySelectorAll('.tb[data-t]').forEach(function(b){b.classList.toggle('active',b.dataset.t===t);});
- $('tdesc').textContent=TDESC[t];}
+ document.querySelectorAll('.tb[data-t]').forEach(function(b){b.classList.toggle('active',b.dataset.t===t);});}
 document.querySelectorAll('.tb[data-t]').forEach(function(b){
  b.addEventListener('click',function(){setTheme(b.dataset.t);});});
 setTheme('t1');
