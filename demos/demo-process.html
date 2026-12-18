@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>样张 E · 进程活动面板</title>
+<style>
+:root{--bg:#070D1A;--text:#E8EEF9;--mid:#9FB2CC;--dim:#5E7292;
+--blue:#4D8DFF;--gold:#F5C451;--cyan:#2EE6D6;--mono:Consolas,'JetBrains Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:14px/1.6 system-ui,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:baseline;gap:14px;padding:15px 24px 4px;flex:none}
+header h1{font-size:17px;font-weight:600;letter-spacing:.5px}
+header .tag{font:11px var(--mono);color:var(--cyan);border:1px solid rgba(46,230,214,.35);border-radius:999px;padding:2px 10px}
+header .cap{font-size:12px;color:var(--dim)}
+header .note{margin-left:auto;font:11px var(--mono);color:var(--dim);border:1px dashed rgba(255,255,255,.14);border-radius:8px;padding:3px 10px}
+main{flex:1;min-height:0;display:flex;justify-content:center;padding:6px 24px}
+.board{width:860px;max-width:100%;display:flex;flex-direction:column;min-height:0;
+ border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.015);overflow:hidden}
+.b-head{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.b-head .bt{font-size:13.5px;font-weight:600}
+.b-head .bid{font:11px var(--mono);color:var(--dim)}
+.chip{display:flex;align-items:center;gap:7px;margin-left:auto;font:11px var(--mono);
+ border:1px solid rgba(46,230,214,.35);color:var(--cyan);border-radius:999px;padding:3px 11px}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1.2s ease-in-out infinite}
+.chip.done{border-color:rgba(245,196,81,.4);color:var(--gold)}
+.chip.done i{background:var(--gold);animation:none}
+@keyframes blink{50%{opacity:.35}}
+.req{flex:none;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px;color:var(--mid)}
+.req b{color:var(--text);font-weight:600}
+.req .who{display:inline-block;font-size:11px;color:var(--dim);border:1px solid rgba(255,255,255,.12);
+ border-radius:5px;padding:0 6px;margin-right:8px;font-family:var(--mono)}
+.feed{flex:1;min-height:0;overflow-y:auto;padding:10px 14px;scrollbar-width:thin}
+.empty{font:11.5px var(--mono);color:var(--dim);opacity:.6;padding:8px 4px}
+/* ── 进程卡 ── */
+.pcard{border:1px solid rgba(255,255,255,.07);border-left:2px solid rgba(46,230,214,.85);
+ background:rgba(255,255,255,.022);border-radius:8px;padding:8px 12px 7px;margin:7px 0;overflow:hidden}
+.pcard.dead{border-left-color:rgba(255,255,255,.14);border-color:rgba(255,255,255,.05);
+ background:transparent;opacity:.55;padding:5px 12px;margin:4px 0}
+.pcard.ask{border-left-color:var(--gold);background:rgba(245,196,81,.04)}
+.pcard.flash{animation:hflash .55s ease}
+@keyframes hflash{25%{background:rgba(245,196,81,.09);border-left-color:var(--gold)}}
+.pc-sum{font:11.5px var(--mono);color:#8A9AB4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-sum b{color:#B9C6DB;font-weight:400}
+.pc-head{display:flex;align-items:baseline;gap:10px}
+.pc-name{font-size:13px;font-weight:600}
+.pc-pid{font:10.5px var(--mono);color:var(--dim)}
+.pc-age{font:10.5px var(--mono);color:var(--cyan);margin-left:auto}
+.pc-log{margin:5px 0 3px;font:11px var(--mono);color:var(--mid);line-height:1.65}
+.pc-log i{color:var(--dim);font-style:normal;margin-right:7px}
+.pc-log div{animation:lgIn .18s ease-out}
+@keyframes lgIn{from{opacity:0;transform:translateY(3px)}}
+.pc-stat{display:flex;gap:8px;align-items:baseline;font:11.5px var(--mono);color:#C9D6EA}
+.spin{color:var(--cyan);display:inline-block;width:1.1em;flex:none}
+.pc-count{color:var(--cyan);margin-left:auto}
+/* 确认卡按钮 */
+.pc-acts{display:flex;gap:8px;margin-top:7px}
+.btn{font:11.5px var(--mono);border-radius:7px;padding:4px 13px;cursor:pointer;user-select:none}
+.btn.gold{color:#1A1206;background:var(--gold)}
+.btn.ghost{color:var(--mid);border:1px solid rgba(255,255,255,.18)}
+.btn.off{pointer-events:none;opacity:.4}
+/* ── 聚合条 ── */
+.b-foot{flex:none;display:flex;align-items:center;gap:20px;padding:8px 16px;
+ border-top:1px solid rgba(255,255,255,.07);font:11px var(--mono);color:var(--dim);background:rgba(255,255,255,.015)}
+.b-foot b{color:var(--cyan);font-weight:400}
+.b-foot .gold{color:var(--gold)}
+#clock{margin-left:auto;color:var(--cyan)}
+#replay{font:12px var(--mono);color:var(--text);background:rgba(77,141,255,.14);
+ border:1px solid rgba(77,141,255,.45);border-radius:9px;padding:6px 16px;cursor:pointer;margin-left:16px}
+#replay:hover{background:rgba(77,141,255,.26)}
+</style>
+</head>
+<body>
+<header>
+ <h1>样张 E · 进程活动面板</h1><span class="tag">SAMPLE</span>
+ <span class="cap">agent=进程 · 出生弹入 · 存活刷日志 · 死亡塌缩成灰 · 并行=多卡同活</span>
+ <span class="note">样张 · 未并入主方案 · 自动播放 1 遍 · 确认按钮可真点</span>
+</header>
+<main><div class="board">
+ <div class="b-head">
+   <span class="bt">天权 · 协同任务</span><span class="bid">BJGA-T-1221 · 4 agents</span>
+   <span class="chip" id="chip"><i></i><span id="chipT">调度中</span></span>
+ </div>
+ <div class="req"><span class="who">张</span>「<b>整合近 7 天朝阳商圈警情数据，输出态势研判报告</b>」 · 语音下达</div>
+ <div class="feed" id="feed"><div class="empty">等待进程派生…</div></div>
+ <div class="b-foot">
+   <span>活跃 <b id="agA">0</b></span><span>完成 <b id="agD">0</b></span>
+   <span>产出 <b id="agP">0</b></span><span>吞吐 <b id="agT">0</b> tok/s</span>
+   <span id="clock">T+0.0s</span><button id="replay">↺ 重放</button>
+ </div>
+</div></main>
+<script>
+var $=function(id){return document.getElementById(id)};
+var feed=$('feed');
+var timers=[],t0=0;
+var PROCS={};
+var SPIN=['⠋','⠙','⠹','⠸','⠼','⠴','⠦','⠧','⠇','⠏'];
+
+function spawn(name,pid){
+ var el=document.createElement('div');el.className='pcard';
+ el.innerHTML='<div class="pc-head"><span class="pc-name">'+name+'</span>'
+  +'<span class="pc-pid">'+pid+'</span><span class="pc-age">存活 0.0s</span></div>'
+  +'<div class="pc-log"></div>'
+  +'<div class="pc-stat"><span class="spin">⠋</span><span class="pc-do">初始化…</span><span class="pc-count"></span></div>';
+ feed.appendChild(el);
+ el.animate([{transform:'translateY(-8px)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'});
+ var p={el:el,born:performance.now(),pid:pid,name:name,logs:[]};PROCS[pid]=p;agg();return p;}
+function log(p,txt){
+ p.logs.push('<i>'+((performance.now()-p.born)/1000).toFixed(1)+'s</i>'+txt);
+ var el=p.el.querySelector('.pc-log');
+ el.innerHTML=p.logs.slice(-2).map(function(l){return '<div>'+l+'</div>';}).join('');}
+function doing(p,txt){p.el.querySelector('.pc-do').textContent=txt;}
+function count(p,txt){p.el.querySelector('.pc-count').textContent=txt;}
+function flash(p){p.el.classList.remove('flash');void p.el.offsetWidth;p.el.classList.add('flash');}
+function die(p,sum){
+ var el=p.el,h=el.offsetHeight;
+ delete PROCS[p.pid];deadN++;
+ var a=el.animate([{height:h+'px',opacity:1},{height:'24px',opacity:.55}],{duration:300,easing:'ease'});
+ a.onfinish=function(){el.classList.add('dead');el.style.height='';
+  el.innerHTML='<div class="pc-sum">'+sum+'</div>';};
+ agg();}
+function produce(n){agP+=n;$('agP').textContent=agP;}
+function agg(){var a=0;for(var k in PROCS)a++;
+ $('agA').textContent=a;$('agD').textContent=deadN;}
+
+/* ── 确认交互（事件委托） ── */
+feed.addEventListener('click',function(e){
+ var b=e.target.closest('[data-act]');if(!b)return;
+ var card=b.closest('.pcard');
+ if(b.dataset.act==='push'){
+  card.innerHTML='<div class="pc-sum"><b>✓ 已推送指挥群</b> · 全链路闭环 11.3s + 人工等待</div>';
+  card.classList.add('dead');deadN++;agg();
+  $('chip').classList.add('done');$('chipT').textContent='已闭环';
+ }else{
+  card.innerHTML='<div class="pc-sum">收到修订意见 · 报告组重新生成中…</div>';
+  card.classList.add('dead');deadN++;agg();
+ }
+});
+function ask(){
+ var el=document.createElement('div');el.className='pcard ask';
+ el.innerHTML='<div class="pc-head"><span class="pc-name" style="color:var(--gold)">⚑ 人工确认</span>'
+  +'<span class="pc-pid">L3 · 高影响操作</span><span class="pc-age">等待操作员</span></div>'
+  +'<div class="pc-acts"><span class="btn gold" data-act="push">确认推送</span>'
+  +'<span class="btn ghost" data-act="revise">调整修改</span></div>';
+ feed.appendChild(el);
+ el.animate([{transform:'translateY(-8px)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'});}
+
+/* ── 事件脚本（11.3s · 与其他样张同时间轴） ── */
+var deadN=0,agP=0,p1,p2,p3,p4;
+var EV=[
+ [200,null],
+ [850,function(){$('chipT').textContent='运行中';}],
+ [1000,function(){p1=spawn('数据接入','PID-01');doing(p1,'连接多源网关…');
+   log(p1,'▸ 110 接报系统 · 握手 ✓');}],
+ [1300,function(){log(p1,'▸ 互联网舆情 · 增量拉取 7d');count(p1,'2/3 源');produce(1);}],
+ [1600,function(){log(p1,'▸ 视频巡检 · 事件流订阅 ✓');count(p1,'3/3 源');produce(2);
+   doing(p1,'多源就绪 · 移交态势组');}],
+ [2000,function(){die(p1,'<b>✓ 数据接入</b> · 1.0s–2.0s · 3 源就绪 · 覆盖近 7 日');produce(3);}],
+ [2050,function(){p2=spawn('态势研判','PID-02');doing(p2,'装载任务上下文…');}],
+ [2150,function(){p3=spawn('核查校验','PID-03');doing(p3,'装载一致性规则集 v2.3');}],
+ [2500,function(){log(p2,'▸ Skill·警情文本解析 · 命中 12 条');doing(p2,'解析警情文本');
+   count(p2,'12 条');produce(12);}],
+ [2870,function(){log(p3,'▸ 规则装载 ✓ · 阈值 3 组');count(p3,'3/3 规则');}],
+ [3200,function(){doing(p2,'SQL 聚合 · 热点点位');count(p2,'41/120');}],
+ [3500,function(){count(p2,'87/120');}],
+ [3800,function(){count(p2,'118/120');}],
+ [4020,function(){count(p2,'✓ 120/120');log(p2,'▸ 三里屯41 · 国贸32 · 望京23 · 双井15');produce(4);}],
+ [4200,function(){log(p2,'▸ 传递 → 报告组 · 逐日要素 ×7');flash(p2);doing(p2,'要素移交完成');produce(7);}],
+ [4400,function(){p4=spawn('报告生成','PID-04');doing(p4,'接收上游产出…');
+   log(p4,'▸ 态势组 · 要素序列 ×7 ✓');count(p4,'1/2 上游');}],
+ [4700,function(){log(p4,'▸ 核查组 · 校验基线 ✓');count(p4,'2/2 上游');
+   doing(p4,'等待各方结论');log(p3,'▸ 基线 → 报告组 移交 ✓');flash(p3);}],
+ [5600,function(){log(p2,'▸ 热点点位 SQL 聚合完成 ✓');doing(p2,'产出整理…');}],
+ [6300,function(){die(p2,'<b>✓ 态势研判</b> · 2.0s–6.3s · 产出×12 · 工具调用 4 次');produce(12);}],
+ [7400,function(){log(p3,'▸ 接收 聚合结果 ×12');doing(p3,'交叉验证');count(p3,'1/3');flash(p3);}],
+ [7900,function(){count(p3,'2/3');log(p3,'▸ 口径一致性 ✓');}],
+ [8400,function(){count(p3,'✓ 3/3');log(p3,'▸ 结论一致 · 无冲突');}],
+ [8900,function(){die(p3,'<b>✓ 核查校验</b> · 2.1s–8.9s · 3/3 规则通过');produce(3);}],
+ [9100,function(){doing(p4,'生成正式报告…');count(p4,'排版中');}],
+ [9700,function(){log(p4,'▸ 《朝阳商圈近 7 日态势研判》产出 ✓');count(p4,'✓ 1 份');}],
+ [10300,function(){die(p4,'<b>✓ 报告生成</b> · 4.4s–10.3s · 1 份报告 · 待人工确认');produce(1);}],
+ [10450,function(){ask();$('chipT').textContent='待确认';}]
+];
+
+/* ── 全局节拍（全 interval 驱动，无 rAF，隐藏标签也推进） ── */
+function reset(){timers.forEach(clearTimeout);timers=[];
+ PROCS={};deadN=0;agP=0;
+ feed.innerHTML='<div class="empty">等待进程派生…</div>';
+ $('agA').textContent='0';$('agD').textContent='0';$('agP').textContent='0';$('agT').textContent='0';
+ $('chip').classList.remove('done');$('chipT').textContent='调度中';}
+function play(){reset();t0=performance.now();
+ EV.forEach(function(e){if(e[1])timers.push(setTimeout(e[1],e[0]));});}
+$('replay').addEventListener('click',play);
+
+setInterval(function(){ /* spinner 80ms */
+ var s=SPIN[Math.floor(performance.now()/80)%SPIN.length];
+ document.querySelectorAll('.spin').forEach(function(el){el.textContent=s;});},80);
+setInterval(function(){ /* 存活时长 250ms */
+ var now=performance.now();
+ for(var k in PROCS){var p=PROCS[k];
+  p.el.querySelector('.pc-age').textContent='存活 '+((now-p.born)/1000).toFixed(1)+'s';}},250);
+setInterval(function(){ /* 时钟 100ms */
+ if(t0){var s=Math.min(11.3,(performance.now()-t0)/1000);
+  $('clock').textContent='T+'+s.toFixed(1)+'s'+(s>=11.3?' · 待确认':'');}},100);
+setInterval(function(){ /* 吞吐抖动 400ms */
+ var a=0;for(var k in PROCS)a++;
+ var el=$('agT'),v=parseInt(el.textContent)||0;
+ el.textContent=a?Math.round(640+Math.random()*340):Math.max(0,Math.round(v*0.55));},400);
+setTimeout(play,700);
+</script>
+</body>
+</html>
