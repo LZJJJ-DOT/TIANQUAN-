@@ -1,0 +1,238 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  LayoutDashboard, Command, AudioWaveform, Bot, Workflow, GitMerge, Layers,
+  Code2, Library, FlaskConical, Cpu, Settings,
+} from 'lucide-react';
+import type { PageKey, TaskRecord } from '../../types';
+import { useApp } from '../../store/AppContext';
+import { TASKS_BASE } from '../../data/misc';
+import OrbCanvas from './OrbCanvas';
+import ChatMsg from './ChatMsg';
+import ProcessPanel from './ProcessPanel';
+import { useAssistantShow } from './useAssistantShow';
+import './tianquan.css';
+
+/* ── 动态侧栏导航（56 ↔ 216，与全局 Sidebar 同一组页面） ── */
+const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof LayoutDashboard }[] }[] = [
+  { label: '总览', items: [{ key: 'dashboard', name: '工作台', icon: LayoutDashboard }] },
+  {
+    label: '智能协同',
+    items: [
+      { key: 'command', name: '指挥中心', icon: Command },
+      { key: 'tianquan', name: '天权助手', icon: AudioWaveform },
+      { key: 'agents', name: '智能体广场', icon: Bot },
+      { key: 'skills', name: 'Skill 中心', icon: Workflow },
+    ],
+  },
+  {
+    label: '数据与多模态',
+    items: [
+      { key: 'datafusion', name: '数据融合中心', icon: GitMerge },
+      { key: 'multimodal', name: '多模态中心', icon: Layers },
+    ],
+  },
+  {
+    label: '研发与知识',
+    items: [
+      { key: 'zcode', name: 'Zcode 智能研发', icon: Code2 },
+      { key: 'knowledge', name: '知识库', icon: Library },
+    ],
+  },
+  {
+    label: '运营管理',
+    items: [
+      { key: 'evaluation', name: '评测与进化', icon: FlaskConical },
+      { key: 'models', name: '模型与工具', icon: Cpu },
+      { key: 'admin', name: '系统管理', icon: Settings },
+    ],
+  },
+];
+
+const DEMO_TASKS = TASKS_BASE.filter((t) => t.demo);
+const HIST_TASKS = TASKS_BASE.filter((t) => !t.demo);
+
+export default function TianquanAssistantPage() {
+  const { page, setPage, toast } = useApp();
+  const show = useAssistantShow();
+  const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
+  const themeRef = useRef(theme);
+  const [histOpen, setHistOpen] = useState(false);
+  const [upOpen, setUpOpen] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newDesc, setNewDesc] = useState('');
+  const [inp, setInp] = useState('');
+  const msgsRef = useRef<HTMLDivElement | null>(null);
+  const bootedRef = useRef(false);
+
+  useEffect(() => { themeRef.current = theme; localStorage.setItem('tqa.theme', theme); }, [theme]);
+
+  /* 自动开演（StrictMode 双跑防护：不清理 timer，靠 bootedRef 保证只排程一次） */
+  useEffect(() => {
+    if (bootedRef.current) return;
+    bootedRef.current = true;
+    window.setTimeout(() => show.play(DEMO_TASKS[0]), 700);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* 消息流自动滚底 */
+  useEffect(() => {
+    const el = msgsRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [show.msgs]);
+
+  /* 菜单外点关闭 */
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest('.tqa-histwrap')) setHistOpen(false);
+      if (!(e.target as HTMLElement).closest('.tqa-plus')) setUpOpen(false);
+    };
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, []);
+
+  const playTask = (t: TaskRecord) => { setHistOpen(false); show.play(t); };
+
+  return (
+    <div className={`tqa-root${show.theater ? ' theater' : ''}`} data-theme={theme}>
+      <div className="tqa-stars" />
+      <div className="tqa-veil" />
+
+      {/* ═══ 顶栏（按钮右对齐） ═══ */}
+      <div className="tqa-bar">
+        <span className="tqa-tt">天权助手</span>
+        <button className={`tqa-tb${theme === 't1' ? ' active' : ''}`} data-t="t1" onClick={() => setTheme('t1')}>
+          <i style={{ background: '#4D6BFE' }} />曜石·蓝焰
+        </button>
+        <button className={`tqa-tb${theme === 't3' ? ' active' : ''}`} data-t="t3" onClick={() => setTheme('t3')}>
+          <i style={{ background: '#DCE9FA' }} />晨雾·琉白
+        </button>
+        <span style={{ flex: 1 }} />
+        <button className="tqa-tb act" onClick={() => setNewOpen(true)}>＋ 新建任务</button>
+        <button className="tqa-tb act tqa-histwrap" onClick={(e) => { e.stopPropagation(); setHistOpen((v) => !v); }}>
+          演示 / 历史任务
+          <div className={`tqa-histmenu${histOpen ? ' show' : ''}`}>
+            <div className="hl">演示任务 · 点击载入完整回放</div>
+            {DEMO_TASKS.map((t) => (
+              <div key={t.id} onClick={() => playTask(t)}><b>{t.title}</b> · {t.tag}</div>
+            ))}
+            <div className="hl">历史任务 · 通用回放</div>
+            {HIST_TASKS.map((t) => (
+              <div key={t.id} onClick={() => playTask(t)}><b>{t.title}</b> · {t.creator}</div>
+            ))}
+          </div>
+        </button>
+        <button className="tqa-tb act" onClick={show.replay}>↺ 重放</button>
+      </div>
+
+      {/* ═══ 动态侧栏 ═══ */}
+      <nav className="tqa-sbar">
+        <div className="tqa-sb-logo">权</div>
+        {NAV.map((g) => (
+          <div key={g.label}>
+            <div className="tqa-sb-g">{g.label}</div>
+            {g.items.map((it) => {
+              const on = page === it.key;
+              return (
+                <button key={it.key} className={`tqa-sb-i${on ? ' on' : ''}`} onClick={() => setPage(it.key)}>
+                  <span className="ic"><it.icon size={16} strokeWidth={1.8} /></span>
+                  <span className="st">{it.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+        <div className="tqa-sb-ft">DEMO · 演示环境<br />数据均为本地模拟</div>
+      </nav>
+
+      {/* ═══ 主舞台 ═══ */}
+      <div className="tqa-stage">
+        <div className="tqa-chatzone">
+          <div className="tqa-orb"><OrbCanvas variant="bg" sigRef={show.sigRef} themeRef={themeRef} /></div>
+          <div className="tqa-ring" />
+
+          <div className="tqa-chatwrap">
+            <div className="tqa-taskhead">
+              <span className="bdgr"><i />{show.chip}</span>
+              <b>任务 <span style={{ fontFamily: 'var(--mono)' }}>{show.taskMeta.idStr}</span> · {show.taskMeta.name}</b>
+              <span className="chip" onClick={() => toast('演示环境 · 固定 1x 速度', 'info')}>1x</span>
+              <span className="chip" onClick={() => toast('任务执行图将在正式版提供', 'info')}>任务图</span>
+              <span className="sp" />
+              <span className="chip" onClick={() => toast(`报告导出为 PDF：《${show.taskMeta.name}》（演示环境，仅模拟）`, 'success')}>导出报告</span>
+            </div>
+
+            <div className="tqa-msgs" ref={msgsRef}>
+              {show.msgs.length === 0 && (
+                <div className="tqa-chat-empty">等待任务派发…<br />点击左下角光球说出指令</div>
+              )}
+              {show.msgs.map((m) => (
+                <ChatMsg
+                  key={m.key}
+                  msg={m}
+                  onConfirm={show.confirmChoice}
+                  onAction={(label) => toast(`${label}（演示环境，仅模拟）`, 'info')}
+                />
+              ))}
+            </div>
+
+            <div className="tqa-dock">
+              <div className="tqa-micwrap" title="语音输入 · 点击进入剧场态" onClick={show.micClick}>
+                <div className="tqa-micorb"><OrbCanvas variant="mic" sigRef={show.sigRef} themeRef={themeRef} /></div>
+              </div>
+              <div className="tqa-plus" title="添加多模态材料" onClick={(e) => { e.stopPropagation(); setUpOpen((v) => !v); }}>
+                <div className={`tqa-upmenu${upOpen ? ' show' : ''}`}>
+                  <span onClick={() => { setUpOpen(false); show.upload('图片'); }}>🖼 上传图片</span>
+                  <span onClick={() => { setUpOpen(false); show.upload('视频'); }}>🎬 上传视频</span>
+                  <span onClick={() => { setUpOpen(false); show.upload('音频文件'); }}>🎙 上传音频文件</span>
+                </div>
+              </div>
+              <input
+                placeholder="语音或输入指令…（点球说话 / ＋ 添加材料）"
+                value={inp}
+                onChange={(e) => setInp(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { show.sendText(inp.trim()); setInp(''); } }}
+              />
+              <button className="tqa-send" onClick={() => { show.sendText(inp.trim()); setInp(''); }}>发送</button>
+            </div>
+          </div>
+
+          {/* 剧场字幕层 */}
+          <div className={`tqa-sub${show.subtitle.show ? ' show' : ''}`}>
+            {show.subtitle.text}
+            {show.subtitle.show && show.subtitle.text.length < 64 && <span className="caret">▍</span>}
+          </div>
+          <div className={`tqa-subh${show.subHead.show ? ' show' : ''}`}>{show.subHead.text}</div>
+          <div className={`tqa-disp${show.disp ? ' show' : ''}`}>✓ 任务已派发 · {show.taskMeta.idStr}</div>
+        </div>
+
+        <ProcessPanel
+          panels={show.panels}
+          chip={show.chip}
+          bid={show.taskMeta.idStr}
+          req={show.taskMeta.req}
+          produce={show.produce}
+        />
+      </div>
+
+      {/* ═══ 新建任务弹窗 ═══ */}
+      {newOpen && (
+        <div className="tqa-modal" onClick={() => setNewOpen(false)}>
+          <div className="tqa-mbox" onClick={(e) => e.stopPropagation()}>
+            <h3>新建任务</h3>
+            <div className="ms">总控智能体将按描述自动组队并派发执行</div>
+            <label>任务名称</label>
+            <input type="text" value={newName} placeholder="例：周末商圈安保态势研判" onChange={(e) => setNewName(e.target.value)} />
+            <label>任务描述</label>
+            <textarea value={newDesc} placeholder="描述目标与数据范围…" onChange={(e) => setNewDesc(e.target.value)} />
+            <label>自动组队预览</label>
+            <div className="tqa-skl"><span className="on">案件材料</span><span className="on">数据研判</span><span className="on">报告生成</span></div>
+            <div className="tqa-mrow">
+              <button className="tqa-mcancel" onClick={() => setNewOpen(false)}>取消</button>
+              <button className="tqa-mok" onClick={() => { setNewOpen(false); show.playCustom(newName.trim() || '未命名任务', newDesc.trim()); }}>创建并运行</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

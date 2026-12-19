@@ -332,7 +332,9 @@ export interface BuildOpts {
 
 export function buildScript(opts: BuildOpts): TaskScript {
   const ids = opts.agentIds.filter((a) => SEGMENTS[a]);
-  const hasReport = ids.includes('report');
+  /* report 段不在 SEGMENTS（走下方专设的报告汇总分支），按原始入参判断，
+     修复：此前 filter 掉 report 导致 hasReport 恒 false，报告生成段从未执行 */
+  const hasReport = opts.agentIds.includes('report');
   const workers = ids.filter((a) => a !== 'report');
   const steps = ['获取警情基础信息', ...workers.map((a) => AGENT_STEP[a] ?? '专项分析'), ...(hasReport ? [] : ['形成任务结论'])];
   const totalSteps = steps.length;

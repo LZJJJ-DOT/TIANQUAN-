@@ -7,7 +7,7 @@ import Sidebar from './components/layout/Sidebar';
 import Header from './components/layout/Header';
 import Dashboard from './pages/Dashboard';
 import CommandCenter from './pages/CommandCenter';
-import TianquanAssistant from './pages/TianquanAssistant';
+import TianquanAssistantPage from './pages/tianquan';
 import AgentSquare from './pages/AgentSquare';
 import SkillCenter from './pages/SkillCenter';
 import DataFusion from './pages/DataFusion';
@@ -116,29 +116,40 @@ function Shell() {
   };
   return (
     <div className="flex h-screen overflow-hidden bg-[#F3F5F9]">
-      <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Header />
-        <main key={page} className="min-h-0 flex-1 animate-page-in overflow-hidden">
-          {page === 'dashboard' && <Dashboard />}
-          {page === 'command' && <CommandCenter />}
-          {page === 'tianquan' && <TianquanAssistant />}
-          {page === 'agents' && <AgentSquare />}
-          {page === 'skills' && <SkillCenter />}
-          {page === 'datafusion' && <DataFusion />}
-          {page === 'multimodal' && <MultimodalCenter />}
-          {page === 'zcode' && <ZcodeDev />}
-          {page === 'knowledge' && <KnowledgeBase />}
-          {page === 'evaluation' && <Evaluation />}
-          {page === 'models' && <ModelsTools />}
-          {page === 'admin' && <SystemAdmin />}
-        </main>
-      </div>
-      <Toasts />
-      {/* Tianquan Global Agent：根层级常驻，页面切换不销毁全局语音会话 */}
-      {!showSplash && <TianquanOrb />}
-      <ApiConfigModal />
-      {showSplash && <SplashScreen onEnter={enterSystem} />}
+      {page === 'tianquan' ? (
+        /* 天权助手 = 全屏沉浸页（自带动态侧栏/顶栏/剧场态，不套全局壳） */
+        <>
+          <TianquanAssistantPage />
+          <Toasts />
+          <ApiConfigModal />
+          {showSplash && <SplashScreen onEnter={enterSystem} />}
+        </>
+      ) : (
+        <>
+          <Sidebar />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Header />
+            <main key={page} className="min-h-0 flex-1 animate-page-in overflow-hidden">
+              {page === 'dashboard' && <Dashboard />}
+              {page === 'command' && <CommandCenter />}
+              {page === 'agents' && <AgentSquare />}
+              {page === 'skills' && <SkillCenter />}
+              {page === 'datafusion' && <DataFusion />}
+              {page === 'multimodal' && <MultimodalCenter />}
+              {page === 'zcode' && <ZcodeDev />}
+              {page === 'knowledge' && <KnowledgeBase />}
+              {page === 'evaluation' && <Evaluation />}
+              {page === 'models' && <ModelsTools />}
+              {page === 'admin' && <SystemAdmin />}
+            </main>
+          </div>
+          <Toasts />
+          {/* Tianquan Global Agent：根层级常驻，页面切换不销毁全局语音会话（天权全屏页内已有专属光球，隐藏全局球） */}
+          {!showSplash && <TianquanOrb />}
+          <ApiConfigModal />
+          {showSplash && <SplashScreen onEnter={enterSystem} />}
+        </>
+      )}
     </div>
   );
 }
