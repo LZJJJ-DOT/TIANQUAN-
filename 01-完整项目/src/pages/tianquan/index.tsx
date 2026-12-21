@@ -108,6 +108,7 @@ export default function TianquanAssistantPage() {
           <i style={{ background: '#DCE9FA' }} />晨雾·琉白
         </button>
         <span style={{ flex: 1 }} />
+        <button className="tqa-tb act" onClick={show.replay}>↺ 重放</button>
         <button className="tqa-tb act" onClick={() => setNewOpen(true)}>＋ 新建任务</button>
         <button className="tqa-tb act tqa-histwrap" onClick={(e) => { e.stopPropagation(); setHistOpen((v) => !v); }}>
           演示 / 历史任务
@@ -122,7 +123,6 @@ export default function TianquanAssistantPage() {
             ))}
           </div>
         </button>
-        <button className="tqa-tb act" onClick={show.replay}>↺ 重放</button>
       </div>
 
       {/* ═══ 动态侧栏 ═══ */}
