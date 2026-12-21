@@ -349,6 +349,9 @@
  border-radius:9px;padding:8px 16px;cursor:pointer}
 /* 空状态提示（消息流） */
 .tqa-chat-empty{margin:auto;text-align:center;color:var(--dim);font-size:12px;opacity:.7;line-height:2}
+/* ── T1 深色主题：浮层近实底 + 投影分层（避免与下层面板文字透叠发糊） ── */
+.tqa-root[data-theme="t1"] .tqa-histmenu,
+.tqa-root[data-theme="t1"] .tqa-upmenu{background:rgba(18,25,36,.94);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 /* 浅色主题微调 */
 .tqa-root[data-theme="t3"] .tqa-sub{text-shadow:0 2px 14px rgba(255,255,255,.9)}
 .tqa-root[data-theme="t3"] .tqa-disp{background:rgba(255,255,255,.9)}
