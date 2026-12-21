@@ -285,6 +285,9 @@
  background:var(--brandSoft);border-radius:7px;padding:6px 10px 5px;margin:6px 0;overflow:hidden;
  animation:tqa-msg-in .24s ease-out}
 .tqa-fpcard.dead{border-left-color:var(--dead);background:transparent;opacity:.62}
+/* 死亡进程：盲文循环停转，变灰为 ✓ */
+.tqa-fpcard.dead .tqa-spin{color:var(--dead)}
+.tqa-fpcard.dead .tqa-spin::after{content:'✓';animation:none;font-size:10px;line-height:1.4}
 .tqa-fpcard.open{opacity:1}
 .tqa-fpcard.flash{animation:tqa-fflash .55s ease}
 @keyframes tqa-fflash{25%{background:rgba(206,200,187,.12);border-left-color:var(--warm)}}
