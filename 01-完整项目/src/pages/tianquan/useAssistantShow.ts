@@ -219,24 +219,50 @@ export function useAssistantShow() {
     }
   };
 
-  /* ── 主入口：载入任务并完整回放 ── */
-  const play = useCallback((task: TaskRecord, script?: TaskScript) => {
+  /* ── 载入任务到待命：清空舞台、更新任务头，等待点击光球收音 ── */
+  const arm = useCallback((task: TaskRecord, script?: TaskScript) => {
+    curTask.current = task;
+    curScript.current = script ?? getScriptForTask(task);
+    runningRef.current = false;
+    tl.clear(); tl.reset();
+    pidSeq.current = 0; produceRef.current = 0; setProduce(0);
+    spawnedRef.current = new Set();
+    setMsgs([]); setPanels([]);
+    setChip('待命'); setDisp(false);
+    setSubtitle({ text: '', show: false }); setSubHead({ text: '', show: false });
+    setTheater(false);
+    sigRef.current.theater = false; sigRef.current.listening = false;
+    setTaskMeta({ name: task.title, idStr: `BJGA-T-${task.id.replace('task-', '').toUpperCase()}`, req: task.desc || task.title });
+  }, [tl]);
+
+  /* ── 执行当前任务：voice=点球收音全流程（剧场态）；direct=直接回放对话（键入）。
+     force=true 允许打断进行中的任务（重放按钮用）；点光球走默认防重入 ── */
+  const run = useCallback((mode: 'voice' | 'direct', force = false) => {
+    const task = curTask.current;
+    const sc = curScript.current;
+    if (!task || !sc) return;
+    if (runningRef.current && !force) return;
+    runningRef.current = true;
     tl.clear(); tl.reset();
     pidSeq.current = 0; produceRef.current = 0; setProduce(0);
     spawnedRef.current = new Set();
     setMsgs([]); setPanels([]); setChip('待命'); setDisp(false);
-    setTaskMeta({ name: task.title, idStr: `BJGA-T-${task.id.replace('task-', '').toUpperCase()}`, req: task.desc || task.title });
-    curTask.current = task;
-    const sc = script ?? getScriptForTask(task);
-    curScript.current = sc;
-    runningRef.current = true;
+    setSubtitle({ text: '', show: false }); setSubHead({ text: '', show: false });
+    setTheater(false);
+    sigRef.current.theater = false; sigRef.current.listening = false;
 
     const desc = task.desc || sc.userPrompt;
-    const tRecede = playPrelude(desc);
-    tl.at(tRecede + 700, () => pushMsg({ from: 'user', text: desc, badge: '🎤' }));
-
-    let t = tRecede + 1400;
-    // 跳过脚本自带的 user 首条（序幕已派发）
+    let tBase: number;
+    if (mode === 'voice') {
+      tBase = playPrelude(desc); // 收音 → 字幕 → 派发 → 回场
+      tl.at(tBase + 700, () => pushMsg({ from: 'user', text: desc, badge: '🎤' }));
+      tBase += 1400;
+    } else {
+      tBase = 600;
+      tl.at(tBase, () => pushMsg({ from: 'user', text: desc, badge: '键' }));
+    }
+    let t = tBase;
+    // 跳过脚本自带的 user 首条（序幕/键入已派发）
     const list = sc.msgs[0]?.from === 'user' ? sc.msgs.slice(1) : sc.msgs;
     list.forEach((m) => {
       t += Math.max(200, m.delay);
@@ -295,7 +321,7 @@ export function useAssistantShow() {
       pushMsg({ from: 'agent', agentId: 'master', text: '已记录（演示环境）。正式版将经总控编排专业智能体执行。' }));
   }, [tl]);
 
-  /* ── 新建任务（通用组队剧本） ── */
+  /* ── 新建任务（通用组队剧本，创建即直接执行） ── */
   const playCustom = useCallback((name: string, desc: string) => {
     const task: TaskRecord = {
       id: `task-live-${Date.now() % 100000}`,
@@ -312,20 +338,20 @@ export function useAssistantShow() {
       agentIds: task.agents,
       title: name,
     });
-    play(task, script);
-  }, [play]);
+    arm(task, script);
+    run('direct');
+  }, [arm, run]);
 
-  const replay = useCallback(() => {
-    if (curTask.current) play(curTask.current, curScript.current ?? undefined);
-  }, [play]);
+  /** ↺ 重放 = 打断并直接回放当前任务对话（不进收音剧场；看收音全流程请点光球） */
+  const replay = useCallback(() => { run('direct', true); }, [run]);
 
-  /** 空闲时点球 = 重放当前任务（剧场态由 play 统一编排） */
+  /** 点左下角光球 = 收音全流程（唯一触发收听的入口） */
   const micClick = useCallback(() => {
-    if (!runningRef.current && !sigRef.current.theater) replay();
-  }, [replay]);
+    if (!runningRef.current && !sigRef.current.theater) run('voice');
+  }, [run]);
 
   return {
     msgs, panels, chip, theater, subtitle, subHead, disp, produce, taskMeta,
-    sigRef, play, replay, playCustom, confirmChoice, upload, sendText, micClick,
+    sigRef, arm, replay, playCustom, confirmChoice, upload, sendText, micClick,
   };
 }

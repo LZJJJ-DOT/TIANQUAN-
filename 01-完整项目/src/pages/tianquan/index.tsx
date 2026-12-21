@@ -67,11 +67,11 @@ export default function TianquanAssistantPage() {
 
   useEffect(() => { themeRef.current = theme; localStorage.setItem('tqa.theme', theme); }, [theme]);
 
-  /* 自动开演（StrictMode 双跑防护：不清理 timer，靠 bootedRef 保证只排程一次） */
+  /* 初始载入 demo1 到待命态（不自动收音——点左下角光球才开始，StrictMode 双跑防护） */
   useEffect(() => {
     if (bootedRef.current) return;
     bootedRef.current = true;
-    window.setTimeout(() => show.play(DEMO_TASKS[0]), 700);
+    window.setTimeout(() => show.arm(DEMO_TASKS[0]), 700);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -91,7 +91,7 @@ export default function TianquanAssistantPage() {
     return () => document.removeEventListener('click', close);
   }, []);
 
-  const playTask = (t: TaskRecord) => { setHistOpen(false); show.play(t); };
+  const playTask = (t: TaskRecord) => { setHistOpen(false); show.arm(t); };
 
   return (
     <div className={`tqa-root${show.theater ? ' theater' : ''}`} data-theme={theme}>
