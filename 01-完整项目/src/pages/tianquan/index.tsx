@@ -203,9 +203,7 @@ export default function TianquanAssistantPage() {
               </div>
               <div className={`tqa-plus${show.needMaterial ? ' need' : ''}`} title="添加多模态材料" onClick={(e) => { e.stopPropagation(); setUpOpen((v) => !v); }}>
                 <div className={`tqa-upmenu${upOpen ? ' show' : ''}`}>
-                  <span onClick={() => { setUpOpen(false); show.upload('图片'); }}>🖼 上传图片</span>
-                  <span onClick={() => { setUpOpen(false); show.upload('视频'); }}>🎬 上传视频</span>
-                  <span onClick={() => { setUpOpen(false); show.upload('音频文件'); }}>🎙 上传音频文件</span>
+                  <span onClick={() => { setUpOpen(false); show.upload('文件'); }}>📎 上传文件</span>
                 </div>
               </div>
               <input
