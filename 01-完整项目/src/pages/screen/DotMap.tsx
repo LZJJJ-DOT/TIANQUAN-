@@ -200,9 +200,7 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         }
       }
 
-      /* 区名 + 接报数标签：zoom 后只保留选中区标签；字体随绘制分别设置（描边/填充同字体） */
-      const halo = t1 ? 'rgba(8,9,12,.62)' : 'rgba(255,255,255,.72)';
-      const nameC = t1 ? 'rgba(200,209,222,.92)' : 'rgba(64,86,118,.92)';
+      /* 区名标签：不描边、不带数字；T1 白字 / T3 黑字；zoom 后只保留选中区标签 */
       const rects: number[][] = [];
       const clash = (x: number, y: number, w: number, h: number) =>
         rects.some((r) => x < r[0] + r[2] + 2 * dpr / z && x + w + 2 * dpr / z > r[0] && y < r[1] + r[3] && y + h > r[1]);
@@ -213,29 +211,15 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         const px = ox + (g[0] - geo.minx) * s;
         const py = oy + (geo.maxy - g[1]) * s + 8 * dpr / z;
         const nm = n.replace(/区$/, '');
-        const cnt = String(districtStat(n).alerts);
-        const f1 = K(9.5 * dpr);
-        const f2 = `600 ${K(10 * dpr)}`;
-        const gap = K(4 * dpr);
-        ctx.font = `${f1}px Consolas`;
+        ctx.font = `600 ${K(10 * dpr)}px Consolas`;
         const w1 = ctx.measureText(nm).width;
-        ctx.font = `${f2}px Consolas`;
-        const w2 = ctx.measureText(cnt).width;
-        const x0 = px - (w1 + gap + w2) / 2;
-        if (clash(x0, py - K(5 * dpr), w1 + gap + w2, K(10 * dpr))) return;
-        rects.push([x0, py - K(5 * dpr), w1 + gap + w2, K(10 * dpr)]);
+        const x0 = px - w1 / 2;
+        if (clash(x0, py - K(5 * dpr), w1, K(10 * dpr))) return;
+        rects.push([x0, py - K(5 * dpr), w1, K(10 * dpr)]);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.lineWidth = K(3 * dpr);
-        ctx.strokeStyle = halo;
-        ctx.font = `${f1}px Consolas`;
-        ctx.strokeText(nm, x0, py);
-        ctx.fillStyle = n === sel && z > 1.3 ? (t1 ? '#F5F7FA' : '#16324F') : nameC;
+        ctx.fillStyle = t1 ? '#FFFFFF' : '#000000';
         ctx.fillText(nm, x0, py);
-        ctx.font = `${f2}px Consolas`;
-        ctx.strokeText(cnt, x0 + w1 + gap, py);
-        ctx.fillStyle = n === geo.hot ? `rgba(${WARM},.95)` : `rgba(${BLUE},.92)`;
-        ctx.fillText(cnt, x0 + w1 + gap, py);
       });
 
       /* 警情脉冲：金环呼吸（不写文字，避免与区名互遮） */
