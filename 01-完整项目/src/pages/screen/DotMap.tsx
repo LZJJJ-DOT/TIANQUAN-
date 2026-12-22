@@ -101,6 +101,18 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
   const cam = useRef({ z: 1, z0: 1, t0: -1e9, cx: 0, cy: 0, px: 0, py: 0 });
   const drag = useRef<{ x: number; y: number; px: number; py: number; moved: number } | null>(null);
   const [dragging, setDragging] = useState(false);
+  /* 选中区的边 key 集（全顶点数据下邻区共用边逐点一致）：
+   * 画邻区灰线时跳过这些边——选中边界处只留一根纯蓝线，无灰线抗锯齿边缘透出 */
+  const selEdgeSet = useMemo(() => {
+    const s = new Set<string>();
+    const key = (a: number[], b: number[]) =>
+      `${Math.min(a[0], b[0])},${Math.min(a[1], b[1])}|${Math.max(a[0], b[0])},${Math.max(a[1], b[1])}`;
+    (selected ? BJMAP[selected] : []).forEach((r: number[][]) => {
+      for (let i = 0; i < r.length - 1; i++) s.add(key(r[i], r[i + 1]));
+    });
+    return s;
+  }, [selected]);
+  const selEdgeRef = useRef(selEdgeSet); selEdgeRef.current = selEdgeSet;
 
   /* 选中变化 → 重定相机目标（zoom-in 到质心 / zoom-out 回全域），重置拖拽 */
   useEffect(() => {
@@ -195,32 +207,29 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         }
       }
 
-      /* 区界线性描边：zoom 后渐显（邻区合并单 stroke + halo 弥缝，选中区压蓝实线）
-       * 邻区全部环并成一条 path 一次 stroke——同次 stroke 内重叠段不叠 alpha
-       * （两区共界并成一束均匀带而非发暗双线）；再叠一层宽笔淡铺 halo，
-       * 弥合各区独立简化造成的顶点错位，转角柔和贴合；线宽÷z 屏幕恒定 */
+      /* 区界线性描边：zoom 后渐显（邻区单 stroke 合并，选中区压蓝实线）
+       * mapData 已换全顶点数据（邻区共用边界逐点一致），描边天然完全贴合；
+       * 邻区全部环并成一条 path 一次 stroke，同次 stroke 内重叠段不叠 alpha；
+       * 线宽÷z 屏幕恒定 */
       const oa = Math.min(1, Math.max(0, (z - 1.15) / 0.9)); // z 1.15→2.05 渐显
       if (oa > 0.01) {
         const EDGE = t1 ? '157,176,208' : '96,116,150';
+        const selE = selEdgeRef.current;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         ctx.beginPath();
         Object.keys(BJMAP).forEach((n) => {
           if (n === sel) return;
           BJMAP[n].forEach((r) => {
-            r.forEach((p, i) => {
-              const x = ox + (p[0] - geo.minx) * s;
-              const y = oy + (geo.maxy - p[1]) * s;
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            });
-            ctx.closePath();
+            for (let i = 0; i < r.length - 1; i++) {
+              const a = r[i], b = r[i + 1];
+              if (selE.has(`${Math.min(a[0], b[0])},${Math.min(a[1], b[1])}|${Math.max(a[0], b[0])},${Math.max(a[1], b[1])}`)) continue;
+              ctx.moveTo(ox + (a[0] - geo.minx) * s, oy + (geo.maxy - a[1]) * s);
+              ctx.lineTo(ox + (b[0] - geo.minx) * s, oy + (geo.maxy - b[1]) * s);
+            }
           });
         });
-        ctx.strokeStyle = `rgba(${EDGE},${(0.13 * oa).toFixed(3)})`; // halo 宽笔淡铺弥缝
-        ctx.lineWidth = K(2.6 * dpr);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(${EDGE},${(0.42 * oa).toFixed(3)})`; // 核心细线
+        ctx.strokeStyle = `rgba(${EDGE},${(0.45 * oa).toFixed(3)})`;
         ctx.lineWidth = K(1.1 * dpr);
         ctx.stroke();
         if (sel) {
