@@ -1,23 +1,44 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BJMAP } from './mapData';
 
-/* 北京 16 区点阵地图：一次性采样 + 点击选区 + 脉冲标注
- * 采样：bbox 预筛 + 射线法 pip（07.5 预览稿验证过的算法）；
- * 渲染：点阵网格，选中区高亮其余降暗；8 处警情标注金环呼吸（rAF+interval 双驱动，绝对时间幂等）。 */
+/* 北京 16 区点阵地图：热度着色 + 区名标签 + 点击选区 + hover 悬浮卡 + 脉冲标注
+ * 采样：bbox 预筛 + 射线法 pip；标签锚点=区内采样点质心（保证落在区内）；
+ * 渲染 rAF+interval 双驱动，绝对时间幂等（IAB 隐藏页安全）。 */
 
 const HOT: [number, number, string][] = [
   [116.455, 39.936, '三里屯'], [116.316, 39.984, '中关村'], [116.46, 39.909, '国贸'], [116.411, 39.914, '王府井'],
   [116.322, 39.895, '北京西站'], [116.361, 39.467, '大兴机场'], [116.474, 39.996, '望京'], [116.287, 39.829, '丽泽'],
 ];
 
+/** 各区态势 mock：按区名 hash 出稳定值（演示数据，全区共享） */
+export function districtStat(n: string) {
+  let h = 0;
+  for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
+  const r = (k: number, a: number, b: number) => a + (Math.floor(h / 7 ** k) % (b - a + 1));
+  const types = ['电信诈骗 · 纠纷', '纠纷 · 求助', '盗窃 · 纠纷', '聚集 · 扰序'];
+  return { alerts: r(1, 8, 58), tasks: r(2, 2, 6), type: types[h % types.length], idx: r(3, 62, 91) };
+}
+
+function inRing(x: number, y: number, r: number[][]): boolean {
+  let c = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    if (((r[i][1] > y) !== (r[j][1] > y)) && (x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0])) c = !c;
+  }
+  return c;
+}
+const inDistrict = (x: number, y: number, n: string) => BJMAP[n].some((r) => inRing(x, y, r));
+
 interface Geo {
   minx: number; maxx: number; miny: number; maxy: number;
-  bbox: Map<string, number[]>; rings: { name: string; r: number[][] }[];
+  bbox: Map<string, number[]>;
+  centroid: Map<string, [number, number]>;
+  q: Map<string, number>;      // 警情热度 0-1
+  hot: string;                 // 今日最热区
+  labels: string[];            // 可放标签的区（bbox 足够大）
 }
 function precompute(): Geo {
   const xs: number[] = [], ys: number[] = [];
   const bbox = new Map<string, number[]>();
-  const rings: { name: string; r: number[][] }[] = [];
   Object.keys(BJMAP).forEach((n) => BJMAP[n].forEach((r) => {
     let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
     r.forEach((p) => {
@@ -27,19 +48,41 @@ function precompute(): Geo {
     });
     bbox.set(n, [Math.min(a, bbox.get(n)?.[0] ?? 1e9), Math.max(b, bbox.get(n)?.[1] ?? -1e9),
       Math.min(c, bbox.get(n)?.[2] ?? 1e9), Math.max(d, bbox.get(n)?.[3] ?? -1e9)]);
-    rings.push({ name: n, r });
   }));
-  return {
-    minx: Math.min(...xs), maxx: Math.max(...xs), miny: Math.min(...ys), maxy: Math.max(...ys),
-    bbox, rings,
-  };
-}
-function inRing(x: number, y: number, r: number[][]): boolean {
-  let c = false;
-  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    if (((r[i][1] > y) !== (r[j][1] > y)) && (x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0])) c = !c;
-  }
-  return c;
+  /* 标签锚点：区内网格采样质心（不落在区内则取最近采样点） */
+  const centroid = new Map<string, [number, number]>();
+  Object.keys(BJMAP).forEach((n) => {
+    const b = bbox.get(n)!;
+    const pts: [number, number][] = [];
+    const N = 26;
+    for (let iy = 0; iy < N; iy++) {
+      for (let ix = 0; ix < N; ix++) {
+        const x = b[0] + ((b[1] - b[0]) * (ix + 0.5)) / N;
+        const y = b[2] + ((b[3] - b[2]) * (iy + 0.5)) / N;
+        if (inDistrict(x, y, n)) pts.push([x, y]);
+      }
+    }
+    if (pts.length) {
+      const sx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+      const sy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      let c0: [number, number] = [sx, sy];
+      if (!inDistrict(c0[0], c0[1], n)) {
+        c0 = pts.reduce((a, p) => ((p[0] - sx) ** 2 + (p[1] - sy) ** 2 < (a[0] - sx) ** 2 + (a[1] - sy) ** 2 ? p : a), pts[0]);
+      }
+      centroid.set(n, c0);
+    }
+  });
+  /* 热度归一 */
+  const stats = Object.keys(BJMAP).map((n) => ({ n, a: districtStat(n).alerts }));
+  const mn = Math.min(...stats.map((s) => s.a)), mx = Math.max(...stats.map((s) => s.a));
+  const q = new Map<string, number>(stats.map((s) => [s.n, (s.a - mn) / Math.max(1, mx - mn)]));
+  const hot = stats.reduce((m, s) => (s.a > m.a ? s : m), stats[0]).n;
+  /* 中心小城（东城/西城/石景山）放不下标签，只在 hover 呈现 */
+  const labels = Object.keys(BJMAP).filter((n) => {
+    const b = bbox.get(n)!;
+    return (b[1] - b[0]) * (b[3] - b[2]) > 0.012;
+  });
+  return { minx: Math.min(...xs), maxx: Math.max(...xs), miny: Math.min(...ys), maxy: Math.max(...ys), bbox, centroid, q, hot, labels };
 }
 
 interface Props {
@@ -53,9 +96,10 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const geo = useMemo(precompute, []);
   const [hover, setHover] = useState<string | null>(null);
-  const whichRef = useRef<((lng: number, lat: number) => string | null) | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
   const selRef = useRef(selected); selRef.current = selected;
   const hovRef = useRef(hover); hovRef.current = hover;
+  const whichRef = useRef<((lng: number, lat: number) => string | null) | null>(null);
 
   /* 布局参数随容器尺寸重算（存 ref 供点击反解） */
   const view = useRef({ s: 1, ox: 0, oy: 0, W: 0, H: 0, pad: 0, dpr: 1 });
@@ -80,10 +124,10 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
     ro.observe(wrap);
 
     const which = (lng: number, lat: number): string | null => {
-      for (const { name, r } of geo.rings) {
-        const b = geo.bbox.get(name)!;
+      for (const n of Object.keys(BJMAP)) {
+        const b = geo.bbox.get(n)!;
         if (lng < b[0] || lng > b[1] || lat < b[2] || lat > b[3]) continue;
-        if (inRing(lng, lat, r)) return name;
+        if (inDistrict(lng, lat, n)) return n;
       }
       return null;
     };
@@ -92,23 +136,65 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
     const draw = (now: number) => {
       const { s, ox, oy, W, H, pad, dpr } = view.current;
       const t1 = theme === 't3';
-      const sel = selRef.current, hov = hovRef.current;
+      const BLUE = t1 ? '126,150,255' : '29,95,214';
+      const WARM = t1 ? '206,200,187' : '154,123,69';
+      const sel = selRef.current, hov = hovRef.current, hot = geo.hot;
       ctx.clearRect(0, 0, W, H);
+
+      /* 点阵：热度着色（alpha/点径随热度）+ 选中覆盖 + hover 增亮 */
       const step = 6.5 * dpr;
       for (let gy = pad; gy < H - pad; gy += step) {
         for (let gx = pad; gx < W - pad; gx += step) {
           const n = which(geo.minx + (gx - ox) / s, geo.maxy - (gy - oy) / s);
           if (!n) continue;
-          const on = n === sel, hv = n === hov;
-          if (on) ctx.fillStyle = t1 ? 'rgba(126,150,255,.92)' : 'rgba(29,95,214,.88)';
-          else if (hv) ctx.fillStyle = t1 ? 'rgba(126,150,255,.55)' : 'rgba(29,95,214,.5)';
-          else if (sel) ctx.fillStyle = t1 ? 'rgba(126,150,255,.13)' : 'rgba(29,95,214,.15)';
-          else ctx.fillStyle = t1 ? 'rgba(126,150,255,.3)' : 'rgba(29,95,214,.3)';
+          const hq = geo.q.get(n) ?? 0;
+          const on = n === sel;
+          const isHot = n === hot;
+          let fill: string;
+          let rad: number;
+          if (on) {
+            fill = `rgba(${BLUE},.9)`;
+            rad = 2.2 * dpr;
+          } else {
+            const a = hov === n ? 0.72 : 0.15 + 0.55 * hq;
+            fill = isHot ? `rgba(${WARM},${a})` : `rgba(${BLUE},${a})`;
+            rad = (1.02 + 0.85 * hq) * dpr;
+          }
+          ctx.fillStyle = fill;
           ctx.beginPath();
-          ctx.arc(gx, gy, (on ? 2.1 : 1.3) * dpr, 0, 6.2832);
+          ctx.arc(gx, gy, rad, 0, 6.2832);
           ctx.fill();
         }
       }
+
+      /* 区名 + 接报数标签（大区才放，锚点=区内质心） */
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const halo = t1 ? 'rgba(8,9,12,.62)' : 'rgba(255,255,255,.72)';
+      const nameC = t1 ? 'rgba(200,209,222,.92)' : 'rgba(64,86,118,.92)';
+      geo.labels.forEach((n) => {
+        const c = geo.centroid.get(n);
+        if (!c) return;
+        const px = ox + (c[0] - geo.minx) * s;
+        const py = oy + (geo.maxy - c[1]) * s + 8 * dpr;
+        const nm = n.replace(/区$/, '');
+        const cnt = String(districtStat(n).alerts);
+        ctx.font = `${9.5 * dpr}px Consolas`;
+        const w1 = ctx.measureText(nm).width;
+        ctx.font = `600 ${10 * dpr}px Consolas`;
+        const w2 = ctx.measureText(cnt).width;
+        const gap = 4 * dpr;
+        const x0 = px - (w1 + gap + w2) / 2;
+        ctx.lineWidth = 3 * dpr;
+        ctx.strokeStyle = halo;
+        ctx.strokeText(nm, x0, py);
+        ctx.strokeText(cnt, x0 + w1 + gap, py);
+        ctx.fillStyle = n === sel ? (t1 ? '#F5F7FA' : '#16324F') : nameC;
+        ctx.fillText(nm, x0, py);
+        ctx.fillStyle = n === geo.hot ? `rgba(${WARM},.95)` : `rgba(${BLUE},.92)`;
+        ctx.fillText(cnt, x0 + w1 + gap, py);
+      });
+
       /* 警情脉冲标注：金环呼吸（绝对时间幂等） */
       const ph = 0.5 + 0.5 * Math.sin(now / 700);
       HOT.forEach(([lng, lat, label]) => {
@@ -137,24 +223,40 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
     const gx = (ev.clientX - rect.left) * dpr, gy = (ev.clientY - rect.top) * dpr;
     return whichRef.current(geo.minx + (gx - ox) / s, geo.maxy - (gy - oy) / s);
   };
-  const onClick = (ev: React.MouseEvent) => {
-    const n = pick(ev);
-    onSelect(n && n !== selected ? n : null);
-  };
   const onMove = (ev: React.MouseEvent) => {
+    const wrap = wrapRef.current;
+    if (wrap) {
+      const r = wrap.getBoundingClientRect();
+      setTip({ x: ev.clientX - r.left, y: ev.clientY - r.top });
+    }
     const n = pick(ev);
     if (n !== hover) setHover(n);
   };
+
+  const hoverStat = hover ? districtStat(hover) : null;
 
   return (
     <div
       ref={wrapRef}
       className={`scr-mapwrap${hover ? ' pick' : ''}`}
-      onClick={onClick}
+      onClick={(ev) => { const n = pick(ev); onSelect(n && n !== selected ? n : null); }}
       onMouseMove={onMove}
-      onMouseLeave={() => setHover(null)}
+      onMouseLeave={() => { setHover(null); setTip(null); }}
     >
       <canvas ref={cvRef} />
+      {hover && hoverStat && tip && (
+        <div
+          className="scr-tip"
+          style={{
+            left: Math.min(tip.x + 14, (wrapRef.current?.clientWidth ?? 400) - 170),
+            top: Math.max(6, tip.y - 64),
+          }}
+        >
+          <b>{hover}</b>
+          <div>接报 <span>{hoverStat.alerts}</span> · 任务 <span>{hoverStat.tasks}</span> · 指数 <span>{hoverStat.idx}</span></div>
+          <div className="t">{hoverStat.type}</div>
+        </div>
+      )}
     </div>
   );
 }

@@ -8,6 +8,8 @@ import { TASKS_BASE } from '../../data/misc';
 import { TASK_STATUS_LABEL } from '../../types';
 import { useApp } from '../../store/AppContext';
 import DotMap from './DotMap';
+import { districtStat } from './DotMap';
+import { BJMAP } from './mapData';
 import { agentMeta } from '../tianquan/useAssistantShow';
 import '../tianquan/tianquan.css';
 import './screen.css';
@@ -97,14 +99,7 @@ const SRC_COLS = [
   },
 ] as const;
 
-/** 各区态势 mock：按区名 hash 出稳定值（演示数据） */
-function districtStat(n: string) {
-  let h = 0;
-  for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
-  const r = (k: number, a: number, b: number) => a + (Math.floor(h / 7 ** k) % (b - a + 1));
-  const types = ['电信诈骗 · 纠纷', '纠纷 · 求助', '盗窃 · 纠纷', '聚集 · 扰序'];
-  return { alerts: r(1, 8, 58), tasks: r(2, 2, 6), type: types[h % types.length], idx: r(3, 62, 91) };
-}
+/** 各区态势 mock 已移至 DotMap 导出（热度着色/标签/排行共享同一份数据） */
 
 export default function ScreenPage() {
   const { page, setPage } = useApp();
@@ -122,6 +117,13 @@ export default function ScreenPage() {
   }, []);
 
   const selStat = useMemo(() => (selected ? districtStat(selected) : null), [selected]);
+  /* 16 区热度排行（与地图着色同源）：点击即聚焦 */
+  const ranked = useMemo(
+    () => Object.keys(BJMAP).map((n) => ({ n, s: districtStat(n) })).sort((a, b) => b.s.alerts - a.s.alerts),
+    [],
+  );
+  const maxAlerts = ranked[0]?.s.alerts ?? 1;
+  const hotName = ranked[0]?.n;
 
   /* 任务数据（AppContext 同源的 TASKS_BASE） */
   const running = TASKS_BASE.filter((t) => t.status === 'running' || t.status === 'confirm').slice(0, 2);
@@ -202,8 +204,27 @@ export default function ScreenPage() {
         {/* 地图 + 右列 */}
         <div className="scr-mid">
           <div className="scr-map">
-            <span className="scr-tagline">北京全域 · 点阵态势 · 可点选 · 8 处警情脉冲</span>
+            <span className="scr-tagline">北京全域 · 点阵态势 · 按警情热度着色 · 可点选</span>
             <DotMap selected={selected} onSelect={setSelected} theme={theme} />
+            <div className="scr-rank">
+              {ranked.map(({ n, s }) => {
+                const q = s.alerts / maxAlerts;
+                const isHot = n === hotName;
+                const rgb = theme === 't3' ? (isHot ? '154,123,69' : '29,95,214') : (isHot ? '206,200,187' : '126,150,255');
+                return (
+                  <button
+                    key={n}
+                    className={`ri${n === selected ? ' on' : ''}`}
+                    title={`${n} · 今日接报 ${s.alerts} 起`}
+                    onClick={() => setSelected(n === selected ? null : n)}
+                  >
+                    <span className="rn">{n.replace(/区$/, '')}</span>
+                    <span className="rb"><i style={{ width: `${Math.max(8, q * 100)}%`, background: `rgba(${rgb},${(0.4 + 0.55 * q).toFixed(2)})` }} /></span>
+                    <span className={`rc${isHot ? ' hot' : ''}`}>{s.alerts}</span>
+                  </button>
+                );
+              })}
+            </div>
             {selected && selStat && (
               <div className="scr-focus">
                 <h6>
