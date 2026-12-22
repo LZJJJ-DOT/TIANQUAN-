@@ -7,7 +7,7 @@ import {
 import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
 import { TASKS_BASE } from '../../data/misc';
-import { CASE_FOLDERS, MM_TYPE_META, folderStat, type CaseFolder, type MmType } from './caseFolders';
+import { loadFolders, saveFolders, MM_TYPE_META, folderStat, type CaseFolder, type MmType } from './caseFolders';
 import '../tianquan/tianquan.css';
 import './multimodal.css';
 
@@ -66,6 +66,8 @@ export default function MultimodalCenterPage() {
   const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
   useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
 
+  const [folders, setFolders] = useState<CaseFolder[]>(() => loadFolders());
+  const patchFolders = (fs: CaseFolder[]) => { setFolders(fs); saveFolders(fs); };
   const [folder, setFolder] = useState<CaseFolder | null>(null); // null=卷宗层
   const [type, setType] = useState<MmType | 'all'>('all');
   const [sel, setSel] = useState<string | null>(null);
@@ -81,12 +83,13 @@ export default function MultimodalCenterPage() {
     return () => window.removeEventListener('keydown', esc);
   }, [sel, folder]);
 
+  const folderLive = folder ? folders.find((f) => f.id === folder.id) ?? folder : null;
   const list = useMemo(() => {
-    if (!folder) return [];
-    return type === 'all' ? folder.files : folder.files.filter((f) => f.type === type);
-  }, [folder, type]);
-  const selFile = sel && folder ? folder.files.find((f) => f.name === sel) : null;
-  const linkedTask = folder ? TASKS_BASE.find((t) => t.id === folder.linkedTaskId) : null;
+    if (!folderLive) return [];
+    return type === 'all' ? folderLive.files : folderLive.files.filter((f) => f.type === type);
+  }, [folderLive, type]);
+  const selFile = sel && folderLive ? folderLive.files.find((f) => f.name === sel) : null;
+  const linkedTask = folderLive ? TASKS_BASE.find((t) => t.id === folderLive.linkedTaskId) : null;
 
   const toggle = (name: string) => {
     setChecked((cs) => (cs.includes(name) ? cs.filter((c) => c !== name) : [...cs, name]));
@@ -97,11 +100,32 @@ export default function MultimodalCenterPage() {
     setChecked([]);
     setSel(null);
   };
+  /* 素材增删：写回 folders + localStorage（天权助手「发送卷宗」读同一份） */
+  const removeFile = (name: string) => {
+    if (!folderLive) return;
+    const fs = folders.map((f) => (f.id === folderLive.id ? { ...f, files: f.files.filter((x) => x.name !== name) } : f));
+    patchFolders(fs);
+    setChecked((cs) => cs.filter((c) => c !== name));
+    if (sel === name) setSel(null);
+    toast(`已移除素材「${name}」（演示环境，本地模拟）`, 'info');
+  };
+  const addFile = () => {
+    if (!folderLive) return;
+    const t: MmType = type === 'all' ? 'image' : type;
+    const T = MM_TYPE_META[t];
+    const n = folderLive.files.filter((x) => x.type === t).length + 1;
+    const ext = t === 'image' ? 'jpg' : t === 'video' ? 'mp4' : t === 'audio' ? 'mp3' : 'pdf';
+    const name = `补充${T.label}-${String(n).padStart(2, '0')}.${ext}`;
+    const fs = folders.map((f) => (f.id === folderLive.id
+      ? { ...f, files: [...f.files, { name, meta: '演示模拟 · 刚接入', type: t }] } : f));
+    patchFolders(fs);
+    toast(`已添加素材「${name}」到 ${folderLive.name}`, 'success');
+  };
   const analyze = () => {
-    if (!folder) return;
+    if (!folderLive) return;
     if (checked.length < 2) { toast(`联合分析至少选择 2 个素材（当前 ${checked.length}）`, 'info'); return; }
-    toast(`已创建「${folder.name}」联合分析（${checked.length} 个素材）→ 载入关联任务回放`, 'success');
-    window.location.hash = `#/tianquan?task=${folder.linkedTaskId}&auto=1`;
+    toast(`已创建「${folderLive.name}」联合分析（${checked.length} 个素材）→ 载入关联任务回放`, 'success');
+    window.location.hash = `#/tianquan?task=${folderLive.linkedTaskId}&auto=1`;
     setPage('tianquan');
   };
   const gotoTask = (id: string) => {
@@ -122,7 +146,7 @@ export default function MultimodalCenterPage() {
         </button>
         <span style={{ flex: 1 }} />
         <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>
-        {folder && (
+        {folderLive && (
           <button className="mm-cta" onClick={analyze}><Play size={12} />联合分析（{checked.length}）</button>
         )}
       </div>
@@ -150,28 +174,28 @@ export default function MultimodalCenterPage() {
           <h1>多模态中心</h1>
           <span className="sub">MULTIMODAL · 按案件卷宗组织的图文音视频分析</span>
           <span className="cnt">
-            {folder ? `${folder.name} · ${folder.files.length} 素材` : `${CASE_FOLDERS.length} 卷宗 · ${CASE_FOLDERS.reduce((a, f) => a + f.files.length, 0)} 素材`}
+            {folder ? `${folder.name} · ${folder.files.length} 素材` : `${folders.length} 卷宗 · ${folders.reduce((a, f) => a + f.files.length, 0)} 素材`}
           </span>
         </div>
 
         {/* 面包屑（卷宗内） */}
-        {folder && (
+        {folderLive && (
           <div className="mm-crumb">
             <button onClick={() => { setFolder(null); setType('all'); setChecked([]); }}><ArrowLeft size={12} />返回卷宗列表</button>
             <span className="sep">/</span>
-            <span className="cur"><FolderOpen size={12} />{folder.name}</span>
-            <span className="no">{folder.caseNo}</span>
+            <span className="cur"><FolderOpen size={12} />{folderLive.name}</span>
+            <span className="no">{folderLive.caseNo}</span>
             {linkedTask && (
-              <button className="mm-link-task" onClick={() => gotoTask(folder.linkedTaskId)}>
+              <button className="mm-link-task" onClick={() => gotoTask(folderLive.linkedTaskId)}>
                 <Link2 size={11} />{linkedTask.title}
               </button>
             )}
           </div>
         )}
 
-        {folder ? (
+        {folderLive ? (
           <>
-            <p className="mm-folder-desc">{folder.desc}</p>
+            <p className="mm-folder-desc">{folderLive.desc}</p>
             <div className="mm-filters">
               <button className={`mm-chip${type === 'all' ? ' on' : ''}`} onClick={() => setType('all')}>全部</button>
               {(Object.keys(MM_TYPE_META) as MmType[]).map((t) => (
@@ -194,8 +218,13 @@ export default function MultimodalCenterPage() {
                         <span className="mm-c-ic" style={{ background: T.tile }}><T.icon size={16} strokeWidth={1.9} /></span>
                         <span className="mm-c-name">
                           <b>{f.name}</b>
-                          <i>{folder.name}</i>
+                          <i>{folderLive.name}</i>
                         </span>
+                        <span
+                          className="mm-del"
+                          title="移除素材"
+                          onClick={(e) => { e.stopPropagation(); removeFile(f.name); }}
+                        >×</span>
                       </div>
                       <p className="mm-c-role">{f.meta}</p>
                     </button>
@@ -209,11 +238,14 @@ export default function MultimodalCenterPage() {
                 );
               })}
               {list.length === 0 && <div className="mm-empty">本卷宗没有该类型的素材</div>}
+              <button className="mm-card add" onClick={addFile} title={`添加${type === 'all' ? '' : MM_TYPE_META[type as MmType].label}素材`}>
+                <Plus size={24} strokeWidth={1.6} />
+              </button>
             </div>
           </>
         ) : (
           <div className="mm-grid">
-            {CASE_FOLDERS.map((f) => {
+            {folders.map((f) => {
               const st = folderStat(f);
               const task = TASKS_BASE.find((t) => t.id === f.linkedTaskId);
               return (
@@ -275,7 +307,7 @@ export default function MultimodalCenterPage() {
 
       {/* ═══ 素材详情抽屉 ═══ */}
       <div className={`mm-mask${sel ? ' open' : ''}`} onClick={() => setSel(null)} />
-      {selFile && folder && (
+      {selFile && folderLive && (
         <aside className={`mm-drawer${sel ? ' open' : ''}`}>
           <header className="mm-d-hd">
             <span className="mm-c-ic lg" style={{ background: MM_TYPE_META[selFile.type].tile }}>
@@ -283,7 +315,7 @@ export default function MultimodalCenterPage() {
             </span>
             <div className="tt">
               <b>{selFile.name}</b>
-              <i><span className="mt">{`${MM_TYPE_META[selFile.type].label} · ${selFile.meta} · ${folder.name}`}</span></i>
+              <i><span className="mt">{`${MM_TYPE_META[selFile.type].label} · ${selFile.meta} · ${folderLive.name}`}</span></i>
             </div>
             <button className="mm-x" onClick={() => setSel(null)}><X size={15} /></button>
           </header>
@@ -309,7 +341,7 @@ export default function MultimodalCenterPage() {
                 <Play size={12} />发起联合分析
               </button>
             </div>
-            <p className="mm-note">联合分析将由多模态子智能体在任务流中完成：抽取要素 → 时间轴对齐 → 交叉印证 → 输出结构化结论（演示环境为剧本回放，回放任务：{folder.linkedTaskId}）。</p>
+            <p className="mm-note">联合分析将由多模态子智能体在任务流中完成：抽取要素 → 时间轴对齐 → 交叉印证 → 输出结构化结论（演示环境为剧本回放，回放任务：{folderLive.linkedTaskId}）。</p>
           </div>
         </aside>
       )}

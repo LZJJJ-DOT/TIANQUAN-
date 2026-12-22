@@ -241,15 +241,18 @@
 @keyframes tqa-micPulse{0%{transform:scale(.7);opacity:.7}75%{transform:scale(1.22);opacity:0}100%{opacity:0}}
 .tqa-micorb{width:56px;height:56px;display:block;position:relative}
 .tqa-micorb canvas{width:100%;height:100%;display:block}
-.tqa-plus{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--panelLine);
- background:var(--inputBg);color:var(--sub);font-size:17px;display:flex;align-items:center;justify-content:center;
- cursor:pointer;user-select:none;transition:.2s;position:relative}
-.tqa-plus:hover{color:var(--brand);border-color:var(--brandLn)}
-.tqa-plus::before{content:'＋';display:block;transition:transform .25s}
-.tqa-plus:hover::before{transform:rotate(90deg)}
-/* 材料门控等待：＋号脉冲提示 */
-.tqa-plus.need{border-color:var(--brand);color:var(--brand);animation:tqa-needPulse 1.5s ease-in-out infinite}
-@keyframes tqa-needPulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 7px var(--brandSoft)}}
+.tqa-plus{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--panelLine);
+ background:var(--inputBg);cursor:pointer;user-select:none;transition:.2s;position:relative}
+/* 十字用双伪元素绘制：绕几何中心旋转（字符 ＋ 的侧边距不对称会导致偏心旋转） */
+.tqa-plus::before,.tqa-plus::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:1.8px;
+ border-radius:1px;background:var(--dim);transform:translate(-50%,-50%);transition:transform .25s ease,background .2s}
+.tqa-plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+.tqa-plus:hover{border-color:var(--brandLn)}
+.tqa-plus:hover::before{transform:translate(-50%,-50%) rotate(90deg);background:var(--brand)}
+.tqa-plus:hover::after{transform:translate(-50%,-50%) rotate(180deg);background:var(--brand)}
+/* 材料门控等待：＋号转品牌色静默提示（不做脉冲动画） */
+.tqa-plus.need{border-color:var(--brandLn)}
+.tqa-plus.need::before,.tqa-plus.need::after{background:var(--brand)}
 .tqa-upmenu{position:absolute;bottom:46px;left:0;background:var(--panelBg);backdrop-filter:blur(10px);
  border:1px solid var(--panelLine);border-radius:11px;box-shadow:var(--shadow);padding:5px;
  display:none;flex-direction:column;min-width:140px;z-index:20}

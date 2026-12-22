@@ -6,7 +6,7 @@ import {
 import type { PageKey, TaskRecord } from '../../types';
 import { useApp } from '../../store/AppContext';
 import { TASKS_BASE } from '../../data/misc';
-import { CASE_FOLDERS, folderSummary } from '../multimodal/caseFolders';
+import { loadFolders, folderSummary } from '../multimodal/caseFolders';
 import OrbCanvas from './OrbCanvas';
 import ChatMsg from './ChatMsg';
 import ProcessPanel from './ProcessPanel';
@@ -76,7 +76,7 @@ export default function TianquanAssistantPage() {
     const task = TASKS_BASE.find((t) => t.id === want) ?? DEMO_TASKS[0];
     /* auto=1：深链直达即开演（联合分析/关联任务/联查演示等入口），材料门控自动放行 */
     const auto = q.get('auto') === '1';
-    window.setTimeout(() => (auto ? (show.arm(task), show.run('direct')) : show.arm(task)), 700);
+    window.setTimeout(() => (auto ? (show.arm(task), show.run('direct', false, { autoMaterial: true })) : show.arm(task)), 700);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -207,7 +207,7 @@ export default function TianquanAssistantPage() {
                 </div>
                 <div className={`tqa-dosmenu${dosOpen ? ' show' : ''}`}>
                   <div className="hl">选择案件卷宗 · 发送到对话</div>
-                  {CASE_FOLDERS.map((f) => (
+                  {loadFolders().map((f) => (
                     <div key={f.id} onClick={() => { setDosOpen(false); show.sendDossier(f.id); }}>
                       <b>{f.name}</b>
                       <i>{f.caseNo}</i>

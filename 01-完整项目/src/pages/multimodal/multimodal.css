@@ -13,6 +13,16 @@
  border-radius:8px;padding:4px 13px;cursor:pointer;transition:.18s}
 .mm-chip:hover{color:var(--txt);border-color:var(--brandLn)}
 .mm-chip.on{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft);font-weight:600}
+/* 素材移除钮（悬停卡片浮现） */
+.mm-del{flex:none;width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+ color:var(--dim);font-size:14px;line-height:1;background:transparent;border:1px solid transparent;cursor:pointer;
+ opacity:0;transition:.15s}
+.mm-c-top:hover .mm-del,.mm-del:hover{opacity:1}
+.mm-del:hover{color:var(--danger);border-color:var(--dangerLn);background:var(--dangerSoft)}
+/* 添加素材虚线卡 */
+.mm-card.add{border:2.6px dashed var(--embedLn);background:transparent;box-shadow:none;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;color:var(--dim);min-height:96px;transition:.18s}
+.mm-card.add:hover{border-color:var(--brandLn);color:var(--brand);background:var(--brandSoft);transform:none}
 /* 素材卡片（固定 4 列） */
 .mm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;grid-auto-rows:1fr}
 .mm-card{display:flex;flex-direction:column;background:var(--panelBg);border:1px solid var(--panelLine);border-radius:12px;

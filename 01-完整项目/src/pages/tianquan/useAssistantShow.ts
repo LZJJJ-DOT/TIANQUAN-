@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { CardSpec, ScriptMsg, TaskRecord, TaskScript } from '../../types';
 import { buildScript, confirmFollowUps, getScriptForTask } from '../../scripts/demoScripts';
 import { TASKS_BASE } from '../../data/misc';
-import { CASE_FOLDERS, folderSummary } from '../multimodal/caseFolders';
+import { loadFolders, folderSummary } from '../multimodal/caseFolders';
 import { useAbsTimeline } from './useAbsTimeline';
 import type { OrbSignal } from './orb';
 
@@ -409,7 +409,7 @@ export function useAssistantShow() {
   /* ── 发送卷宗（多模态中心案件文件夹 → 聊天流）──
    * 卷宗卡片消息 + 多模态子代理接入要素提取；处于材料门控时同上传一样恢复时间线 */
   const sendDossier = useCallback((folderId: string) => {
-    const f = CASE_FOLDERS.find((x) => x.id === folderId);
+    const f = loadFolders().find((x) => x.id === folderId);
     if (!f || sigRef.current.theater) return;
     const dz = { name: f.name, caseNo: f.caseNo, summary: folderSummary(f) };
     /* 待命态：发卷宗即开演——装载卷宗关联任务直接回放（卷宗卡片附在指令气泡上），

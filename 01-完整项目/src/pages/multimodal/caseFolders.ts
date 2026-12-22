@@ -97,3 +97,21 @@ export function folderSummary(f: CaseFolder): string {
   const s = folderStat(f);
   return `${f.files.length} 素材 · 图${s.image} 视${s.video} 音${s.audio} 文${s.pdf}`;
 }
+
+/* ── 卷宗本地编辑（多模态中心增删素材）→ localStorage，天权助手读同一份 ── */
+const LS_KEY = 'mm.folders.v1';
+
+export function loadFolders(): CaseFolder[] {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const v = JSON.parse(raw);
+      if (Array.isArray(v) && v.length) return v;
+    }
+  } catch { /* 损坏则回退默认 */ }
+  return CASE_FOLDERS;
+}
+
+export function saveFolders(fs: CaseFolder[]): void {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(fs)); } catch { /* 忽略 */ }
+}
