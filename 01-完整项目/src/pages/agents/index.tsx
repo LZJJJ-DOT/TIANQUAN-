@@ -281,7 +281,7 @@ export default function AgentSquarePage() {
             <div className="tt">
               <b>{selAgent.name}</b>
               <i>
-                {selAgent.short} · {AGENT_CATEGORY_LABEL[selAgent.category]} · {selAgent.modelId} · {selAgent.version}
+                <span className="mt">{`${selAgent.short} · ${AGENT_CATEGORY_LABEL[selAgent.category]} · ${selAgent.modelId} · ${selAgent.version}`}</span>
                 <span className={`st-${selAgent.status}`}><i className="agq-dot" />{AGENT_STATUS_LABEL[selAgent.status]}</span>
               </i>
             </div>
