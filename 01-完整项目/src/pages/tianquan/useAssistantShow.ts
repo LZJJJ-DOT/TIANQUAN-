@@ -80,6 +80,8 @@ export function useAssistantShow() {
   const needMaterialRef = useRef(false);
   const [needMaterial, setNeedMaterial] = useState(false);
   const [script, setScript] = useState<TaskScript | null>(null);
+  const speedRef = useRef(1);
+  const [speed, setSpeedState] = useState(1);
 
   const [msgs, setMsgs] = useState<ShowMsg[]>([]);
   const [panels, setPanels] = useState<PanelCard[]>([]);
@@ -125,30 +127,31 @@ export function useAssistantShow() {
     });
   };
 
-  /* ── 剧场序幕：收音 → 识别字幕 → 派发 → 回场 ── */
+  /* ── 剧场序幕：收音 → 识别字幕 → 派发 → 回场（时长随倍速压缩） ── */
   const playPrelude = (desc: string): number => {
-    const tWake = 600;
+    const sp = speedRef.current;
+    const tWake = 600 / sp;
     tl.at(tWake, () => {
       setTheater(true); sigRef.current.theater = true; sigRef.current.listening = true;
       setSubtitle({ text: '', show: false });
       setSubHead({ text: '● LISTENING · 正在收音', show: true });
     });
-    const tListen = tWake + 3200;
+    const tListen = tWake + 3200 / sp;
     tl.at(tListen, () => {
       sigRef.current.listening = false;
       setSubHead({ text: '● 识别完成', show: true });
       setSubtitle({ text: '', show: true });
     });
-    const step = Math.max(34, 4200 / Math.max(1, desc.length));
+    const step = Math.max(30, (4200 / sp) / Math.max(1, desc.length));
     for (let i = 1; i <= desc.length; i++) {
       tl.at(tListen + i * step, () => setSubtitle({ text: desc.slice(0, i), show: true }));
     }
     const tSubEnd = tListen + desc.length * step;
-    tl.at(tSubEnd + 650, () => {
+    tl.at(tSubEnd + 650 / sp, () => {
       setDisp(true);
-      tl.at(tl.now() + 1550, () => setDisp(false));
+      tl.at(tl.now() + 1550 / sp, () => setDisp(false));
     });
-    const tRecede = tSubEnd + 650 + 1500;
+    const tRecede = tSubEnd + (650 + 1500) / sp;
     tl.at(tRecede, () => {
       setTheater(false); sigRef.current.theater = false;
       setSubtitle({ text: '', show: false });
@@ -271,34 +274,36 @@ export function useAssistantShow() {
     sigRef.current.theater = false; sigRef.current.listening = false;
 
     const desc = task.desc || sc.userPrompt;
+    const sp = speedRef.current;
     let tBase: number;
     if (mode === 'voice') {
       tBase = playPrelude(desc); // 收音 → 字幕 → 派发 → 回场
-      tl.at(tBase + 700, () => pushMsg({ from: 'user', text: desc, badge: '🎤' }));
-      tBase += 1400;
+      tl.at(tBase + 700 / sp, () => pushMsg({ from: 'user', text: desc, badge: '🎤' }));
+      tBase += 1400 / sp;
     } else {
-      tBase = 600;
+      tBase = 600 / sp;
       tl.at(tBase, () => pushMsg({ from: 'user', text: desc, badge: '键' }));
     }
     let t = tBase;
     // 跳过脚本自带的 user 首条（序幕/键入已派发）
     const list = sc.msgs[0]?.from === 'user' ? sc.msgs.slice(1) : sc.msgs;
+    const stepOf = (d: number) => Math.max(120, d / sp);
 
     /* 材料前置门控：第一个材料类智能体的开工消息前暂停，等用户上传/使用演示材料 */
     const gateIdx = list.findIndex((m) => m.from === 'agent' && MATERIAL_AGENTS.has(m.agentId ?? ''));
     if (gateIdx > 0) {
       list.slice(0, gateIdx).forEach((m) => {
-        t += Math.max(200, m.delay);
+        t += stepOf(m.delay);
         tl.at(t, () => applyMsg(m, t));
       });
       pendingRef.current = list.slice(gateIdx);
-      tl.at(t + 900, askMaterial);
+      tl.at(t + 900 / sp, askMaterial);
     } else {
       list.forEach((m) => {
-        t += Math.max(200, m.delay);
+        t += stepOf(m.delay);
         tl.at(t, () => applyMsg(m, t));
       });
-      tl.at(t + 1600, () => { runningRef.current = false; });
+      tl.at(t + 1600 / sp, () => { runningRef.current = false; });
     }
   }, [tl]);
 
@@ -322,16 +327,17 @@ export function useAssistantShow() {
     if (!needMaterialRef.current) return;
     needMaterialRef.current = false;
     setNeedMaterial(false);
+    const sp = speedRef.current;
     const rest = pendingRef.current;
     pendingRef.current = [];
-    tl.at(tl.now() + 400, () => pushMsg({ from: 'agent', agentId: 'master', text: `材料已接入（${source}），相关专业智能体开始分析。` }));
-    tl.at(tl.now() + 500, () => setChip('运行中'));
-    let tt = tl.now() + 1100;
+    tl.at(tl.now() + 400 / sp, () => pushMsg({ from: 'agent', agentId: 'master', text: `材料已接入（${source}），相关专业智能体开始分析。` }));
+    tl.at(tl.now() + 500 / sp, () => setChip('运行中'));
+    let tt = tl.now() + 1100 / sp;
     rest.forEach((m) => {
-      tt += Math.max(200, m.delay);
+      tt += Math.max(120, m.delay / sp);
       tl.at(tt, () => applyMsg(m, tt));
     });
-    tl.at(tt + 1600, () => { runningRef.current = false; });
+    tl.at(tt + 1600 / sp, () => { runningRef.current = false; });
   }, [tl]);
 
   /* ── 人工确认 ── */
@@ -346,15 +352,16 @@ export function useAssistantShow() {
     if (ok) {
       setChip('已确认');
       const follow = confirmFollowUps(task?.id ?? 'task', task?.id === 'task-demo5');
-      let ft = tl.now() + 400;
+      const sp = speedRef.current;
+      let ft = tl.now() + 400 / sp;
       follow.forEach((m) => {
-        ft += Math.max(200, m.delay);
+        ft += Math.max(150, m.delay / sp);
         tl.at(ft, () => applyMsg(m, ft));
       });
     } else {
       setChip('已驳回');
-      tl.at(tl.now() + 400, () => pushMsg({ from: 'system', text: '已驳回 · 等待修改意见后重新执行' }));
-      tl.at(tl.now() + 1100, () =>
+      tl.at(tl.now() + 400 / speedRef.current, () => pushMsg({ from: 'system', text: '已驳回 · 等待修改意见后重新执行' }));
+      tl.at(tl.now() + 1100 / speedRef.current, () =>
         pushMsg({ from: 'agent', agentId: 'master', text: '收到驳回意见入口。请补充说明需要调整的内容，我将重新组织智能体执行。' }));
     }
   }, [tl]);
@@ -417,13 +424,22 @@ export function useAssistantShow() {
   /** ↺ 重放 = 打断并直接回放当前任务对话（不进收音剧场；看收音全流程请点光球） */
   const replay = useCallback(() => { run('direct', true); }, [run]);
 
+  /** 倍速调节（1 / 1.5 / 2）：立即对未触发事件按剩余时间等比缩放，运行中切换即时生效 */
+  const setSpeed = useCallback((v: number) => {
+    const r = v / speedRef.current;
+    if (r === 1) return;
+    speedRef.current = v;
+    setSpeedState(v);
+    tl.rescale(r);
+  }, [tl]);
+
   /** 点左下角光球 = 收音全流程（唯一触发收听的入口） */
   const micClick = useCallback(() => {
     if (!runningRef.current && !sigRef.current.theater) run('voice');
   }, [run]);
 
   return {
-    msgs, panels, chip, theater, subtitle, subHead, disp, produce, taskMeta, needMaterial, script,
-    sigRef, arm, replay, playCustom, confirmChoice, upload, sendText, micClick, useDemoMaterial,
+    msgs, panels, chip, theater, subtitle, subHead, disp, produce, taskMeta, needMaterial, script, speed,
+    sigRef, arm, replay, playCustom, confirmChoice, upload, sendText, micClick, useDemoMaterial, setSpeed,
   };
 }

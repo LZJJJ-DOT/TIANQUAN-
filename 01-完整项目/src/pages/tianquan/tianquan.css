@@ -144,6 +144,17 @@
 .tqa-taskhead b{font-size:13px;font-weight:600}
 .tqa-taskhead .chip{font:10.5px var(--mono);color:var(--dim);border:1px solid var(--panelLine);
  border-radius:7px;padding:2px 9px;background:transparent;cursor:pointer}
+/* 倍速选择：hover 1× 弹出档位气泡 */
+.tqa-spdwrap{position:relative}
+.tqa-taskhead .chip.hi{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
+.tqa-spdpop{position:absolute;top:32px;left:0;z-index:30;display:flex;gap:4px;padding:5px;
+ background:var(--panelBg);backdrop-filter:blur(10px);border:1px solid var(--panelLine);border-radius:10px;
+ box-shadow:var(--shadow);animation:tqa-msg-in .18s ease-out}
+.tqa-root[data-theme="t1"] .tqa-spdpop{background:rgba(18,25,36,.94);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.tqa-spdpop button{font:11px var(--mono);color:var(--sub);border:1px solid transparent;background:transparent;
+ border-radius:7px;padding:3px 10px;cursor:pointer;transition:.15s}
+.tqa-spdpop button:hover{color:var(--txt);background:var(--brandSoft)}
+.tqa-spdpop button.on{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
 .tqa-taskhead .sp{flex:1}
 @keyframes tqa-blink{50%{opacity:.35}}
 /* 消息流 */

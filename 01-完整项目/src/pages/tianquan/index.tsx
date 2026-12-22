@@ -65,6 +65,7 @@ export default function TianquanAssistantPage() {
   const [inp, setInp] = useState('');
   const msgsRef = useRef<HTMLDivElement | null>(null);
   const bootedRef = useRef(false);
+  const [spdOpen, setSpdOpen] = useState(false);
 
   useEffect(() => { themeRef.current = theme; localStorage.setItem('tqa.theme', theme); }, [theme]);
 
@@ -156,7 +157,22 @@ export default function TianquanAssistantPage() {
             <div className="tqa-taskhead">
               <span className="bdgr"><i />{show.chip}</span>
               <b>任务 <span style={{ fontFamily: 'var(--mono)' }}>{show.taskMeta.idStr}</span> · {show.taskMeta.name}</b>
-              <span className="chip" onClick={() => toast('演示环境 · 固定 1x 速度', 'info')}>1x</span>
+              <div
+                className="tqa-spdwrap"
+                onMouseEnter={() => setSpdOpen(true)}
+                onMouseLeave={() => setSpdOpen(false)}
+              >
+                <button className={`chip${show.speed !== 1 ? ' hi' : ''}`} title="回放倍速">{show.speed}×</button>
+                {spdOpen && (
+                  <div className="tqa-spdpop">
+                    {[1, 1.5, 2].map((v) => (
+                      <button key={v} className={show.speed === v ? 'on' : ''} onClick={() => { show.setSpeed(v); setSpdOpen(false); }}>
+                        {v}×
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <span className="chip" onClick={() => toast('任务执行图将在正式版提供', 'info')}>任务图</span>
               <span className="sp" />
               <span className="chip" onClick={() => toast(`报告导出为 PDF：《${show.taskMeta.name}》（演示环境，仅模拟）`, 'success')}>导出报告</span>

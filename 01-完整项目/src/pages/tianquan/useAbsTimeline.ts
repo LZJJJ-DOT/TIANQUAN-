@@ -40,6 +40,11 @@ export function useAbsTimeline() {
   }, []);
   /** 清空未触发事件（保留 pump） */
   const clear = useCallback(() => { evts.current = []; }, []);
+  /** 倍速切换：未触发事件按剩余时间缩放（r=新速/旧速，剩余墙钟时间 ÷ r） */
+  const rescale = useCallback((r: number) => {
+    const nowMs = performance.now() - t0.current;
+    evts.current.forEach((s) => { if (!s.done && s.t > nowMs) s.t = nowMs + (s.t - nowMs) / r; });
+  }, []);
 
-  return { at, now, reset, clear };
+  return { at, now, reset, clear, rescale };
 }
