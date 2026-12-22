@@ -88,7 +88,7 @@
 .scr-rkrow{display:flex;gap:8px;align-items:baseline;font-size:11.5px;padding:3px 0;color:var(--sub)}
 .scr-rkrow .no{flex:none;font:10px var(--mono);color:var(--dim);width:14px}
 .scr-rkrow .rt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
-.scr-rkrow .hv{flex:none;font:10.5px var(--mono);color:var(--warm)}
+.scr-rkrow .hv{flex:none;font:10.5px var(--mono);font-weight:600;color:var(--danger)}
 .scr-rkrow .hv.ok{color:var(--ok)}
 /* 任务卡进度 */
 .scr-tcard{border:1px solid var(--embedLn);border-left:2px solid var(--brand);background:var(--embedBg);
