@@ -3,11 +3,11 @@ import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers,
   Code2, Library, FlaskConical, Cpu, Settings, Plus, X, Copy, Terminal, Search,
 } from 'lucide-react';
-import type { PageKey, Agent, AgentCategory } from '../../types';
+import type { PageKey, Agent, AgentCategory, Skill } from '../../types';
 import { AGENT_CATEGORY_LABEL, AGENT_STATUS_LABEL } from '../../types';
 import { useApp } from '../../store/AppContext';
 import { TOOLS } from '../../data/tools';
-import { skillById } from '../../data/skills';
+import { SKILLS, skillById } from '../../data/skills';
 import '../tianquan/tianquan.css';
 import './agents.css';
 
@@ -117,7 +117,7 @@ const TABS: { key: TabKey; label: string }[] = [
 ];
 
 export default function AgentSquarePage() {
-  const { page, setPage, toast, agents, detailAgentId, setDetailAgentId } = useApp();
+  const { page, setPage, toast, agents, updateAgent, detailAgentId, setDetailAgentId } = useApp();
   const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
   useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
 
@@ -125,7 +125,8 @@ export default function AgentSquarePage() {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>('overview');
-  const [skillOff, setSkillOff] = useState<Record<string, boolean>>({});
+  const [addOpen, setAddOpen] = useState(false);
+  const [addQ, setAddQ] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [extraAgents, setExtraAgents] = useState<Agent[]>([]);
   const [form, setForm] = useState({ name: '', cat: 'business' as AgentCategory, model: 'glm-5.3', desc: '' });
@@ -147,7 +148,7 @@ export default function AgentSquarePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sel, createOpen]);
 
-  const closeDrawer = () => { setSel(null); if (detailAgentId) setDetailAgentId(null); };
+  const closeDrawer = () => { setSel(null); setAddOpen(false); setAddQ(''); if (detailAgentId) setDetailAgentId(null); };
 
   const list = useMemo(() => {
     const all = [...extraAgents, ...agents];
@@ -165,6 +166,37 @@ export default function AgentSquarePage() {
     const kbs = selAgent.kbIds.map((k) => KB_NAME[k]).filter(Boolean);
     return { tools, skills, kbs, prompt: buildPrompt(selAgent, tools.map((t) => t.name), skills.map((x) => x.s!.name), kbs), mcps: mcpsOf(selAgent) };
   }, [selAgent]);
+
+  /* Skill 装配编辑：store 智能体走 updateAgent，本地创建的走 extraAgents；
+   * 系统提示词 Tab 由 selAgent 字段实时派生，装配变化即随之更新 */
+  const patchAgent = (id: string, patch: Partial<Agent>) => {
+    if (agents.some((a) => a.id === id)) updateAgent(id, patch);
+    else setExtraAgents((xs) => xs.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+  };
+  const removeSkill = (skillId: string) => {
+    if (!selAgent) return;
+    patchAgent(selAgent.id, { skills: selAgent.skills.filter((r) => r.skillId !== skillId) });
+    toast(`已移除「${skillById(skillId)?.name ?? skillId}」（演示环境，本地模拟）`, 'info');
+  };
+  const toggleSkill = (skillId: string) => {
+    if (!selAgent) return;
+    patchAgent(selAgent.id, {
+      skills: selAgent.skills.map((r) => (r.skillId === skillId ? { ...r, enabled: !r.enabled } : r)),
+    });
+  };
+  const addSkill = (s: Skill) => {
+    if (!selAgent) return;
+    patchAgent(selAgent.id, {
+      skills: [...selAgent.skills, { skillId: s.id, enabled: true, priority: selAgent.skills.length + 1 }],
+    });
+    toast(`已装配「${s.name}」→ ${selAgent.name}（演示环境，本地模拟）`, 'success');
+  };
+  const remainSkills = useMemo(() => {
+    if (!selAgent) return [];
+    const kw = addQ.trim().toLowerCase();
+    return SKILLS.filter((s) => !selAgent.skills.some((r) => r.skillId === s.id)
+      && (!kw || s.name.toLowerCase().includes(kw) || s.id.includes(kw)));
+  }, [selAgent, addQ]);
 
   const createAgent = () => {
     const name = form.name.trim() || '未命名智能体';
@@ -243,7 +275,7 @@ export default function AgentSquarePage() {
 
         <div className="agq-grid">
           {list.map((a) => (
-            <button key={a.id} className="agq-card" onClick={() => { setSel(a.id); setTab('overview'); }}>
+            <button key={a.id} className="agq-card" onClick={() => { setSel(a.id); setTab('overview'); setAddOpen(false); setAddQ(''); }}>
               <div className="agq-c-top">
                 <span className="agq-c-ic" style={{ background: CAT_TILE[a.category] }}><a.icon size={17} strokeWidth={1.9} /></span>
                 <span className="agq-c-name">
@@ -254,7 +286,7 @@ export default function AgentSquarePage() {
               </div>
               <p className="agq-c-role">{a.role}</p>
               <div className="agq-c-stats">
-                <span>今日 <b>{a.todayTasks}</b></span>
+                <span>累计调用 <b>{a.totalTasks.toLocaleString()}</b></span>
                 <span>成功率 <b>{a.successRate}%</b></span>
                 <span>均时 <b>{a.avgDuration}</b></span>
                 <span className={`st-${a.status}`}><i className="agq-dot" />{AGENT_STATUS_LABEL[a.status]}</span>
@@ -350,19 +382,45 @@ export default function AgentSquarePage() {
             )}
 
             {tab === 'skills' && (
-              <div className="agq-rows">
-                {selData.skills.length ? selData.skills.map(({ ref, s }) => (
-                  <div key={ref.skillId} className="agq-row">
-                    <b>{s!.name}<i className="pri">P{ref.priority}</i></b>
-                    <p>{s!.intro}</p>
-                    <button
-                      className={`sw${skillOff[ref.skillId] ? '' : ' on'}`}
-                      title="启用 / 停用（演示）"
-                      onClick={() => setSkillOff((m) => ({ ...m, [ref.skillId]: !m[ref.skillId] }))}
-                    ><i /></button>
+              <>
+                <div className="agq-skill-head">
+                  <h6>已装配 Skill（{selAgent.skills.length}）</h6>
+                  <button className="agq-addbtn" onClick={() => setAddOpen((v) => !v)}>
+                    <Plus size={11} />{addOpen ? '收起' : '添加 Skill'}
+                  </button>
+                </div>
+                <div className="agq-rows">
+                  {selData.skills.length ? selData.skills.map(({ ref, s }) => (
+                    <div key={ref.skillId} className="agq-row">
+                      <b>{s!.name}<i className="pri">P{ref.priority}</i></b>
+                      <p>{s!.intro}</p>
+                      <button className="del" title="移除该 Skill" onClick={() => removeSkill(ref.skillId)}><X size={11} /></button>
+                      <button
+                        className={`sw${ref.enabled ? ' on' : ''}`}
+                        title={ref.enabled ? '启用中 · 点击停用' : '已停用 · 点击启用'}
+                        onClick={() => toggleSkill(ref.skillId)}
+                      ><i /></button>
+                    </div>
+                  )) : <span className="none">未装配技能——点击右上「添加 Skill」从技能库装配</span>}
+                </div>
+                {addOpen && (
+                  <div className="agq-picker">
+                    <label className="agq-picker-search">
+                      <Search size={11} />
+                      <input value={addQ} placeholder="搜索技能库…" onChange={(e) => setAddQ(e.target.value)} />
+                    </label>
+                    <div className="agq-picker-list">
+                      {remainSkills.map((s) => (
+                        <button key={s.id} className="agq-pick" onClick={() => addSkill(s)}>
+                          <b>{s.name}<i>{s.id} · v{s.version.replace(/^v/, '')}</i></b>
+                          <p>{s.intro}</p>
+                        </button>
+                      ))}
+                      {remainSkills.length === 0 && <div className="agq-pick-none">技能库中没有可再加装的技能</div>}
+                    </div>
                   </div>
-                )) : <span className="none">未装配技能</span>}
-              </div>
+                )}
+              </>
             )}
 
             {tab === 'mcp' && (

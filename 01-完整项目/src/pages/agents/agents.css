@@ -65,11 +65,11 @@
 .agq-d-hd{display:flex;align-items:center;gap:12px;padding:16px 18px 13px;border-bottom:1px solid var(--headLn)}
 .agq-d-hd .tt{display:flex;flex-direction:column;min-width:0;flex:1}
 .agq-d-hd .tt b{font-size:15.5px;font-weight:700;color:var(--txt)}
-.agq-d-hd .tt i{font:9.5px var(--mono);font-style:normal;color:var(--dim);display:flex;align-items:center;
- flex-wrap:nowrap;gap:8px;margin-top:3px;min-width:0}
-.agq-d-hd .tt i .mt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.agq-d-hd .tt i [class*="st-"]{flex:none}
-.agq-d-hd .tt i .st-busy,.agq-d-hd .tt i .st-online,.agq-d-hd .tt i .st-idle,.agq-d-hd .tt i .st-offline{margin-left:0}
+/* meta 行：block+行内流（nowrap+ellipsis）——任何字体度量/视口下状态徽标都不会折行 */
+.agq-d-hd .tt i{font:9.5px var(--mono);font-style:normal;color:var(--dim);display:block;
+ margin-top:3px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agq-d-hd .tt i .mt{display:inline}
+.agq-d-hd .tt i [class*="st-"]{display:inline-flex;align-items:center;gap:4px;margin-left:8px;vertical-align:-2px}
 .agq-x{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--dim);
  background:transparent;border:1px solid var(--panelLine);border-radius:8px;cursor:pointer;transition:.18s}
 .agq-x:hover{color:var(--txt);border-color:var(--brandLn)}
@@ -112,6 +112,28 @@
 /* 工具/Skill/MCP 行 */
 .agq-rows{display:flex;flex-direction:column;gap:8px}
 .agq-row{position:relative;background:var(--embedBg);border:1px solid var(--embedLn);border-radius:10px;padding:9px 12px 8px}
+/* Skill 装配编辑 */
+.agq-skill-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.agq-skill-head h6{margin:0}
+.agq-addbtn{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--brand);
+ background:var(--brandSoft);border:1px solid var(--brandLn);border-radius:7px;padding:3.5px 10px;cursor:pointer;transition:.18s}
+.agq-addbtn:hover{filter:brightness(1.18)}
+.agq-row .del{position:absolute;right:48px;top:9px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;
+ color:var(--dim);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:.15s}
+.agq-row .del:hover{color:var(--danger);border-color:var(--dangerLn);background:var(--dangerSoft)}
+.agq-picker{margin-top:10px;border:1px solid var(--embedLn);border-radius:10px;background:var(--embedBg);overflow:hidden}
+.agq-picker-search{display:flex;align-items:center;gap:7px;color:var(--dim);padding:7px 11px;border-bottom:1px solid var(--headLn)}
+.agq-picker-search input{flex:1;border:none;outline:none;background:transparent;color:var(--txt);font-size:11px}
+.agq-picker-search input::placeholder{color:var(--dim)}
+.agq-picker-list{max-height:236px;overflow-y:auto;scrollbar-width:thin}
+.agq-pick{display:block;width:100%;text-align:left;padding:7px 12px;background:transparent;border:none;
+ border-bottom:1px solid var(--headLn);cursor:pointer;transition:.14s}
+.agq-pick:last-child{border-bottom:none}
+.agq-pick:hover{background:var(--brandSoft)}
+.agq-pick b{font-size:11.5px;font-weight:650;color:var(--txt);display:flex;align-items:center;gap:6px}
+.agq-pick b i{font:9px var(--mono);font-style:normal;font-weight:400;color:var(--dim)}
+.agq-pick p{margin:2px 0 0;font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agq-pick-none{padding:12px;font-size:10.5px;color:var(--dim);text-align:center}
 .agq-row b{font-size:12px;font-weight:650;color:var(--txt);display:flex;align-items:center;gap:6px}
 .agq-row b .pri{font:9px var(--mono);font-style:normal;color:var(--brand);border:1px solid var(--brandLn);
  border-radius:5px;padding:0 5px;background:var(--brandSoft)}
