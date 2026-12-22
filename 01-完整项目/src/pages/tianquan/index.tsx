@@ -29,18 +29,13 @@ const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof La
     items: [
       { key: 'datafusion', name: '数据融合中心', icon: GitMerge },
       { key: 'multimodal', name: '多模态中心', icon: Layers },
-    ],
-  },
-  {
-    label: '研发与知识',
-    items: [
-      { key: 'zcode', name: 'Zcode 智能研发', icon: Code2 },
       { key: 'knowledge', name: '知识库', icon: Library },
     ],
   },
   {
     label: '运营管理',
     items: [
+      { key: 'zcode', name: 'Zcode 智能研发', icon: Code2 },
       { key: 'evaluation', name: '评测与进化', icon: FlaskConical },
       { key: 'models', name: '模型与工具', icon: Cpu },
       { key: 'admin', name: '系统管理', icon: Settings },

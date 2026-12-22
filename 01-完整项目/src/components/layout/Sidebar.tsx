@@ -25,18 +25,13 @@ const NAV_GROUPS: { label: string; items: { key: PageKey; name: string; icon: ty
     items: [
       { key: 'datafusion', name: '数据融合中心', icon: GitMerge, desc: '让模型理解数据库' },
       { key: 'multimodal', name: '多模态中心', icon: Layers, desc: '图文音视频联合分析' },
-    ],
-  },
-  {
-    label: '研发与知识',
-    items: [
-      { key: 'zcode', name: 'Zcode 智能研发', icon: Code2, desc: '创建和迭代智能体' },
       { key: 'knowledge', name: '知识库', icon: Library, desc: '知识与智能问答' },
     ],
   },
   {
     label: '运营管理',
     items: [
+      { key: 'zcode', name: 'Zcode 智能研发', icon: Code2, desc: '创建和迭代智能体' },
       { key: 'evaluation', name: '评测与进化', icon: FlaskConical, desc: '持续进化闭环' },
       { key: 'models', name: '模型与工具', icon: Cpu, desc: '模型与工具接入' },
       { key: 'admin', name: '系统管理', icon: Settings, desc: '用户/权限/日志' },
