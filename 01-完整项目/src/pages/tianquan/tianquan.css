@@ -257,6 +257,26 @@
 .tqa-upmenu span{display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:8px;font-size:12px;
  color:var(--sub);cursor:pointer;white-space:nowrap}
 .tqa-upmenu span:hover{background:var(--brandSoft);color:var(--brand)}
+/* 卷宗二级弹层（＋号 → 发送卷宗） */
+.tqa-dosmenu{position:absolute;bottom:46px;left:0;background:var(--panelBg);backdrop-filter:blur(10px);
+ border:1px solid var(--panelLine);border-radius:11px;box-shadow:var(--shadow);padding:5px;
+ display:none;flex-direction:column;width:252px;z-index:21}
+.tqa-dosmenu.show{display:flex}
+.tqa-dosmenu .hl{font:9.5px var(--mono);color:var(--dim);padding:6px 10px 4px;letter-spacing:.06em}
+.tqa-dosmenu > div:not(.hl){padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.tqa-dosmenu > div:not(.hl):hover{background:var(--brandSoft)}
+.tqa-dosmenu b{font-size:12px;font-weight:650;color:var(--txt)}
+.tqa-dosmenu i{font:9px var(--mono);font-style:normal;color:var(--dim)}
+.tqa-dosmenu em{font:9.5px var(--mono);font-style:normal;color:var(--brand)}
+.tqa-root[data-theme="t1"] .tqa-dosmenu{background:rgba(18,25,36,.94);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+/* 卷宗卡片消息（用户气泡内） */
+.tqa-dossier{display:flex;align-items:center;gap:10px;margin-top:7px;background:var(--bubbleU);
+ border:1px solid var(--bubbleULn);border-radius:10px;padding:8px 12px;max-width:250px}
+.tqa-dossier .ic{flex:none;font-size:17px}
+.tqa-dossier .bd{display:flex;flex-direction:column;gap:1.5px;min-width:0}
+.tqa-dossier b{font-size:12px;font-weight:650;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tqa-dossier i{font:9px var(--mono);font-style:normal;color:var(--dim)}
+.tqa-dossier em{font:9.5px var(--mono);font-style:normal;color:var(--brand)}
 .tqa-dock input{flex:1;background:var(--inputBg);border:1px solid var(--inputLn);border-radius:10px;
  padding:9px 14px;color:var(--txt);font-size:13px;outline:none;min-width:0}
 .tqa-dock input::placeholder{color:var(--dim)}

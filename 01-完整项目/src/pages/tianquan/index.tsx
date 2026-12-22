@@ -6,6 +6,7 @@ import {
 import type { PageKey, TaskRecord } from '../../types';
 import { useApp } from '../../store/AppContext';
 import { TASKS_BASE } from '../../data/misc';
+import { CASE_FOLDERS, folderSummary } from '../multimodal/caseFolders';
 import OrbCanvas from './OrbCanvas';
 import ChatMsg from './ChatMsg';
 import ProcessPanel from './ProcessPanel';
@@ -53,6 +54,7 @@ export default function TianquanAssistantPage() {
   const themeRef = useRef(theme);
   const [histOpen, setHistOpen] = useState(false);
   const [upOpen, setUpOpen] = useState(false);
+  const [dosOpen, setDosOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
@@ -86,7 +88,7 @@ export default function TianquanAssistantPage() {
   useEffect(() => {
     const close = (e: MouseEvent) => {
       if (!(e.target as HTMLElement).closest('.tqa-histwrap')) setHistOpen(false);
-      if (!(e.target as HTMLElement).closest('.tqa-plus')) setUpOpen(false);
+      if (!(e.target as HTMLElement).closest('.tqa-plus')) { setUpOpen(false); setDosOpen(false); }
     };
     document.addEventListener('click', close);
     return () => document.removeEventListener('click', close);
@@ -199,6 +201,17 @@ export default function TianquanAssistantPage() {
               <div className={`tqa-plus${show.needMaterial ? ' need' : ''}`} title="添加多模态材料" onClick={(e) => { e.stopPropagation(); setUpOpen((v) => !v); }}>
                 <div className={`tqa-upmenu${upOpen ? ' show' : ''}`}>
                   <span onClick={() => { setUpOpen(false); show.upload('文件'); }}>📎 上传文件</span>
+                  <span onClick={() => { setUpOpen(false); setDosOpen((v) => !v); }}>🗂 发送卷宗</span>
+                </div>
+                <div className={`tqa-dosmenu${dosOpen ? ' show' : ''}`}>
+                  <div className="hl">选择案件卷宗 · 发送到对话</div>
+                  {CASE_FOLDERS.map((f) => (
+                    <div key={f.id} onClick={() => { setDosOpen(false); show.sendDossier(f.id); }}>
+                      <b>{f.name}</b>
+                      <i>{f.caseNo}</i>
+                      <em>{folderSummary(f)}</em>
+                    </div>
+                  ))}
                 </div>
               </div>
               <input

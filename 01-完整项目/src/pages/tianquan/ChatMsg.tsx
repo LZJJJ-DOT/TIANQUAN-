@@ -29,6 +29,16 @@ export default function ChatMsg({ msg, onConfirm, onAction, onDemoMaterial }: Pr
         <div className="mb">
           <span className="badge">{msg.badge ?? '🎤'}</span>
           {msg.text}
+          {msg.dossier && (
+            <div className="tqa-dossier">
+              <span className="ic">🗂</span>
+              <div className="bd">
+                <b>{msg.dossier.name}</b>
+                <i>{msg.dossier.caseNo}</i>
+                <em>{msg.dossier.summary}</em>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );

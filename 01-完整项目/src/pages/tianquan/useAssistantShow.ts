@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import type { CardSpec, ScriptMsg, TaskRecord, TaskScript } from '../../types';
 import { buildScript, confirmFollowUps, getScriptForTask } from '../../scripts/demoScripts';
+import { CASE_FOLDERS, folderSummary } from '../multimodal/caseFolders';
 import { useAbsTimeline } from './useAbsTimeline';
 import type { OrbSignal } from './orb';
 
@@ -50,6 +51,8 @@ export interface ShowMsg {
   badge?: string;
   /** 材料请求消息：附「使用演示材料」按钮 */
   materialAsk?: string[];
+  /** 卷宗消息（＋号「发送卷宗」）：渲染为文件夹卡片 */
+  dossier?: { name: string; caseNo: string; summary: string };
   waitForConfirm?: boolean;
   confirmState?: 'idle' | 'ok' | 'no';
 }
@@ -385,6 +388,27 @@ export function useAssistantShow() {
     if (needMaterialRef.current) tl.at(tl.now() + 2950, () => resumeGate(kind));
   }, [tl, resumeGate]);
 
+  /* ── 发送卷宗（多模态中心案件文件夹 → 聊天流）──
+   * 卷宗卡片消息 + 多模态子代理接入要素提取；处于材料门控时同上传一样恢复时间线 */
+  const sendDossier = useCallback((folderId: string) => {
+    const f = CASE_FOLDERS.find((x) => x.id === folderId);
+    if (!f || sigRef.current.theater) return;
+    pushMsg({ from: 'user', text: `发送卷宗「${f.name}」，请组织多模态联合分析`, badge: '卷',
+      dossier: { name: f.name, caseNo: f.caseNo, summary: folderSummary(f) } });
+    pidSeq.current += 1;
+    const key = `dz-${++keySeq.current}`;
+    const pid = `PID-D${pidSeq.current}`;
+    setPanels((v) => [...v, {
+      key, pid, label: '多模态子代理', color: '#5B3FA8', born: performance.now(),
+      logs: [], calls: [], count: '', doing: '接入卷宗…', dead: false,
+    }]);
+    tl.at(tl.now() + 500, () => pushMsg({ from: 'agent', agentId: 'master', text: `已接收卷宗「${f.name}」（${f.files.length} 个素材 · 演示模拟接入），多模态子代理已加入工作组，按类型并行抽取要素，进度见右侧面板。` }));
+    tl.at(tl.now() + 800, () => { panelLog(key, '▸ 卷宗接入 ✓ ' + folderSummary(f)); panelDoing(key, '要素提取…'); panelCall(key, 'tool', 'OCR/ASR/视频理解', '卷宗'); });
+    tl.at(tl.now() + 1800, () => { panelCount(key, '✓ 5 项特征'); panelCall(key, 'hand', '→ 数据研判', '要素 ×5'); addProduce(5); });
+    tl.at(tl.now() + 2500, () => panelDie(key, '<b>✓ 多模态子代理</b> · 卷宗要素 ×5 已并入研判'));
+    if (needMaterialRef.current) tl.at(tl.now() + 2950, () => resumeGate('卷宗'));
+  }, [tl, resumeGate]);
+
   /* ── 自由输入（演示回执） ── */
   const sendText = useCallback((v: string) => {
     if (!v || sigRef.current.theater) return;
@@ -440,6 +464,6 @@ export function useAssistantShow() {
 
   return {
     msgs, panels, chip, theater, subtitle, subHead, disp, produce, taskMeta, needMaterial, script, speed,
-    sigRef, arm, replay, playCustom, confirmChoice, upload, sendText, micClick, useDemoMaterial, setSpeed,
+    sigRef, arm, replay, playCustom, confirmChoice, upload, sendDossier, sendText, micClick, useDemoMaterial, setSpeed,
   };
 }

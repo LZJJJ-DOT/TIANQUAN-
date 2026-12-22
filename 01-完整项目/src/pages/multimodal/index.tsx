@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library,
-  Code2, FlaskConical, Cpu, Settings, X, Image as ImageIcon, Film, Music, FileText,
-  Camera, ScanText, Mic, Video, Boxes, Play, Check,
+  Code2, FlaskConical, Cpu, Settings, X, FolderOpen, ArrowLeft, Camera, ScanText,
+  Mic, Video, Boxes, Play, Check, Link2,
 } from 'lucide-react';
 import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
+import { TASKS_BASE } from '../../data/misc';
+import { CASE_FOLDERS, MM_TYPE_META, folderStat, type CaseFolder, type MmType } from './caseFolders';
 import '../tianquan/tianquan.css';
 import './multimodal.css';
 
-/* ═══ 多模态中心（沉浸式 · theme-lab 双主题）═══
- * 素材卡片网格（图片/视频/音频/PDF 四类，类型 chips 过滤）+ 多选联合分析；
- * 能力矩阵（图片理解/OCR/ASR/视频理解/音视频联合）；详情抽屉展示单素材
- * 可提取信息与关联能力。选中素材 → 发起联合分析 → 天权助手 demo3 深链回放。 */
+/* ═══ 多模态中心（沉浸式 · theme-lab 双主题 · 卷宗两级视图）═══
+ * 外层=案件卷宗文件夹网格（类型分布徽标+关联任务标签）；
+ * 点击进入卷宗内素材网格（面包屑返回）：类型过滤、多选联合分析（深链关联任务）、
+ * 素材详情抽屉。天权助手「发送卷宗」共用 caseFolders 数据。 */
 
 const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof LayoutDashboard }[] }[] = [
   { label: '总览', items: [{ key: 'dashboard', name: '态势指挥大屏', icon: LayoutDashboard }] },
@@ -43,31 +45,6 @@ const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof La
   },
 ];
 
-type FileType = 'image' | 'video' | 'audio' | 'pdf';
-
-const TYPE_META: Record<FileType, { label: string; icon: typeof ImageIcon; tile: string }> = {
-  image: { label: '图片', icon: ImageIcon, tile: 'linear-gradient(135deg,#0891B2,#22D3EE)' },
-  video: { label: '视频', icon: Film, tile: 'linear-gradient(135deg,#3D5AFE,#7B9CFF)' },
-  audio: { label: '音频', icon: Music, tile: 'linear-gradient(135deg,#7C3AED,#A78BFA)' },
-  pdf: { label: 'PDF', icon: FileText, tile: 'linear-gradient(135deg,#D97706,#FBBF24)' },
-};
-
-const MOCK_FILES: { name: string; meta: string; type: FileType; case: string }[] = [
-  { name: '现场照片-01.jpg', meta: '2.4 MB · 4032×3024', type: 'image', case: '海淀纠纷案' },
-  { name: '现场照片-02.jpg', meta: '2.1 MB · 4032×3024', type: 'image', case: '海淀纠纷案' },
-  { name: '现场照片-03.jpg', meta: '1.8 MB · 3024×4032', type: 'image', case: '海淀纠纷案' },
-  { name: '车辆特征照片.jpg', meta: '960 KB · 1920×1080', type: 'image', case: '朝阳盗窃案' },
-  { name: '环境全景.jpg', meta: '3.2 MB · 5472×3648', type: 'image', case: '海淀纠纷案' },
-  { name: '监控视频-A段.mp4', meta: '412 MB · 00:12:36', type: 'video', case: '海淀纠纷案' },
-  { name: '监控视频-B段.mp4', meta: '386 MB · 00:02:30', type: 'video', case: '海淀纠纷案' },
-  { name: '监控视频-C段.mp4', meta: '298 MB · 00:08:12', type: 'video', case: '海淀纠纷案' },
-  { name: '报警录音-0932.mp3', meta: '2.8 MB · 03:42', type: 'audio', case: '海淀纠纷案' },
-  { name: '询问录音-01.mp3', meta: '5.6 MB · 08:15', type: 'audio', case: '海淀纠纷案' },
-  { name: '询问笔录（一）.pdf', meta: '1.2 MB · 6 页', type: 'pdf', case: '海淀纠纷案' },
-  { name: '情况说明-初稿.pdf', meta: '640 KB · 3 页', type: 'pdf', case: '海淀纠纷案' },
-  { name: '鉴定意见书.pdf', meta: '2.2 MB · 9 页', type: 'pdf', case: '朝阳盗窃案' },
-];
-
 const CAPABILITIES: { icon: typeof Camera; name: string; desc: string; skills: string[] }[] = [
   { icon: Camera, name: '图片理解', desc: '现场照片内容识别与标签化', skills: ['图片理解', 'OCR'] },
   { icon: ScanText, name: 'OCR 文字识别', desc: '图片/扫描件文字与表格还原', skills: ['OCR 文档识别'] },
@@ -77,7 +54,7 @@ const CAPABILITIES: { icon: typeof Camera; name: string; desc: string; skills: s
 ];
 
 /* 单素材可提取信息（按类型确定性 mock） */
-const EXTRACT: Record<FileType, string[]> = {
+const EXTRACT: Record<MmType, string[]> = {
   image: ['场景要素识别（人员/车辆/物品）', 'OCR 文字与车牌还原', '拍摄时间与地理位置元数据', '与其他素材的时空交叉印证'],
   video: ['关键帧抽取与质量评分', '人员/车辆目标检测与跟踪', '事件段落切分（进出/聚集/冲突）', '与录音的时间轴对齐'],
   audio: ['ASR 全文转写与说话人分离', '关键语句时间戳标记', '情绪与语速特征（辅助）', '与笔录文本一致性比对'],
@@ -89,26 +66,46 @@ export default function MultimodalCenterPage() {
   const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
   useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
 
-  const [type, setType] = useState<FileType | 'all'>('all');
+  const [folder, setFolder] = useState<CaseFolder | null>(null); // null=卷宗层
+  const [type, setType] = useState<MmType | 'all'>('all');
   const [sel, setSel] = useState<string | null>(null);
-  const [checked, setChecked] = useState<string[]>(['监控视频-A段.mp4', '现场照片-01.jpg', '报警录音-0932.mp3']);
+  const [checked, setChecked] = useState<string[]>([]);
 
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && sel) setSel(null); };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (sel) setSel(null);
+      else if (folder) { setFolder(null); setType('all'); setChecked([]); }
+    };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
-  }, [sel]);
+  }, [sel, folder]);
 
-  const list = useMemo(() => (type === 'all' ? MOCK_FILES : MOCK_FILES.filter((f) => f.type === type)), [type]);
-  const selFile = sel ? MOCK_FILES.find((f) => f.name === sel) : null;
+  const list = useMemo(() => {
+    if (!folder) return [];
+    return type === 'all' ? folder.files : folder.files.filter((f) => f.type === type);
+  }, [folder, type]);
+  const selFile = sel && folder ? folder.files.find((f) => f.name === sel) : null;
+  const linkedTask = folder ? TASKS_BASE.find((t) => t.id === folder.linkedTaskId) : null;
 
   const toggle = (name: string) => {
     setChecked((cs) => (cs.includes(name) ? cs.filter((c) => c !== name) : [...cs, name]));
   };
+  const openFolder = (f: CaseFolder) => {
+    setFolder(f);
+    setType('all');
+    setChecked([]);
+    setSel(null);
+  };
   const analyze = () => {
-    if (checked.length < 2) { toast('联合分析至少选择 2 个素材（当前 ' + checked.length + '）', 'info'); return; }
-    toast(`已创建联合分析任务（${checked.length} 个素材）→ 载入演示回放`, 'success');
-    window.location.hash = '#/tianquan?task=task-demo3';
+    if (!folder) return;
+    if (checked.length < 2) { toast(`联合分析至少选择 2 个素材（当前 ${checked.length}）`, 'info'); return; }
+    toast(`已创建「${folder.name}」联合分析（${checked.length} 个素材）→ 载入关联任务回放`, 'success');
+    window.location.hash = `#/tianquan?task=${folder.linkedTaskId}`;
+    setPage('tianquan');
+  };
+  const gotoTask = (id: string) => {
+    window.location.hash = `#/tianquan?task=${id}`;
     setPage('tianquan');
   };
 
@@ -125,7 +122,9 @@ export default function MultimodalCenterPage() {
         </button>
         <span style={{ flex: 1 }} />
         <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>
-        <button className="mm-cta" onClick={analyze}><Play size={12} />联合分析（{checked.length}）</button>
+        {folder && (
+          <button className="mm-cta" onClick={analyze}><Play size={12} />联合分析（{checked.length}）</button>
+        )}
       </div>
 
       {/* ═══ 动态侧栏 ═══ */}
@@ -149,75 +148,131 @@ export default function MultimodalCenterPage() {
       <div className="mm-body">
         <div className="mm-pgh">
           <h1>多模态中心</h1>
-          <span className="sub">MULTIMODAL · 图文音视频 PDF 联合分析</span>
-          <span className="cnt">{MOCK_FILES.length} 素材 · 已选 {checked.length}</span>
+          <span className="sub">MULTIMODAL · 按案件卷宗组织的图文音视频分析</span>
+          <span className="cnt">
+            {folder ? `${folder.name} · ${folder.files.length} 素材` : `${CASE_FOLDERS.length} 卷宗 · ${CASE_FOLDERS.reduce((a, f) => a + f.files.length, 0)} 素材`}
+          </span>
         </div>
 
-        <div className="mm-filters">
-          <button className={`mm-chip${type === 'all' ? ' on' : ''}`} onClick={() => setType('all')}>全部</button>
-          {(Object.keys(TYPE_META) as FileType[]).map((t) => (
-            <button key={t} className={`mm-chip${type === t ? ' on' : ''}`} onClick={() => setType(t)}>
-              {TYPE_META[t].label}
-            </button>
-          ))}
-          <span className="sp" />
-          <span className="mm-hint">点击卡片选中/取消 · 顶栏「联合分析」发起多模态任务</span>
-        </div>
+        {/* 面包屑（卷宗内） */}
+        {folder && (
+          <div className="mm-crumb">
+            <button onClick={() => { setFolder(null); setType('all'); setChecked([]); }}><ArrowLeft size={12} />返回卷宗列表</button>
+            <span className="sep">/</span>
+            <span className="cur"><FolderOpen size={12} />{folder.name}</span>
+            <span className="no">{folder.caseNo}</span>
+            {linkedTask && (
+              <button className="mm-link-task" onClick={() => gotoTask(folder.linkedTaskId)}>
+                <Link2 size={11} />{linkedTask.title}
+              </button>
+            )}
+          </div>
+        )}
 
-        <div className="mm-grid">
-          {list.map((f) => {
-            const on = checked.includes(f.name);
-            const T = TYPE_META[f.type];
-            return (
-              <div key={f.name} className={`mm-card${on ? ' on' : ''}`}>
-                <button className="mm-c-main" onClick={() => setSel(f.name)}>
-                  <div className="mm-c-top">
-                    <span className="mm-c-ic" style={{ background: T.tile }}><T.icon size={16} strokeWidth={1.9} /></span>
+        {folder ? (
+          <>
+            <p className="mm-folder-desc">{folder.desc}</p>
+            <div className="mm-filters">
+              <button className={`mm-chip${type === 'all' ? ' on' : ''}`} onClick={() => setType('all')}>全部</button>
+              {(Object.keys(MM_TYPE_META) as MmType[]).map((t) => (
+                <button key={t} className={`mm-chip${type === t ? ' on' : ''}`} onClick={() => setType(t)}>
+                  {MM_TYPE_META[t].label}
+                </button>
+              ))}
+              <span className="sp" />
+              <span className="mm-hint">点击卡片选中/取消 · 顶栏「联合分析」发起多模态任务</span>
+            </div>
+
+            <div className="mm-grid">
+              {list.map((f) => {
+                const on = checked.includes(f.name);
+                const T = MM_TYPE_META[f.type];
+                return (
+                  <div key={f.name} className={`mm-card${on ? ' on' : ''}`}>
+                    <button className="mm-c-main" onClick={() => setSel(f.name)}>
+                      <div className="mm-c-top">
+                        <span className="mm-c-ic" style={{ background: T.tile }}><T.icon size={16} strokeWidth={1.9} /></span>
+                        <span className="mm-c-name">
+                          <b>{f.name}</b>
+                          <i>{folder.name}</i>
+                        </span>
+                      </div>
+                      <p className="mm-c-role">{f.meta}</p>
+                    </button>
+                    <div className="mm-c-foot">
+                      <span className="mm-bdg">{T.label}</span>
+                      <button className={`mm-check${on ? ' on' : ''}`} onClick={() => toggle(f.name)} title="选中参与联合分析">
+                        {on && <Check size={11} />}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+              {list.length === 0 && <div className="mm-empty">本卷宗没有该类型的素材</div>}
+            </div>
+          </>
+        ) : (
+          <div className="mm-grid">
+            {CASE_FOLDERS.map((f) => {
+              const st = folderStat(f);
+              const task = TASKS_BASE.find((t) => t.id === f.linkedTaskId);
+              return (
+                <button key={f.id} className="mm-folder" onClick={() => openFolder(f)}>
+                  <div className="mm-f-top">
+                    <span className="mm-f-ic"><FolderOpen size={19} strokeWidth={1.8} /></span>
                     <span className="mm-c-name">
                       <b>{f.name}</b>
-                      <i>{f.case}</i>
+                      <i>{f.caseNo} · 更新 {f.updated}</i>
                     </span>
                   </div>
-                  <p className="mm-c-role">{f.meta}</p>
+                  <p className="mm-f-desc">{f.desc}</p>
+                  <div className="mm-f-types">
+                    {(Object.keys(MM_TYPE_META) as MmType[]).map((t) => (
+                      <span key={t} className={st[t] ? '' : 'zero'}>
+                        <span className="mm-f-dot" style={{ background: MM_TYPE_META[t].tile.split(')')[0] + ')' }} />
+                        {MM_TYPE_META[t].label} {st[t]}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="mm-f-foot">
+                    <span className="mm-bdg">{f.files.length} 素材</span>
+                    {task && <span className="mm-f-task"><Link2 size={10} />{task.title}</span>}
+                  </div>
                 </button>
-                <div className="mm-c-foot">
-                  <span className="mm-bdg">{T.label}</span>
-                  <button className={`mm-check${on ? ' on' : ''}`} onClick={() => toggle(f.name)} title="选中参与联合分析">
-                    {on && <Check size={11} />}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* 能力矩阵 */}
-        <div className="mm-caps">
-          <div className="mm-caps-cap">分析能力矩阵 · 由多模态子智能体按素材类型自动装配</div>
-          <div className="mm-caps-flow">
-            {CAPABILITIES.map((c) => (
-              <div key={c.name} className="mm-cap">
-                <span className="mm-cap-ic"><c.icon size={15} /></span>
-                <b>{c.name}</b>
-                <p>{c.desc}</p>
-                <div className="mm-cap-sk">{c.skills.map((s) => <span key={s}>{s}</span>)}</div>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </div>
+        )}
+
+        {/* 能力矩阵（仅卷宗层显示） */}
+        {!folder && (
+          <div className="mm-caps">
+            <div className="mm-caps-cap">分析能力矩阵 · 由多模态子智能体按素材类型自动装配</div>
+            <div className="mm-caps-flow">
+              {CAPABILITIES.map((c) => (
+                <div key={c.name} className="mm-cap">
+                  <span className="mm-cap-ic"><c.icon size={15} /></span>
+                  <b>{c.name}</b>
+                  <p>{c.desc}</p>
+                  <div className="mm-cap-sk">{c.skills.map((s) => <span key={s}>{s}</span>)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ═══ 素材详情抽屉 ═══ */}
       <div className={`mm-mask${sel ? ' open' : ''}`} onClick={() => setSel(null)} />
-      {selFile && (
+      {selFile && folder && (
         <aside className={`mm-drawer${sel ? ' open' : ''}`}>
           <header className="mm-d-hd">
-            <span className="mm-c-ic lg" style={{ background: TYPE_META[selFile.type].tile }}>
-              {(() => { const I = TYPE_META[selFile.type].icon; return <I size={22} strokeWidth={1.9} />; })()}
+            <span className="mm-c-ic lg" style={{ background: MM_TYPE_META[selFile.type].tile }}>
+              {(() => { const I = MM_TYPE_META[selFile.type].icon; return <I size={22} strokeWidth={1.9} />; })()}
             </span>
             <div className="tt">
               <b>{selFile.name}</b>
-              <i><span className="mt">{`${TYPE_META[selFile.type].label} · ${selFile.meta} · ${selFile.case}`}</span></i>
+              <i><span className="mt">{`${MM_TYPE_META[selFile.type].label} · ${selFile.meta} · ${folder.name}`}</span></i>
             </div>
             <button className="mm-x" onClick={() => setSel(null)}><X size={15} /></button>
           </header>
@@ -230,7 +285,7 @@ export default function MultimodalCenterPage() {
             </div>
             <h6>关联能力</h6>
             <div className="mm-chiplist">
-              {CAPABILITIES.filter((c) => (selFile.type === 'pdf' ? ['OCR 文字识别'].includes(c.name) : c.skills.some((s) => s.includes(TYPE_META[selFile.type].label)) || (selFile.type === 'video' && c.name === '音视频联合分析'))).map((c) => (
+              {CAPABILITIES.filter((c) => (selFile.type === 'pdf' ? ['OCR 文字识别'].includes(c.name) : c.skills.some((s) => s.includes(MM_TYPE_META[selFile.type].label)) || (selFile.type === 'video' && c.name === '音视频联合分析'))).map((c) => (
                 <span key={c.name}>{c.name}</span>
               ))}
             </div>
@@ -243,7 +298,7 @@ export default function MultimodalCenterPage() {
                 <Play size={12} />发起联合分析
               </button>
             </div>
-            <p className="mm-note">联合分析将由多模态子智能体在任务流中完成：抽取要素 → 时间轴对齐 → 交叉印证 → 输出结构化结论（演示环境为剧本回放）。</p>
+            <p className="mm-note">联合分析将由多模态子智能体在任务流中完成：抽取要素 → 时间轴对齐 → 交叉印证 → 输出结构化结论（演示环境为剧本回放，回放任务：{folder.linkedTaskId}）。</p>
           </div>
         </aside>
       )}
