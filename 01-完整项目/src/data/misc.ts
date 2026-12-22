@@ -94,7 +94,7 @@ export const TASKS_BASE: TaskRecord[] = [
     id: 'task-demo4', title: '跨数据库信息查询', desc: '基于统一数据空间，跨警情库/案件库/车辆库/人员库关联查询某事件相关信息',
     creator: '张警官', master: 'master', agents: ['fde', 'data'],
     status: 'done', createdAt: '2026-09-17 14:02', duration: '2分38秒', result: '返回跨库关联结果 12 条',
-    progress: 100, phase: '已完成', favorite: true, demo: true, tag: 'FDE 数据融合',
+    progress: 100, phase: '已完成', favorite: true, demo: true, tag: 'DFE 数据融合',
   },
   {
     id: 'task-demo5', title: '开发新的公安智能体', desc: '创建一个重复警情分析 Agent，识别同一主体或地点的重复报警并生成专项报告',
@@ -158,5 +158,5 @@ export const NOTIFICATIONS_BASE = [
   { id: 'n2', title: '「重复警情分析助手」已发布', detail: '由 Zcode 智能研发助手生成并发布至智能体广场', time: '09:18', read: false, type: 'publish' as const },
   { id: 'n3', title: '案件材料分析助手 V2.0 上线', detail: '新增材料关联与矛盾信息发现 Skill，成功率 96.1%', time: '08:50', read: false, type: 'system' as const },
   { id: 'n4', title: '视频事件分析任务完成', detail: '任务「视频事件分析」已生成事件时间轴', time: '昨天 16:23', read: true, type: 'task' as const },
-  { id: 'n5', title: 'FDE 统一数据空间更新', detail: '新增历史事件库 2 张表的本体映射', time: '昨天 14:10', read: true, type: 'system' as const },
+  { id: 'n5', title: 'DFE 统一数据空间更新', detail: '新增历史事件库 2 张表的本体映射', time: '昨天 14:10', read: true, type: 'system' as const },
 ];

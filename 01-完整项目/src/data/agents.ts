@@ -192,7 +192,7 @@ export const AGENTS_BASE: Agent[] = [
     version: 'v1.3',
     versions: [
       { version: 'V1.0', date: '2026-03-18', changes: '自然语言转 SQL 单库查询', successRate: 88.4 },
-      { version: 'V1.3', date: '2026-07-22', changes: '接入 FDE 统一数据空间，支持跨库查询', successRate: 94.6 },
+      { version: 'V1.3', date: '2026-07-22', changes: '接入 DFE 统一数据空间，支持跨库查询', successRate: 94.6 },
     ],
   },
   {
@@ -287,10 +287,10 @@ export const AGENTS_BASE: Agent[] = [
   },
   {
     id: 'fde',
-    name: '数据融合助手（FDE）',
+    name: '数据融合助手（DFE）',
     short: '数据融合',
     role: '让模型理解数据库，而不仅仅查询数据库',
-    intro: '专门服务 FDE（Data Fusion Engine）：解析数据库 Schema、理解字段含义、分析表关系，完成数据库映射、本体建模、语义映射与数据抽象，自动发现跨库关系，建立文档与数据的关联，构建统一数据空间。',
+    intro: '专门服务 DFE（Data Fusion Engine）：解析数据库 Schema、理解字段含义、分析表关系，完成数据库映射、本体建模、语义映射与数据抽象，自动发现跨库关系，建立文档与数据的关联，构建统一数据空间。',
     duties: ['数据库 Schema 解析', '字段语义理解', '表关系分析', '数据库映射与本体建模', '语义映射', '数据脱敏抽象', '跨库关系发现', '文档-数据关联'],
     category: 'data',
     status: 'online',

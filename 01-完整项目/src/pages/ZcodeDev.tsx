@@ -71,7 +71,7 @@ export class AlertService {
     code: `import { pool } from '../db';
 
 export class AlertDao {
-  /** 近 N 天警情按日聚合（经 FDE 统一数据空间路由） */
+  /** 近 N 天警情按日聚合（经 DFE 统一数据空间路由） */
   async queryDailyTrend(opts: { days: number; district?: string }) {
     const sql = \`
       SELECT DATE(event_time) AS day,
@@ -131,7 +131,7 @@ describe('GET /api/v1/alerts/trend', () => {
 { "code": 0, "data": [{ "day": "2026-09-17", "total": 52, "dispute": 16, "property": 11 }] }
 \`\`\`
 
-> 数据来源：FDE 统一数据空间 unified_space.police_event（演示）`,
+> 数据来源：DFE 统一数据空间 unified_space.police_event（演示）`,
   },
   readme: {
     path: 'README.md', name: 'README.md', lang: 'Markdown', desc: '项目说明',
@@ -140,7 +140,7 @@ describe('GET /api/v1/alerts/trend', () => {
 演示用模拟项目，由 Zcode 智能研发助手维护。
 
 - 技术栈：Node.js / Express / TypeScript / MySQL
-- 数据访问：经 FDE 统一数据空间路由
+- 数据访问：经 DFE 统一数据空间路由
 - 测试：Jest + Supertest，覆盖率 87%`,
   },
   agentYaml: {

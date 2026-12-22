@@ -136,7 +136,7 @@ function DataQueryCard({ spec }: { spec: Extract<CardSpec, { kind: 'dataQuery' }
             <span className="truncate text-[13px] font-semibold text-slate-800">{spec.title}</span>
             <span className="rounded bg-emerald-50 px-1.5 py-px text-[10px] font-medium text-emerald-600">Data Query</span>
           </div>
-          <div className="text-[11px] text-slate-400">经 FDE 统一数据空间执行</div>
+          <div className="text-[11px] text-slate-400">经 DFE 统一数据空间执行</div>
         </div>
         {done ? <StatusBadge tone="green">已完成</StatusBadge> : <StatusBadge tone="blue" dot pulse>查询中</StatusBadge>}
       </div>

@@ -37,7 +37,7 @@ function SkillCard({ c }: { c: Extract<CardSpec, { kind: 'skill' }> }) {
 function DataQueryCard({ c }: { c: Extract<CardSpec, { kind: 'dataQuery' }> }) {
   return (
     <Pcard>
-      <Head name={c.title} age="Data Query · 经 FDE 统一数据空间执行 · 已完成" />
+      <Head name={c.title} age="Data Query · 经 DFE 统一数据空间执行 · 已完成" />
       {c.sql && (
         <>
           <div style={{ fontSize: 10, color: 'var(--dim)', margin: '5px 0 0' }}>SQL（自然语言转查询 Skill 生成）</div>

@@ -14,7 +14,7 @@ import {
 /** 中文 Agent 名 → 平台 Agent ID（用于真实规划结果的可视化组队） */
 const AGENT_ID_BY_NAME: Array<[RegExp, string]> = [
   [/案件材料/, 'case-material'], [/案件关联/, 'case-link'], [/视频/, 'video'], [/多模态/, 'multimodal'],
-  [/法规/, 'law'], [/报告/, 'report'], [/融合|FDE/i, 'fde'], [/研发|Zcode/i, 'zcode'],
+  [/法规/, 'law'], [/报告/, 'report'], [/融合|DFE/i, 'fde'], [/研发|Zcode/i, 'zcode'],
   [/接处警|警情/, 'receive'], [/数据|研判/, 'data'],
 ];
 const mapAgentName = (name: string): string => {

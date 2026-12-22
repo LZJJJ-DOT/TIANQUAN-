@@ -221,10 +221,10 @@ const SEGMENTS: Record<string, Segment> = {
     start: [
       {
         from: 'agent', agentId: 'fde', delay: 1000,
-        text: '正在通过 FDE 统一数据空间执行跨库语义查询（先理解数据，再查询数据）。',
+        text: '正在通过 DFE 统一数据空间执行跨库语义查询（先理解数据，再查询数据）。',
         cards: [
           {
-            kind: 'skill', title: 'FDE 数据融合查询 Skill', agentId: 'fde', skillId: 'sk-cross-db',
+            kind: 'skill', title: 'DFE 数据融合查询 Skill', agentId: 'fde', skillId: 'sk-cross-db',
             inputs: ['警情库.police_event', '车辆库.vehicle_pass_record', '人员库.person_relation'],
             pipeline: ['Schema 解析', '字段语义理解', '实体抽象', '本体映射', '跨库关联查询'],
             stepMs: 600,
@@ -530,7 +530,7 @@ function buildDemo2(): TaskScript {
   return s;
 }
 
-/* ================= Demo 4：跨数据库信息查询（FDE 专场） ================= */
+/* ================= Demo 4：跨数据库信息查询（DFE 专场） ================= */
 function buildDemo4(): TaskScript {
   const s = buildScript({
     taskId: 'task-demo4',
@@ -538,14 +538,14 @@ function buildDemo4(): TaskScript {
     agentIds: ['fde', 'data'],
     durationOverride: '2分38秒',
   });
-  /* 追加总控对 FDE 的说明 */
+  /* 追加总控对 DFE 的说明 */
   const joinIdx = s.msgs.findIndex((m) => m.from === 'system' && (m.text ?? '').includes('数据融合'));
   s.msgs.splice(joinIdx + 1, 0, {
     id: 'task-demo4-fde-intro',
     from: 'agent',
     agentId: 'master',
     delay: 900,
-    text: '本任务将突出 FDE 能力：先由数据融合 Agent 理解库表结构与字段语义，再由数据研判 Agent 基于统一数据空间执行查询，全部结果可溯源。',
+    text: '本任务将突出 DFE 能力：先由数据融合 Agent 理解库表结构与字段语义，再由数据研判 Agent 基于统一数据空间执行查询，全部结果可溯源。',
     progress: 20,
     phase: '组建工作组',
   });

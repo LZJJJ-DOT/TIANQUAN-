@@ -58,7 +58,7 @@ const alerts: VoiceScript = {
   subtasks: 6,
   agents: ['data', 'receive', 'report'],
   skills: ['跨库数据查询', '警情趋势分析', '综合分析报告'],
-  dataSources: ['警情库', '案件库', 'FDE 统一数据空间'],
+  dataSources: ['警情库', '案件库', 'DFE 统一数据空间'],
   context: { district: '海淀区', object: '警情' },
   msgs: mk('alerts', [
     { from: 'user', delay: 200, text: '天权，帮我分析一下今天上午海淀区的重点警情。' },
@@ -81,7 +81,7 @@ const alerts: VoiceScript = {
       cards: [{
         kind: 'skill', title: '跨库数据查询 Skill', agentId: 'data', skillId: 'sk-cross-db',
         inputs: ['时间：今日 00:00 - 12:00', '区域：海淀区'],
-        pipeline: ['语义解析', '警情库查询', '案件库关联', 'FDE 空间路由', '结果汇总'],
+        pipeline: ['语义解析', '警情库查询', '案件库关联', 'DFE 空间路由', '结果汇总'],
         stepMs: 520,
       } as CardSpec],
     },
@@ -90,7 +90,7 @@ const alerts: VoiceScript = {
       text: '查询完成：共查询到 326 条警情数据（演示数据）。',
       cards: [{
         kind: 'dataQuery', title: '跨库数据查询', agentId: 'data',
-        databases: ['警情库', '案件库', 'FDE统一数据空间'],
+        databases: ['警情库', '案件库', 'DFE统一数据空间'],
         sql: "SELECT e.event_id, e.event_time, e.event_type, e.event_level\nFROM unified_space.police_event e\nWHERE e.event_time >= CURRENT_DATE\n  AND e.district_code = 'HD'\n  AND e.event_time <= CURRENT_DATE + INTERVAL 12 HOUR\nORDER BY e.event_time DESC;",
         resultNote: '共查询到 326 条警情数据',
         table: {

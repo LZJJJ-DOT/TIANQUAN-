@@ -123,7 +123,7 @@ export interface ModelInfo {
   trend: number[];
 }
 
-/* ================= 数据库（FDE） ================= */
+/* ================= 数据库（DFE） ================= */
 export interface DbField {
   name: string;
   type: string;

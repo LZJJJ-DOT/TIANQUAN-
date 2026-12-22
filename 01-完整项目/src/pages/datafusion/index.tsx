@@ -6,14 +6,14 @@ import {
 } from 'lucide-react';
 import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
-import { DB_SOURCES, FDE_PIPELINE } from '../../data/databases';
+import { DB_SOURCES, DFE_PIPELINE } from '../../data/databases';
 import { TASKS_BASE } from '../../data/misc';
 import '../tianquan/tianquan.css';
 import './datafusion.css';
 
-/* ═══ 数据融合中心 FDE（沉浸式 · theme-lab 双主题）═══
+/* ═══ 数据融合中心 DFE（沉浸式 · theme-lab 双主题）═══
  * 数据源卡片网格（同广场/Skill 范式）+ 详情抽屉「表清单 × 字段语义标注」双栏；
- * FDE 处理管线（连接器→Schema 解析→语义理解→实体抽象→关系图谱→统一空间）；
+ * DFE 处理管线（连接器→Schema 解析→语义理解→实体抽象→关系图谱→统一空间）；
  * 一键联查演示 → 天权助手 demo4 深链回放。数据沿用 DB_SOURCES（10 源，全 mock）。 */
 
 const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof LayoutDashboard }[] }[] = [
@@ -48,7 +48,7 @@ const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof La
 type TabKey = 'tables' | 'pipeline';
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'tables', label: '库表与语义' },
-  { key: 'pipeline', label: 'FDE 处理管线' },
+  { key: 'pipeline', label: 'DFE 处理管线' },
 ];
 
 /* 管线节点图标 */
@@ -118,7 +118,7 @@ export default function DataFusionPage() {
       <div className="fde-body">
         <div className="fde-pgh">
           <h1>数据融合中心</h1>
-          <span className="sub">FDE · 让模型理解数据库，而不仅仅查询数据库</span>
+          <span className="sub">DFE · 让模型理解数据库，而不仅仅查询数据库</span>
           <span className="cnt">10 数据源 · {DB_SOURCES.reduce((a, d) => a + d.tables.length, 0)} 张表 · 全部已连接</span>
         </div>
 
@@ -143,13 +143,13 @@ export default function DataFusionPage() {
           ))}
         </div>
 
-        {/* FDE 管线横条 */}
-        {/* FDE 管线：编排图式单行动态流程（节点波次点亮 + 连线数据脉冲，首尾端点书签） */}
+        {/* DFE 管线横条 */}
+        {/* DFE 管线：编排图式单行动态流程（节点波次点亮 + 连线数据脉冲，首尾端点书签） */}
         <div className="fde-pipe">
-          <div className="fde-pipe-cap">FDE 处理管线 · 异构数据 → 统一语义空间</div>
+          <div className="fde-pipe-cap">DFE 处理管线 · 异构数据 → 统一语义空间</div>
           <div className="fde-pipe-flow">
             <span className="fde-pipe-endpoint src" style={{ animationDelay: '0ms' }}>异构数据源</span>
-            {FDE_PIPELINE.map((p, i) => {
+            {DFE_PIPELINE.map((p, i) => {
               const I = PIPE_ICON[p.key] ?? Braces;
               return (
                 <Fragment key={p.key}>
@@ -170,10 +170,10 @@ export default function DataFusionPage() {
                 </Fragment>
               );
             })}
-            <span className="fde-pipe-link" style={{ animationDelay: `${FDE_PIPELINE.length * 90 + 60}ms` }}>
-              <i className="pl" style={{ animationDelay: `${FDE_PIPELINE.length * 0.4}s` }} />
+            <span className="fde-pipe-link" style={{ animationDelay: `${DFE_PIPELINE.length * 90 + 60}ms` }}>
+              <i className="pl" style={{ animationDelay: `${DFE_PIPELINE.length * 0.4}s` }} />
             </span>
-            <span className="fde-pipe-endpoint dst" style={{ animationDelay: `${FDE_PIPELINE.length * 90 + 120}ms` }}>统一语义空间</span>
+            <span className="fde-pipe-endpoint dst" style={{ animationDelay: `${DFE_PIPELINE.length * 90 + 120}ms` }}>统一语义空间</span>
           </div>
           <div className="fde-pipe-note">脉冲自左向右流动：每经过一个节点即点亮该处理阶段（连接器 → Schema 解析 → 语义理解 → 实体抽象 → 关系图谱 → 统一空间）</div>
         </div>
@@ -232,16 +232,16 @@ export default function DataFusionPage() {
           ) : (
             <div className="fde-d-bd">
               <p className="fde-intro">
-                FDE 管线将该库与其他数据源统一接入语义空间：智能体无需记忆表结构，
+                DFE 管线将该库与其他数据源统一接入语义空间：智能体无需记忆表结构，
                 只需表达业务意图（如"查近一月海淀重复警情"），主控会基于语义标注自动生成跨库查询。
               </p>
               <div className="fde-flow">
-                {FDE_PIPELINE.map((p, i) => (
+                {DFE_PIPELINE.map((p, i) => (
                   <div key={p.key} className="fde-flow-step"><i>{i + 1}</i><b>{p.name}</b><p>{p.desc}</p><span>{p.tool}</span></div>
                 ))}
               </div>
               <button className="fde-cta wide" onClick={() => gotoTianquan('task-demo4')}>
-                <Play size={12} />在天权助手中回放「FDE 四库联查」
+                <Play size={12} />在天权助手中回放「DFE 四库联查」
               </button>
             </div>
           )}

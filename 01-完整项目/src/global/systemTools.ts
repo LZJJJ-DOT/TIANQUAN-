@@ -40,7 +40,7 @@ export const MODULE_BY_NAME: Array<[RegExp, PageKey]> = [
   [/指挥中心|完整天权|天权助手页/, 'tianquan'],
   [/智能体广场|Agent广场/, 'agents'],
   [/Skill中心|技能中心/, 'skills'],
-  [/数据融合|FDE/, 'datafusion'],
+  [/数据融合|DFE/, 'datafusion'],
   [/多模态/, 'multimodal'],
   [/Zcode|研发/, 'zcode'],
   [/知识库/, 'knowledge'],

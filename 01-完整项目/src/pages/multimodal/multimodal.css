@@ -92,7 +92,7 @@
 .mm-cta:hover{filter:brightness(1.12)}
 .mm-cta.ghost{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
 .mm-cta.ghost:hover{color:var(--brand);border-color:var(--brandLn);filter:none}
-/* 能力矩阵：底部固定，位置/边距/内距与 FDE 管线卡完全一致（左右随内容列、底部留 26px 页边） */
+/* 能力矩阵：底部固定，位置/边距/内距与 DFE 管线卡完全一致（左右随内容列、底部留 26px 页边） */
 .mm-grid{margin-bottom:16px}
 .mm-caps{position:sticky;bottom:26px;z-index:5;margin:auto 0 0;
  border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);

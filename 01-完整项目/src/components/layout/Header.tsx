@@ -8,7 +8,7 @@ const PAGE_TITLE: Record<PageKey, [string, string]> = {
   tianquan: ['天权助手', '语音驱动 · 智能协同 · 一声令下，智能体协同执行'],
   agents: ['智能体广场', '一支可随时组队的 AI 公安业务团队'],
   skills: ['Skill 中心', 'Agent 决定"谁来干"，Skill 决定"怎么干"'],
-  datafusion: ['数据融合中心（FDE）', '让模型理解数据库，而不仅仅查询数据库'],
+  datafusion: ['数据融合中心（DFE）', '让模型理解数据库，而不仅仅查询数据库'],
   multimodal: ['多模态中心', '图片 / 视频 / 音频 / PDF 联合分析'],
   zcode: ['Zcode 智能研发', 'Zcode 造智能体 · AutoClaw 用智能体'],
   knowledge: ['知识库与智能问答', 'Agentic Search：提问即分析'],
@@ -71,7 +71,7 @@ export default function Header() {
               {[
                 ['协同调度引擎', '正常', '12 个任务并行中'],
                 ['模型服务（GLM-5.3）', '正常', '延迟 420ms'],
-                ['FDE 统一数据空间', '正常', '10 个数据源在线'],
+                ['DFE 统一数据空间', '正常', '10 个数据源在线'],
                 ['Skill 运行时', '正常', '今日调用 853 次'],
               ].map(([k, s, d]) => (
                 <div key={k} className="flex items-center justify-between border-b border-slate-50 py-2 last:border-0">

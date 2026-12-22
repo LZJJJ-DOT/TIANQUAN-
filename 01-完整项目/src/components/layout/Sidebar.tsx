@@ -87,7 +87,7 @@ export default function Sidebar() {
         {[
           ['Zcode', '创建和迭代智能体'],
           ['AutoClaw', '组织和协同智能体'],
-          ['FDE', '让智能体理解数据'],
+          ['DFE', '让智能体理解数据'],
           ['Skill', '沉淀业务经验能力'],
         ].map(([k, v]) => (
           <div key={k} className="flex items-center gap-1.5 py-0.5 text-[11px] leading-4 text-slate-500">

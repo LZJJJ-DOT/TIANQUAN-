@@ -421,7 +421,7 @@ export const tableById = (id: string) => {
   return null;
 };
 
-export const FDE_PIPELINE = [
+export const DFE_PIPELINE = [
   { key: 'connect', name: '连接器', desc: '接入异构数据源（结构化库/文档/视频/音频）', tool: 'Connector' },
   { key: 'schema', name: 'Schema 解析', desc: '解析库、表、字段结构与约束', tool: 'Schema Parser' },
   { key: 'semantic', name: '字段语义理解', desc: '结合命名、注释与数据分布理解字段业务含义', tool: 'GLM-5.3' },
