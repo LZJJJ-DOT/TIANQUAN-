@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BJMAP } from './mapData';
 
-/* 北京 16 区点阵地图：热度着色 + 区名标签 + 点击选区 + hover 悬浮卡 + 脉冲标注
- * 采样：bbox 预筛 + 射线法 pip；标签锚点=区内采样点质心（保证落在区内）；
- * 渲染 rAF+interval 双驱动，绝对时间幂等（IAB 隐藏页安全）。 */
+/* 北京 16 区点阵地图：热度着色 + 区名标签 + 点击 zoom-in 聚焦 + 拖拽平移 + hover 悬浮卡
+ * 相机模型：screen = (world - c)·z + c + pan（c=聚焦质心 canvas 基准坐标）；
+ * 所有绘制尺寸 ÷z → 缩放时点径/字号屏幕尺寸恒定、密度增加（真放大感）；
+ * 网格步长 ÷√z → 点数 ×z；非选中区透明度随 zoom 进度压暗（周围虚化）；
+ * rAF+interval 双驱动，绝对时间幂等（IAB 隐藏页安全）。 */
 
-const HOT: [number, number, string][] = [
-  [116.455, 39.936, '三里屯'], [116.316, 39.984, '中关村'], [116.46, 39.909, '国贸'], [116.411, 39.914, '王府井'],
-  [116.322, 39.895, '北京西站'], [116.361, 39.467, '大兴机场'], [116.474, 39.996, '望京'], [116.287, 39.829, '丽泽'],
+const HOT: [number, number][] = [
+  [116.455, 39.936], [116.316, 39.984], [116.46, 39.909], [116.411, 39.914],
+  [116.322, 39.895], [116.361, 39.467], [116.474, 39.996], [116.287, 39.829],
 ];
 
 /** 各区态势 mock：按区名 hash 出稳定值（演示数据，全区共享） */
@@ -32,9 +34,9 @@ interface Geo {
   minx: number; maxx: number; miny: number; maxy: number;
   bbox: Map<string, number[]>;
   centroid: Map<string, [number, number]>;
-  q: Map<string, number>;      // 警情热度 0-1
-  hot: string;                 // 今日最热区
-  labels: string[];            // 可放标签的区（bbox 足够大）
+  q: Map<string, number>;
+  hot: string;
+  labels: string[];
 }
 function precompute(): Geo {
   const xs: number[] = [], ys: number[] = [];
@@ -49,7 +51,6 @@ function precompute(): Geo {
     bbox.set(n, [Math.min(a, bbox.get(n)?.[0] ?? 1e9), Math.max(b, bbox.get(n)?.[1] ?? -1e9),
       Math.min(c, bbox.get(n)?.[2] ?? 1e9), Math.max(d, bbox.get(n)?.[3] ?? -1e9)]);
   }));
-  /* 标签锚点：区内网格采样质心（不落在区内则取最近采样点） */
   const centroid = new Map<string, [number, number]>();
   Object.keys(BJMAP).forEach((n) => {
     const b = bbox.get(n)!;
@@ -72,18 +73,18 @@ function precompute(): Geo {
       centroid.set(n, c0);
     }
   });
-  /* 热度归一 */
   const stats = Object.keys(BJMAP).map((n) => ({ n, a: districtStat(n).alerts }));
   const mn = Math.min(...stats.map((s) => s.a)), mx = Math.max(...stats.map((s) => s.a));
   const q = new Map<string, number>(stats.map((s) => [s.n, (s.a - mn) / Math.max(1, mx - mn)]));
   const hot = stats.reduce((m, s) => (s.a > m.a ? s : m), stats[0]).n;
-  /* 中心小城（东城/西城/石景山）放不下标签，只在 hover 呈现 */
   const labels = Object.keys(BJMAP).filter((n) => {
     const b = bbox.get(n)!;
     return (b[1] - b[0]) * (b[3] - b[2]) > 0.012;
   });
   return { minx: Math.min(...xs), maxx: Math.max(...xs), miny: Math.min(...ys), maxy: Math.max(...ys), bbox, centroid, q, hot, labels };
 }
+
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 interface Props {
   selected: string | null;
@@ -100,9 +101,27 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
   const selRef = useRef(selected); selRef.current = selected;
   const hovRef = useRef(hover); hovRef.current = hover;
   const whichRef = useRef<((lng: number, lat: number) => string | null) | null>(null);
-
-  /* 布局参数随容器尺寸重算（存 ref 供点击反解） */
   const view = useRef({ s: 1, ox: 0, oy: 0, W: 0, H: 0, pad: 0, dpr: 1 });
+  /* 相机：z 当前缩放 / z0 动画起点 / t0 起始时刻 / c 聚焦锚点(canvas 基准) / pan 拖拽偏移 */
+  const cam = useRef({ z: 1, z0: 1, t0: -1e9, cx: 0, cy: 0, px: 0, py: 0 });
+  const drag = useRef<{ x: number; y: number; px: number; py: number; moved: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  /* 选中变化 → 重定相机目标（zoom-in 到质心 / zoom-out 回全域），重置拖拽 */
+  useEffect(() => {
+    const c = cam.current;
+    const { s, ox, oy } = view.current;
+    c.z0 = c.z;
+    c.t0 = performance.now();
+    c.px = 0; c.py = 0;
+    if (selected) {
+      const g = geo.centroid.get(selected);
+      if (g) {
+        c.cx = ox + (g[0] - geo.minx) * s;
+        c.cy = oy + (geo.maxy - g[1]) * s;
+      }
+    }
+  }, [selected, geo]);
 
   useEffect(() => {
     const cv = cvRef.current, wrap = wrapRef.current;
@@ -139,10 +158,24 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
       const BLUE = t1 ? '126,150,255' : '29,95,214';
       const WARM = t1 ? '206,200,187' : '154,123,69';
       const sel = selRef.current, hov = hovRef.current, hot = geo.hot;
+
+      /* 缩放动画推进（绝对时间幂等） */
+      const c = cam.current;
+      const tgt = sel ? 2.4 : 1;
+      const e = easeOut(Math.max(0, Math.min(1, (now - c.t0) / 650)));
+      c.z = c.z0 + (tgt - c.z0) * e;
+      const z = c.z;
+      const dim = 1 - 0.62 * e * (sel ? 1 : 0); // 周围虚化（压暗）
+
       ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(c.cx + c.px, c.cy + c.py);
+      ctx.scale(z, z);
+      ctx.translate(-c.cx, -c.cy);
+      const K = (v: number) => v / z; // 尺寸补偿：屏幕尺寸恒定
 
       /* 点阵：热度着色（alpha/点径随热度）+ 选中覆盖 + hover 增亮 */
-      const step = 6.5 * dpr;
+      const step = (6.5 * dpr) / Math.sqrt(z);
       for (let gy = pad; gy < H - pad; gy += step) {
         for (let gx = pad; gx < W - pad; gx += step) {
           const n = which(geo.minx + (gx - ox) / s, geo.maxy - (gy - oy) / s);
@@ -156,69 +189,67 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
             fill = `rgba(${BLUE},.9)`;
             rad = 2.2 * dpr;
           } else {
-            const a = hov === n ? 0.72 : 0.15 + 0.55 * hq;
-            fill = isHot ? `rgba(${WARM},${a})` : `rgba(${BLUE},${a})`;
+            const a = (hov === n ? 0.72 : 0.15 + 0.55 * hq) * dim;
+            fill = isHot ? `rgba(${WARM},${a.toFixed(3)})` : `rgba(${BLUE},${a.toFixed(3)})`;
             rad = (1.02 + 0.85 * hq) * dpr;
           }
           ctx.fillStyle = fill;
           ctx.beginPath();
-          ctx.arc(gx, gy, rad, 0, 6.2832);
+          ctx.arc(gx, gy, K(rad), 0, 6.2832);
           ctx.fill();
         }
       }
 
-      /* 标签碰撞盒：先到先得，后画的文字与已放文字相交则跳过（防文字互相遮挡） */
-      const rects: number[][] = [];
-      const clash = (x: number, y: number, w: number, h: number) =>
-        rects.some((r) => x < r[0] + r[2] + 2 * dpr && x + w + 2 * dpr > r[0] && y < r[1] + r[3] && y + h > r[1]);
-
-      /* 区名 + 接报数标签（大区才放，锚点=区内质心；与其他标签重叠则跳过） */
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
+      /* 区名 + 接报数标签：zoom 后只保留选中区标签；字体随绘制分别设置（描边/填充同字体） */
       const halo = t1 ? 'rgba(8,9,12,.62)' : 'rgba(255,255,255,.72)';
       const nameC = t1 ? 'rgba(200,209,222,.92)' : 'rgba(64,86,118,.92)';
+      const rects: number[][] = [];
+      const clash = (x: number, y: number, w: number, h: number) =>
+        rects.some((r) => x < r[0] + r[2] + 2 * dpr / z && x + w + 2 * dpr / z > r[0] && y < r[1] + r[3] && y + h > r[1]);
       geo.labels.forEach((n) => {
-        const c = geo.centroid.get(n);
-        if (!c) return;
-        const px = ox + (c[0] - geo.minx) * s;
-        const py = oy + (geo.maxy - c[1]) * s + 8 * dpr;
+        if (sel && n !== sel && z > 1.35) return; // 聚焦时隐藏无关标签
+        const g = geo.centroid.get(n);
+        if (!g) return;
+        const px = ox + (g[0] - geo.minx) * s;
+        const py = oy + (geo.maxy - g[1]) * s + 8 * dpr / z;
         const nm = n.replace(/区$/, '');
         const cnt = String(districtStat(n).alerts);
-        ctx.font = `${9.5 * dpr}px Consolas`;
+        const f1 = K(9.5 * dpr);
+        const f2 = `600 ${K(10 * dpr)}`;
+        const gap = K(4 * dpr);
+        ctx.font = `${f1}px Consolas`;
         const w1 = ctx.measureText(nm).width;
-        ctx.font = `600 ${10 * dpr}px Consolas`;
+        ctx.font = `${f2}px Consolas`;
         const w2 = ctx.measureText(cnt).width;
-        const gap = 4 * dpr;
         const x0 = px - (w1 + gap + w2) / 2;
-        if (clash(x0, py - 5 * dpr, w1 + gap + w2, 10 * dpr)) return;
-        rects.push([x0, py - 5 * dpr, w1 + gap + w2, 10 * dpr]);
-        ctx.lineWidth = 3 * dpr;
+        if (clash(x0, py - K(5 * dpr), w1 + gap + w2, K(10 * dpr))) return;
+        rects.push([x0, py - K(5 * dpr), w1 + gap + w2, K(10 * dpr)]);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = K(3 * dpr);
         ctx.strokeStyle = halo;
+        ctx.font = `${f1}px Consolas`;
         ctx.strokeText(nm, x0, py);
-        ctx.strokeText(cnt, x0 + w1 + gap, py);
-        ctx.fillStyle = n === sel ? (t1 ? '#F5F7FA' : '#16324F') : nameC;
+        ctx.fillStyle = n === sel && z > 1.3 ? (t1 ? '#F5F7FA' : '#16324F') : nameC;
         ctx.fillText(nm, x0, py);
+        ctx.font = `${f2}px Consolas`;
+        ctx.strokeText(cnt, x0 + w1 + gap, py);
         ctx.fillStyle = n === geo.hot ? `rgba(${WARM},.95)` : `rgba(${BLUE},.92)`;
         ctx.fillText(cnt, x0 + w1 + gap, py);
       });
 
-      /* 警情脉冲标注：金环呼吸（绝对时间幂等）；文字与已放标签重叠则只留环点 */
+      /* 警情脉冲：金环呼吸（不写文字，避免与区名互遮） */
       const ph = 0.5 + 0.5 * Math.sin(now / 700);
-      HOT.forEach(([lng, lat, label]) => {
+      HOT.forEach(([lng, lat]) => {
         const px = ox + (lng - geo.minx) * s, py = oy + (geo.maxy - lat) * s;
-        ctx.strokeStyle = t1 ? `rgba(206,200,187,${(0.3 + 0.35 * ph).toFixed(2)})` : `rgba(154,123,69,${(0.35 + 0.4 * ph).toFixed(2)})`;
-        ctx.lineWidth = 1.2 * dpr;
-        ctx.beginPath(); ctx.arc(px, py, (5.4 + 1.4 * ph) * dpr, 0, 6.2832); ctx.stroke();
-        ctx.fillStyle = t1 ? 'rgba(230,224,210,.95)' : 'rgba(154,123,69,.95)';
-        ctx.beginPath(); ctx.arc(px, py, 2.4 * dpr, 0, 6.2832); ctx.fill();
-        ctx.font = `${9.5 * dpr}px Consolas`;
-        const tw = ctx.measureText(label).width;
-        const tx = px + 7 * dpr, ty = py + 3 * dpr;
-        if (clash(tx, ty - 4.5 * dpr, tw, 9 * dpr)) return;
-        rects.push([tx, ty - 4.5 * dpr, tw, 9 * dpr]);
-        ctx.fillStyle = t1 ? 'rgba(185,194,208,.9)' : 'rgba(66,96,140,.9)';
-        ctx.fillText(label, tx, ty);
+        const a = (t1 ? 0.3 + 0.35 * ph : 0.35 + 0.4 * ph) * dim;
+        ctx.strokeStyle = t1 ? `rgba(206,200,187,${a.toFixed(3)})` : `rgba(154,123,69,${a.toFixed(3)})`;
+        ctx.lineWidth = K(1.2 * dpr);
+        ctx.beginPath(); ctx.arc(px, py, K((5.4 + 1.4 * ph) * dpr), 0, 6.2832); ctx.stroke();
+        ctx.fillStyle = t1 ? `rgba(230,224,210,${(0.95 * dim).toFixed(3)})` : `rgba(154,123,69,${(0.95 * dim).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(px, py, K(2.4 * dpr), 0, 6.2832); ctx.fill();
       });
+      ctx.restore();
     };
     const raf = (n: number) => { draw(n || performance.now()); requestAnimationFrame(raf); };
     const rafId = requestAnimationFrame(raf);
@@ -226,14 +257,50 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
     return () => { cancelAnimationFrame(rafId); window.clearInterval(iv); ro.disconnect(); };
   }, [geo, theme]);
 
+  /* 屏幕坐标 → 地理（含缩放/平移反解） */
   const pick = (ev: React.MouseEvent): string | null => {
     const cv = cvRef.current;
     if (!cv || !whichRef.current) return null;
     const rect = cv.getBoundingClientRect();
     const { s, ox, oy, dpr } = view.current;
-    const gx = (ev.clientX - rect.left) * dpr, gy = (ev.clientY - rect.top) * dpr;
+    const c = cam.current;
+    const gx = c.cx + ((ev.clientX - rect.left) * dpr - c.cx - c.px) / c.z;
+    const gy = c.cy + ((ev.clientY - rect.top) * dpr - c.cy - c.py) / c.z;
     return whichRef.current(geo.minx + (gx - ox) / s, geo.maxy - (gy - oy) / s);
   };
+
+  /* 拖拽平移（松手位移 <4px 视为点击） */
+  const lastMoved = useRef(0);
+  useEffect(() => {
+    const move = (ev: PointerEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      const { W, H, dpr } = view.current;
+      const c = cam.current;
+      d.moved += Math.abs(ev.movementX) + Math.abs(ev.movementY);
+      c.px = Math.max(-W * 0.48, Math.min(W * 0.48, d.px + (ev.clientX - d.x) * dpr));
+      c.py = Math.max(-H * 0.48, Math.min(H * 0.48, d.py + (ev.clientY - d.y) * dpr));
+    };
+    const up = () => {
+      lastMoved.current = drag.current?.moved ?? 0;
+      drag.current = null;
+      setDragging(false);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+  }, []);
+
+  const onDown = (ev: React.PointerEvent) => {
+    drag.current = { x: ev.clientX, y: ev.clientY, px: cam.current.px, py: cam.current.py, moved: 0 };
+    setDragging(true);
+  };
+  const onClick = (ev: React.MouseEvent) => {
+    if (lastMoved.current > 4) { lastMoved.current = 0; return; }
+    const n = pick(ev);
+    onSelect(n && n !== selected ? n : null);
+  };
+
   const onMove = (ev: React.MouseEvent) => {
     const wrap = wrapRef.current;
     if (wrap) {
@@ -249,13 +316,14 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
   return (
     <div
       ref={wrapRef}
-      className={`scr-mapwrap${hover ? ' pick' : ''}`}
-      onClick={(ev) => { const n = pick(ev); onSelect(n && n !== selected ? n : null); }}
+      className={`scr-mapwrap${dragging ? ' dragging' : hover ? ' pick' : ''}`}
+      onClick={onClick}
+      onPointerDown={onDown}
       onMouseMove={onMove}
       onMouseLeave={() => { setHover(null); setTip(null); }}
     >
       <canvas ref={cvRef} />
-      {hover && hoverStat && tip && (
+      {hover && hoverStat && tip && !dragging && (
         <div
           className="scr-tip"
           style={{

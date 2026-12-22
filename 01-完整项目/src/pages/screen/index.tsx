@@ -117,6 +117,14 @@ export default function ScreenPage() {
   }, []);
 
   const selStat = useMemo(() => (selected ? districtStat(selected) : null), [selected]);
+  /* 聚焦卡延迟到镜头 zoom-in 动画（650ms）完成后再出现 */
+  const [focusReady, setFocusReady] = useState(false);
+  useEffect(() => {
+    if (!selected) { setFocusReady(false); return; }
+    setFocusReady(false);
+    const tm = window.setTimeout(() => setFocusReady(true), 680);
+    return () => window.clearTimeout(tm);
+  }, [selected]);
   /* 16 区热度排行（与地图着色同源）：点击即聚焦 */
   const ranked = useMemo(
     () => Object.keys(BJMAP).map((n) => ({ n, s: districtStat(n) })).sort((a, b) => b.s.alerts - a.s.alerts),
@@ -226,7 +234,7 @@ export default function ScreenPage() {
             <div className="scr-maparea">
               <span className="scr-tagline">北京全域 · 点阵态势 · 按警情热度着色 · 可点选</span>
               <DotMap selected={selected} onSelect={setSelected} theme={theme} />
-              {selected && selStat && (
+              {selected && focusReady && selStat && (
                 <div className="scr-focus">
                   <h6>
                     {selected}

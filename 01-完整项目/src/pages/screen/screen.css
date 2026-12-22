@@ -27,8 +27,8 @@
 .scr-mid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:13px;height:40vh;min-height:330px}
 .scr-map{grid-column:1/5;display:flex;border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);
  box-shadow:var(--shadow);overflow:hidden;min-width:0}
-/* 左侧竖排热度排行（点击聚焦，与地图着色同源） */
-.scr-rankv{flex:none;width:142px;display:flex;flex-direction:column;gap:1px;padding:7px 8px;
+/* 左侧竖排热度排行：宽度 = 一个 KPI 卡宽（4 列 span 内扣 3 个 12px 间隙） */
+.scr-rankv{flex:none;width:calc((100% - 36px)/4);display:flex;flex-direction:column;gap:1px;padding:8px 9px;
  border-right:1px solid var(--panelLine);overflow-y:auto;scrollbar-width:none}
 .scr-rankv::-webkit-scrollbar{display:none}
 .scr-rankv .rv{display:flex;align-items:center;gap:5px;padding:1.5px 5px;border-radius:5px;
@@ -43,6 +43,9 @@
 .scr-rankv .rc.hot{color:var(--warm);font-weight:600}
 .scr-maparea{flex:1;position:relative;min-width:0}
 .scr-mapwrap{position:absolute;inset:0}
+.scr-mapwrap.pick{cursor:pointer}
+.scr-mapwrap{cursor:grab}
+.scr-mapwrap.dragging{cursor:grabbing}
 .scr-mapwrap.pick{cursor:pointer}
 .scr-mapwrap canvas{width:100%;height:100%;display:block}
 /* hover 悬浮卡 */
