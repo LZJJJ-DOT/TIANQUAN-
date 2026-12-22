@@ -195,24 +195,49 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         }
       }
 
-      /* 区界线性描边：zoom 后渐显，只画选中区（品牌蓝实线），线宽÷z 屏幕恒定
-       * 不画邻区线——各区多边形独立简化，共用边界顶点不重合会显转角错位 */
+      /* 区界线性描边：zoom 后渐显（邻区合并单 stroke + halo 弥缝，选中区压蓝实线）
+       * 邻区全部环并成一条 path 一次 stroke——同次 stroke 内重叠段不叠 alpha
+       * （两区共界并成一束均匀带而非发暗双线）；再叠一层宽笔淡铺 halo，
+       * 弥合各区独立简化造成的顶点错位，转角柔和贴合；线宽÷z 屏幕恒定 */
       const oa = Math.min(1, Math.max(0, (z - 1.15) / 0.9)); // z 1.15→2.05 渐显
-      if (oa > 0.01 && sel) {
+      if (oa > 0.01) {
+        const EDGE = t1 ? '157,176,208' : '96,116,150';
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = `rgba(${BLUE},${(0.92 * oa).toFixed(3)})`;
-        ctx.lineWidth = K(1.5 * dpr);
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        BJMAP[sel].forEach((r) => {
-          r.forEach((p, i) => {
-            const x = ox + (p[0] - geo.minx) * s;
-            const y = oy + (geo.maxy - p[1]) * s;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+        Object.keys(BJMAP).forEach((n) => {
+          if (n === sel) return;
+          BJMAP[n].forEach((r) => {
+            r.forEach((p, i) => {
+              const x = ox + (p[0] - geo.minx) * s;
+              const y = oy + (geo.maxy - p[1]) * s;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
           });
-          ctx.closePath();
         });
+        ctx.strokeStyle = `rgba(${EDGE},${(0.13 * oa).toFixed(3)})`; // halo 宽笔淡铺弥缝
+        ctx.lineWidth = K(2.6 * dpr);
         ctx.stroke();
+        ctx.strokeStyle = `rgba(${EDGE},${(0.42 * oa).toFixed(3)})`; // 核心细线
+        ctx.lineWidth = K(1.1 * dpr);
+        ctx.stroke();
+        if (sel) {
+          ctx.strokeStyle = `rgba(${BLUE},${(0.92 * oa).toFixed(3)})`;
+          ctx.lineWidth = K(1.5 * dpr);
+          ctx.beginPath();
+          BJMAP[sel].forEach((r) => {
+            r.forEach((p, i) => {
+              const x = ox + (p[0] - geo.minx) * s;
+              const y = oy + (geo.maxy - p[1]) * s;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
+          });
+          ctx.stroke();
+        }
       }
 
       /* 区名标签：不描边、不带数字；T1 白字 / T3 深灰字；zoom 1→1.35 整体渐隐
