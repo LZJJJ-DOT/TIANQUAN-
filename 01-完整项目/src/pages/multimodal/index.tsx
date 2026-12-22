@@ -241,15 +241,16 @@ export default function MultimodalCenterPage() {
                 </button>
               );
             })}
-            {/* 上传入口（新卷宗入库）：虚线空卡，仅一个加号 */}
-            <button className="mm-folder up" title="上传新卷宗" onClick={() => toast('卷宗上传将在正式版提供（演示环境，可发送已有卷宗到天权助手分析）', 'info')}>
-              <Plus size={28} strokeWidth={1.6} />
-            </button>
-            {/* 骨架占位：待上传资料的空卷宗位（与上传卡同款虚线空卡） */}
-            {Array.from({ length: 4 }, (_, k) => (
-              <div key={`ghost-${k}`} className="mm-folder ghost" title="待上传资料">
-                <FolderOpen size={28} strokeWidth={1.6} />
-              </div>
+            {/* 骨架占位：全部为「创建」卡（虚线空卡，仅一个加号） */}
+            {Array.from({ length: 5 }, (_, k) => (
+              <button
+                key={`up-${k}`}
+                className="mm-folder up"
+                title="创建新卷宗"
+                onClick={() => toast('卷宗上传将在正式版提供（演示环境，可发送已有卷宗到天权助手分析）', 'info')}
+              >
+                <Plus size={28} strokeWidth={1.6} />
+              </button>
             ))}
           </div>
         )}
