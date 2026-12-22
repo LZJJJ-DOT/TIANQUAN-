@@ -9,6 +9,7 @@ import { TASKS_BASE } from '../../data/misc';
 import OrbCanvas from './OrbCanvas';
 import ChatMsg from './ChatMsg';
 import ProcessPanel from './ProcessPanel';
+import GraphDrawer from './GraphDrawer';
 import { useAssistantShow } from './useAssistantShow';
 import './tianquan.css';
 
@@ -214,6 +215,15 @@ export default function TianquanAssistantPage() {
           produce={show.produce}
         />
       </div>
+
+      {/* 智能体编排图抽屉（右缘热区/把手触发，与回放时间线同源） */}
+      <GraphDrawer
+        script={show.script}
+        msgs={show.msgs}
+        panels={show.panels}
+        chip={show.chip}
+        title={show.taskMeta.name}
+      />
 
       {/* ═══ 新建任务弹窗 ═══ */}
       {newOpen && (

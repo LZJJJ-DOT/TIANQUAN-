@@ -79,6 +79,7 @@ export function useAssistantShow() {
   const pendingRef = useRef<ScriptMsg[]>([]);       // 材料门控后被暂停的消息
   const needMaterialRef = useRef(false);
   const [needMaterial, setNeedMaterial] = useState(false);
+  const [script, setScript] = useState<TaskScript | null>(null);
 
   const [msgs, setMsgs] = useState<ShowMsg[]>([]);
   const [panels, setPanels] = useState<PanelCard[]>([]);
@@ -236,6 +237,7 @@ export function useAssistantShow() {
   const arm = useCallback((task: TaskRecord, script?: TaskScript) => {
     curTask.current = task;
     curScript.current = script ?? getScriptForTask(task);
+    setScript(curScript.current);
     runningRef.current = false;
     tl.clear(); tl.reset();
     pidSeq.current = 0; produceRef.current = 0; setProduce(0);
@@ -421,7 +423,7 @@ export function useAssistantShow() {
   }, [run]);
 
   return {
-    msgs, panels, chip, theater, subtitle, subHead, disp, produce, taskMeta, needMaterial,
+    msgs, panels, chip, theater, subtitle, subHead, disp, produce, taskMeta, needMaterial, script,
     sigRef, arm, replay, playCustom, confirmChoice, upload, sendText, micClick, useDemoMaterial,
   };
 }
