@@ -9,10 +9,10 @@ import ScreenPage from './pages/screen';
 import TianquanAssistantPage from './pages/tianquan';
 import AgentSquare from './pages/agents';
 import SkillCenter from './pages/skills';
-import DataFusion from './pages/DataFusion';
-import MultimodalCenter from './pages/MultimodalCenter';
+import DataFusion from './pages/datafusion';
+import MultimodalCenter from './pages/multimodal';
 import ZcodeDev from './pages/ZcodeDev';
-import KnowledgeBase from './pages/KnowledgeBase';
+import KnowledgeBase from './pages/knowledge';
 import Evaluation from './pages/Evaluation';
 import ModelsTools from './pages/ModelsTools';
 import SystemAdmin from './pages/SystemAdmin';
@@ -115,13 +115,16 @@ function Shell() {
   };
   return (
     <div className="flex h-screen overflow-hidden bg-[#F3F5F9]">
-      {page === 'dashboard' || page === 'tianquan' || page === 'agents' || page === 'skills' ? (
+      {page === 'dashboard' || page === 'tianquan' || page === 'agents' || page === 'skills' || page === 'datafusion' || page === 'multimodal' || page === 'knowledge' ? (
         /* 态势大屏 / 天权助手 / 智能体广场 = 全屏沉浸页（自带动态侧栏/顶栏，不套全局壳） */
         <>
           {page === 'dashboard' && <ScreenPage />}
           {page === 'tianquan' && <TianquanAssistantPage />}
           {page === 'agents' && <AgentSquare />}
           {page === 'skills' && <SkillCenter />}
+          {page === 'datafusion' && <DataFusion />}
+          {page === 'multimodal' && <MultimodalCenter />}
+          {page === 'knowledge' && <KnowledgeBase />}
           <Toasts />
           <ApiConfigModal />
           {showSplash && <SplashScreen onEnter={enterSystem} />}
@@ -132,10 +135,7 @@ function Shell() {
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />
             <main key={page} className="min-h-0 flex-1 animate-page-in overflow-hidden">
-              {page === 'datafusion' && <DataFusion />}
-              {page === 'multimodal' && <MultimodalCenter />}
               {page === 'zcode' && <ZcodeDev />}
-              {page === 'knowledge' && <KnowledgeBase />}
               {page === 'evaluation' && <Evaluation />}
               {page === 'models' && <ModelsTools />}
               {page === 'admin' && <SystemAdmin />}

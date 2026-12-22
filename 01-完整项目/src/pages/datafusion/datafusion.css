@@ -1,0 +1,113 @@
+/* ═══ 数据融合中心（沉浸式 · fde-* 作用域，复用 tqa token 体系） ═══ */
+.fde-body{position:absolute;top:54px;bottom:0;left:56px;right:0;overflow-y:auto;padding:18px 22px 26px;transition:left .28s ease}
+.tqa-sbar:hover ~ .fde-body{left:216px}
+.fde-pgh{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.fde-pgh h1{font-size:19px;font-weight:700;margin:0}
+.fde-pgh .sub{font:10.5px var(--mono);color:var(--dim);letter-spacing:.14em}
+.fde-pgh .cnt{margin-left:auto;font:10.5px var(--mono);color:var(--sub)}
+/* 数据源卡片 */
+.fde-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;grid-auto-rows:1fr}
+.fde-card{display:flex;flex-direction:column;gap:7px;text-align:left;background:var(--panelBg);
+ border:1px solid var(--panelLine);border-radius:12px;padding:13px 14px 11px;cursor:pointer;
+ box-shadow:var(--shadow);transition:transform .18s ease,border-color .18s ease}
+.fde-card:hover{transform:translateY(-2px);border-color:var(--brandLn)}
+.fde-c-top{display:flex;align-items:center;gap:9px;min-width:0}
+.fde-c-ic{flex:none;width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;
+ background:linear-gradient(135deg,#0891B2,#22D3EE)}
+.fde-c-ic.un{background:linear-gradient(135deg,#7C3AED,#A78BFA)}
+.fde-c-ic.lg{width:46px;height:46px;border-radius:13px}
+.fde-c-name{display:flex;flex-direction:column;min-width:0;flex:1}
+.fde-c-name b{font-size:13px;font-weight:650;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fde-c-name i{font:9.5px var(--mono);font-style:normal;color:var(--dim);letter-spacing:.04em}
+.fde-bdg{flex:none;font-size:9.5px;border-radius:6px;padding:1.5px 7px;border:1px solid var(--panelLine);color:var(--sub)}
+.fde-bdg.st{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
+.fde-bdg.un{color:var(--warm);border-color:var(--warmLn);background:var(--warmSoft)}
+.fde-c-role{font-size:11px;color:var(--sub);margin:0;line-height:1.5;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:33px}
+.fde-c-ability{display:flex;gap:6px;border-top:1px solid var(--headLn);padding-top:8px}
+.fde-c-ability span{flex:1;text-align:center;font:9.5px var(--mono);color:var(--dim);
+ border:1px solid var(--embedLn);border-radius:6px;padding:2.5px 0}
+.fde-c-ability .ok{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--ok)}
+.fde-dot{width:5px;height:5px;border-radius:50%;display:inline-block;background:currentColor}
+/* 顶栏 CTA */
+.fde-cta{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#fff;
+ background:var(--brand);border:1px solid var(--brand);border-radius:9px;padding:6px 15px;cursor:pointer;transition:.2s}
+.fde-cta:hover{filter:brightness(1.12)}
+.fde-cta.wide{margin-top:16px}
+/* FDE 管线横条 */
+.fde-pipe{margin-top:16px;border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);box-shadow:var(--shadow);padding:12px 14px}
+.fde-pipe-cap{font-size:11.5px;font-weight:650;color:var(--txt);margin-bottom:10px}
+.fde-pipe-flow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.fde-pipe-step{display:flex;flex-direction:column;gap:3px;background:var(--embedBg);border:1px solid var(--embedLn);
+ border-radius:9px;padding:8px 10px;position:relative}
+.fde-pipe-step i{position:absolute;top:8px;right:9px;font:600 9px var(--mono);font-style:normal;width:15px;height:15px;border-radius:50%;
+ display:inline-flex;align-items:center;justify-content:center;color:var(--brand);border:1px solid var(--brandLn);background:var(--brandSoft)}
+.fde-pipe-step b{font-size:11px;font-weight:650;color:var(--txt)}
+.fde-pipe-step p{font-size:9.5px;color:var(--dim);margin:0;line-height:1.45;min-height:28px}
+.fde-pipe-step span{font:9px var(--mono);color:var(--cTool)}
+/* 详情抽屉 */
+.fde-mask{position:fixed;inset:0;z-index:55;background:rgba(3,7,13,.34);backdrop-filter:blur(4px);
+ opacity:0;pointer-events:none;transition:opacity .3s ease}
+.fde-mask.open{opacity:1;pointer-events:auto}
+.tqa-root[data-theme="t3"] .fde-mask{background:rgba(23,34,50,.22)}
+.fde-drawer{position:fixed;top:0;right:0;bottom:0;width:760px;max-width:94vw;z-index:60;display:flex;flex-direction:column;
+ background:var(--panelBg);border-left:1px solid var(--panelLine);box-shadow:-20px 0 52px rgba(0,0,0,.3);
+ transform:translateX(103%);transition:transform .32s cubic-bezier(.22,.8,.24,1)}
+.fde-drawer.open{transform:none}
+.tqa-root[data-theme="t1"] .fde-drawer{background:rgba(18,25,36,.92)}
+.fde-d-hd{display:flex;align-items:center;gap:12px;padding:16px 18px 13px;border-bottom:1px solid var(--headLn)}
+.fde-d-hd .tt{display:flex;flex-direction:column;min-width:0;flex:1}
+.fde-d-hd .tt b{font-size:15.5px;font-weight:700;color:var(--txt)}
+.fde-d-hd .tt i{font:9.5px var(--mono);font-style:normal;color:var(--dim);display:block;margin-top:3px;min-width:0}
+.fde-d-hd .tt .mt{display:inline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fde-x{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--dim);
+ background:transparent;border:1px solid var(--panelLine);border-radius:8px;cursor:pointer;transition:.18s}
+.fde-x:hover{color:var(--txt);border-color:var(--brandLn)}
+.fde-tabs{display:flex;gap:4px;padding:9px 18px 0;border-bottom:1px solid var(--headLn)}
+.fde-tab{flex:none;font-size:11.5px;color:var(--sub);background:transparent;border:none;border-bottom:2px solid transparent;
+ padding:6px 11px 8px;cursor:pointer;transition:.18s}
+.fde-tab:hover{color:var(--txt)}
+.fde-tab.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+/* 库表 × 字段语义 双栏 */
+.fde-split{flex:1;min-height:0;display:flex}
+.fde-tlist{flex:none;width:220px;display:flex;flex-direction:column;border-right:1px solid var(--headLn);min-height:0}
+.fde-tlist-cap{flex:none;display:flex;align-items:center;gap:6px;font:9.5px var(--mono);color:var(--dim);
+ padding:9px 10px;border-bottom:1px solid var(--headLn)}
+.fde-tlist{overflow-y:auto}
+.fde-tlist-cap + .fde-trows, .fde-tlist > button + button{margin-top:2px}
+.fde-trow{display:flex;align-items:center;gap:7px;width:calc(100% - 8px);margin:0 4px;text-align:left;font-size:11px;
+ background:transparent;border:none;border-radius:6px;padding:5px 8px;cursor:pointer;color:var(--sub);transition:.14s}
+.fde-trow svg{flex:none;color:var(--brand);opacity:.7}
+.fde-trow:hover{background:var(--embedBg);color:var(--txt)}
+.fde-trow .nm{flex:1;font-family:var(--mono);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fde-trow .ct{flex:none;font:9px var(--mono);color:var(--dim)}
+.fde-trow.active{background:var(--brandSoft);color:var(--brand)}
+.fde-trow.active .nm{font-weight:600}
+.fde-tview{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.fde-tview-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--headLn)}
+.fde-tview-bar .crumb{flex:1;min-width:0;font:10px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fde-tview-bar button{display:inline-flex;align-items:center;gap:4px;font:10.5px var(--mono);color:var(--sub);
+ background:var(--embedBg);border:1px solid var(--embedLn);border-radius:7px;padding:3.5px 10px;cursor:pointer;transition:.18s}
+.fde-tview-bar button:hover{color:var(--brand);border-color:var(--brandLn)}
+.fde-fields{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.fde-fhead{position:sticky;top:0;display:grid;grid-template-columns:1.2fr .8fr 1.4fr;gap:8px;
+ background:var(--embedBg);border-bottom:1px solid var(--headLn);padding:7px 14px;font:9.5px var(--mono);color:var(--dim)}
+.fde-field{display:grid;grid-template-columns:1.2fr .8fr 1.4fr;gap:8px;padding:6.5px 14px;border-bottom:1px solid var(--headLn);font-size:10.5px}
+.fde-field .fn{font-family:var(--mono);color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fde-field .ft{font-family:var(--mono);font-size:9.5px;color:var(--cTool);white-space:nowrap}
+.fde-field .fs{color:var(--sub)}
+/* 管线 Tab */
+.fde-d-bd{flex:1;min-height:0;overflow-y:auto;padding:15px 18px 22px;scrollbar-width:thin}
+.fde-intro{font-size:11.5px;line-height:1.7;color:var(--sub);margin:0 0 14px}
+.fde-flow{display:flex;flex-direction:column;gap:7px}
+.fde-flow-step{display:flex;align-items:baseline;gap:9px;background:var(--embedBg);border:1px solid var(--embedLn);border-radius:9px;padding:8px 12px}
+.fde-flow-step i{flex:none;width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;align-self:center;
+ font:600 9.5px var(--mono);font-style:normal;color:var(--brand);border:1px solid var(--brandLn);background:var(--brandSoft)}
+.fde-flow-step b{flex:none;font-size:11.5px;font-weight:650;color:var(--txt)}
+.fde-flow-step p{flex:1;font-size:10.5px;color:var(--sub);margin:0}
+.fde-flow-step span{flex:none;font:9.5px var(--mono);color:var(--cTool)}
+/* 响应式收窄（网格固定 4 列） */
+@media (max-width:1100px){
+  .fde-drawer{width:92vw}
+  .fde-pipe-flow{grid-template-columns:repeat(3,1fr)}
+}
