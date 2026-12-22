@@ -7,7 +7,7 @@ import Sidebar from './components/layout/Sidebar';
 import Header from './components/layout/Header';
 import ScreenPage from './pages/screen';
 import TianquanAssistantPage from './pages/tianquan';
-import AgentSquare from './pages/AgentSquare';
+import AgentSquare from './pages/agents';
 import SkillCenter from './pages/SkillCenter';
 import DataFusion from './pages/DataFusion';
 import MultimodalCenter from './pages/MultimodalCenter';
@@ -115,10 +115,12 @@ function Shell() {
   };
   return (
     <div className="flex h-screen overflow-hidden bg-[#F3F5F9]">
-      {page === 'dashboard' || page === 'tianquan' ? (
-        /* 态势大屏首页 / 天权助手 = 全屏沉浸页（自带动态侧栏/顶栏，不套全局壳） */
+      {page === 'dashboard' || page === 'tianquan' || page === 'agents' ? (
+        /* 态势大屏 / 天权助手 / 智能体广场 = 全屏沉浸页（自带动态侧栏/顶栏，不套全局壳） */
         <>
-          {page === 'dashboard' ? <ScreenPage /> : <TianquanAssistantPage />}
+          {page === 'dashboard' && <ScreenPage />}
+          {page === 'tianquan' && <TianquanAssistantPage />}
+          {page === 'agents' && <AgentSquare />}
           <Toasts />
           <ApiConfigModal />
           {showSplash && <SplashScreen onEnter={enterSystem} />}
@@ -129,7 +131,6 @@ function Shell() {
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />
             <main key={page} className="min-h-0 flex-1 animate-page-in overflow-hidden">
-              {page === 'agents' && <AgentSquare />}
               {page === 'skills' && <SkillCenter />}
               {page === 'datafusion' && <DataFusion />}
               {page === 'multimodal' && <MultimodalCenter />}
