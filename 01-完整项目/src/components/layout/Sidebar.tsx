@@ -9,7 +9,7 @@ const NAV_GROUPS: { label: string; items: { key: PageKey; name: string; icon: ty
   {
     label: '总览',
     items: [
-      { key: 'dashboard', name: '工作台', icon: LayoutDashboard, desc: '我的 AI 团队今天正在做什么' },
+      { key: 'dashboard', name: '态势指挥大屏', icon: LayoutDashboard, desc: '全局态势 · 点阵地图联动' },
     ],
   },
   {

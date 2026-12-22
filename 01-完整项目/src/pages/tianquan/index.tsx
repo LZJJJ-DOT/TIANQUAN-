@@ -15,7 +15,7 @@ import './tianquan.css';
 
 /* ── 动态侧栏导航（56 ↔ 216，与全局 Sidebar 同一组页面） ── */
 const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof LayoutDashboard }[] }[] = [
-  { label: '总览', items: [{ key: 'dashboard', name: '工作台', icon: LayoutDashboard }] },
+  { label: '总览', items: [{ key: 'dashboard', name: '态势指挥大屏', icon: LayoutDashboard }] },
   {
     label: '智能协同',
     items: [
@@ -70,11 +70,15 @@ export default function TianquanAssistantPage() {
 
   useEffect(() => { themeRef.current = theme; localStorage.setItem('tqa.theme', theme); }, [theme]);
 
-  /* 初始载入 demo1 到待命态（不自动收音——点左下角光球才开始，StrictMode 双跑防护） */
+  /* 初始载入到待命态（不自动收音——点左下角光球才开始；支持 ?task= 深链指定任务；
+     StrictMode 双跑防护） */
   useEffect(() => {
     if (bootedRef.current) return;
     bootedRef.current = true;
-    window.setTimeout(() => show.arm(DEMO_TASKS[0]), 700);
+    const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+    const want = q.get('task');
+    const task = TASKS_BASE.find((t) => t.id === want) ?? DEMO_TASKS[0];
+    window.setTimeout(() => show.arm(task), 700);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
