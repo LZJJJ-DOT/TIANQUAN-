@@ -74,7 +74,9 @@ export default function TianquanAssistantPage() {
     const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
     const want = q.get('task');
     const task = TASKS_BASE.find((t) => t.id === want) ?? DEMO_TASKS[0];
-    window.setTimeout(() => show.arm(task), 700);
+    /* auto=1：深链直达即开演（联合分析/关联任务/联查演示等入口），材料门控自动放行 */
+    const auto = q.get('auto') === '1';
+    window.setTimeout(() => (auto ? (show.arm(task), show.run('direct')) : show.arm(task)), 700);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

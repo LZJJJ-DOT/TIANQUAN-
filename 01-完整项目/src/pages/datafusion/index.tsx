@@ -75,7 +75,7 @@ export default function DataFusionPage() {
   const table = useMemo(() => selDb?.tables.find((t) => t.id === curTable) ?? selDb?.tables[0] ?? null, [selDb, curTable]);
 
   const gotoTianquan = (id: string) => {
-    window.location.hash = `#/tianquan?task=${id}`;
+    window.location.hash = `#/tianquan?task=${id}&auto=1`;
     setPage('tianquan');
   };
 

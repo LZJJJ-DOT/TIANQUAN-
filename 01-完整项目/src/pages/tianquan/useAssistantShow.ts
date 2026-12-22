@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import type { CardSpec, ScriptMsg, TaskRecord, TaskScript } from '../../types';
 import { buildScript, confirmFollowUps, getScriptForTask } from '../../scripts/demoScripts';
+import { TASKS_BASE } from '../../data/misc';
 import { CASE_FOLDERS, folderSummary } from '../multimodal/caseFolders';
 import { useAbsTimeline } from './useAbsTimeline';
 import type { OrbSignal } from './orb';
@@ -81,6 +82,9 @@ export function useAssistantShow() {
   const spawnedRef = useRef<Set<string>>(new Set());
   const pendingRef = useRef<ScriptMsg[]>([]);       // 材料门控后被暂停的消息
   const needMaterialRef = useRef(false);
+  /* 材料已随指令先行提供（发卷宗/上传文件即开演、深链 auto）：
+   * 剧本材料门控触发时不再等用户操作，自动"接入先行材料"放行 */
+  const autoMaterialRef = useRef(false);
   const [needMaterial, setNeedMaterial] = useState(false);
   const [script, setScript] = useState<TaskScript | null>(null);
   const speedRef = useRef(1);
@@ -255,16 +259,19 @@ export function useAssistantShow() {
     setSubtitle({ text: '', show: false }); setSubHead({ text: '', show: false });
     setTheater(false);
     sigRef.current.theater = false; sigRef.current.listening = false;
+    autoMaterialRef.current = false;
     setTaskMeta({ name: task.title, idStr: `BJGA-T-${task.id.replace('task-', '').toUpperCase()}`, req: task.desc || task.title });
   }, [tl]);
 
   /* ── 执行当前任务：voice=点球收音全流程（剧场态）；direct=直接回放对话（键入）。
      force=true 允许打断进行中的任务（重放按钮用）；点光球走默认防重入 ── */
-  const run = useCallback((mode: 'voice' | 'direct', force = false) => {
+  const run = useCallback((mode: 'voice' | 'direct', force = false, opts?: { dossier?: ShowMsg['dossier']; autoMaterial?: boolean }) => {
     const task = curTask.current;
     const sc = curScript.current;
     if (!task || !sc) return;
     if (runningRef.current && !force) return;
+    /* 材料随指令先行提供：门控自动放行（发卷宗/上传即开演、深链 auto=1） */
+    autoMaterialRef.current = !!(opts?.autoMaterial || opts?.dossier);
     runningRef.current = true;
     tl.clear(); tl.reset();
     pidSeq.current = 0; produceRef.current = 0; setProduce(0);
@@ -285,7 +292,7 @@ export function useAssistantShow() {
       tBase += 1400 / sp;
     } else {
       tBase = 600 / sp;
-      tl.at(tBase, () => pushMsg({ from: 'user', text: desc, badge: '键' }));
+      tl.at(tBase, () => pushMsg({ from: 'user', text: opts?.dossier ? `发送卷宗「${opts.dossier.name}」，请组织多模态联合分析` : desc, badge: opts?.dossier ? '卷' : '键', ...(opts?.dossier ? { dossier: opts.dossier } : {}) }));
     }
     let t = tBase;
     // 跳过脚本自带的 user 首条（序幕/键入已派发）
@@ -312,6 +319,12 @@ export function useAssistantShow() {
 
   /* ── 材料门控：请求材料（对话消息 + ＋号脉冲 + 状态待材料 + 材料类进程卡挂起） ── */
   const askMaterial = useCallback(() => {
+    /* 材料已随指令先行提供：不请求、不暂停，直接走接入恢复流程 */
+    if (autoMaterialRef.current) {
+      needMaterialRef.current = true;
+      tl.at(tl.now() + 700, () => resumeGate('先行提供的卷宗 / 文件'));
+      return;
+    }
     const kinds = [...new Set((curTask.current?.agents ?? []).filter((a) => MATERIAL_AGENTS.has(a)).map((a) => MATERIAL_NAMES[a]))];
     const names = kinds.length ? kinds.join('、') : '相关材料';
     pushMsg({
@@ -323,7 +336,7 @@ export function useAssistantShow() {
     needMaterialRef.current = true;
     setNeedMaterial(true);
     setPanels((v) => v.map((p) => (MATERIAL_AGENTS.has(p.key) && !p.dead ? { ...p, doing: '等待材料接入…' } : p)));
-  }, []);
+  }, [tl]);
 
   /* ── 材料接入后恢复时间线（＋上传流程收尾或演示材料按钮触发） ── */
   const resumeGate = useCallback((source: string) => {
@@ -372,6 +385,11 @@ export function useAssistantShow() {
   /* ── 多模态上传（＋菜单） ── */
   const upload = useCallback((kind: string) => {
     if (sigRef.current.theater) return;
+    /* 待命态：上传即开演——不再等点光球，材料门控自动放行 */
+    if (!runningRef.current && !needMaterialRef.current) {
+      run('direct', false, { autoMaterial: true });
+      return;
+    }
     pushMsg({ from: 'user', text: `补充${kind}材料，一并纳入研判`, badge: kind.includes('图片') ? '图' : kind.includes('视频') ? '影' : '音' });
     pidSeq.current += 1;
     const key = `mm-${++keySeq.current}`;
@@ -386,13 +404,20 @@ export function useAssistantShow() {
     tl.at(tl.now() + 2500, () => panelDie(key, '<b>✓ 多模态子代理</b> · 材料要素 ×3 已并入研判'));
     /* 若正处于材料门控等待，上传完成后自动恢复时间线 */
     if (needMaterialRef.current) tl.at(tl.now() + 2950, () => resumeGate(kind));
-  }, [tl, resumeGate]);
+  }, [tl, run, resumeGate]);
 
   /* ── 发送卷宗（多模态中心案件文件夹 → 聊天流）──
    * 卷宗卡片消息 + 多模态子代理接入要素提取；处于材料门控时同上传一样恢复时间线 */
   const sendDossier = useCallback((folderId: string) => {
     const f = CASE_FOLDERS.find((x) => x.id === folderId);
     if (!f || sigRef.current.theater) return;
+    const dz = { name: f.name, caseNo: f.caseNo, summary: folderSummary(f) };
+    /* 待命态：发卷宗即开演——装载卷宗关联任务直接回放（卷宗卡片附在指令气泡上），
+     * 材料门控自动放行；切换历史任务不再冲掉已发内容 */
+    if (!runningRef.current && !needMaterialRef.current) {
+      const task = TASKS_BASE.find((t) => t.id === f.linkedTaskId);
+      if (task) { arm(task); run('direct', false, { dossier: dz }); return; }
+    }
     pushMsg({ from: 'user', text: `发送卷宗「${f.name}」，请组织多模态联合分析`, badge: '卷',
       dossier: { name: f.name, caseNo: f.caseNo, summary: folderSummary(f) } });
     pidSeq.current += 1;
@@ -407,7 +432,7 @@ export function useAssistantShow() {
     tl.at(tl.now() + 1800, () => { panelCount(key, '✓ 5 项特征'); panelCall(key, 'hand', '→ 数据研判', '要素 ×5'); addProduce(5); });
     tl.at(tl.now() + 2500, () => panelDie(key, '<b>✓ 多模态子代理</b> · 卷宗要素 ×5 已并入研判'));
     if (needMaterialRef.current) tl.at(tl.now() + 2950, () => resumeGate('卷宗'));
-  }, [tl, resumeGate]);
+  }, [tl, arm, run, resumeGate]);
 
   /* ── 自由输入（演示回执） ── */
   const sendText = useCallback((v: string) => {
@@ -464,6 +489,6 @@ export function useAssistantShow() {
 
   return {
     msgs, panels, chip, theater, subtitle, subHead, disp, produce, taskMeta, needMaterial, script, speed,
-    sigRef, arm, replay, playCustom, confirmChoice, upload, sendDossier, sendText, micClick, useDemoMaterial, setSpeed,
+    sigRef, arm, run, replay, playCustom, confirmChoice, upload, sendDossier, sendText, micClick, useDemoMaterial, setSpeed,
   };
 }

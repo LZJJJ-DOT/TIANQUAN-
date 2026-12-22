@@ -101,11 +101,11 @@ export default function MultimodalCenterPage() {
     if (!folder) return;
     if (checked.length < 2) { toast(`联合分析至少选择 2 个素材（当前 ${checked.length}）`, 'info'); return; }
     toast(`已创建「${folder.name}」联合分析（${checked.length} 个素材）→ 载入关联任务回放`, 'success');
-    window.location.hash = `#/tianquan?task=${folder.linkedTaskId}`;
+    window.location.hash = `#/tianquan?task=${folder.linkedTaskId}&auto=1`;
     setPage('tianquan');
   };
   const gotoTask = (id: string) => {
-    window.location.hash = `#/tianquan?task=${id}`;
+    window.location.hash = `#/tianquan?task=${id}&auto=1`;
     setPage('tianquan');
   };
 
