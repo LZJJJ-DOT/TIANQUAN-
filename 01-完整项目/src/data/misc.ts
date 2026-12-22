@@ -103,6 +103,12 @@ export const TASKS_BASE: TaskRecord[] = [
     progress: 100, phase: '已完成', favorite: false, demo: true, tag: 'Zcode 研发',
   },
   {
+    id: 'task-kbqa', title: '知识库智能问答', desc: '寻衅滋事行为在治安管理处罚法中的处罚规定与适用情形，结合知识库检索依据条款并给出处置建议',
+    creator: '张警官', master: 'master', agents: ['law'],
+    status: 'done', createdAt: '2026-09-18 10:02', duration: '22秒', result: '返回第 26 条及关联规范 + 处置建议',
+    progress: 100, phase: '已完成', favorite: false, tag: '知识检索', demo: true,
+  },
+  {
     id: 'task-011', title: '某盗窃案材料梳理', desc: '梳理 A20261206 盗窃案全部 18 份材料，抽取人物关系与时间线',
     creator: '李警官', master: 'master', agents: ['case-material', 'case-link'],
     status: 'done', createdAt: '2026-09-17 09:40', duration: '2分44秒', result: '已生成案件时间线与人物关系',

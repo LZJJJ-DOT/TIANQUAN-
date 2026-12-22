@@ -244,7 +244,7 @@
 .tqa-plus{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--panelLine);
  background:var(--inputBg);cursor:pointer;user-select:none;transition:.2s;position:relative}
 /* 十字用双伪元素绘制：绕几何中心旋转（字符 ＋ 的侧边距不对称会导致偏心旋转） */
-.tqa-plus::before,.tqa-plus::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:1.8px;
+.tqa-plus::before,.tqa-plus::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:1.8px;
  border-radius:1px;background:var(--dim);transform:translate(-50%,-50%);transition:transform .25s ease,background .2s}
 .tqa-plus::after{transform:translate(-50%,-50%) rotate(90deg)}
 .tqa-plus:hover{border-color:var(--brandLn)}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library,
   Code2, FlaskConical, Cpu, Settings, X, Search, Scale, BookOpen, Compass, FolderOpen,
-  FileText, Send, Sparkles,
+  FileText, Send, Sparkles, Plus,
 } from 'lucide-react';
 import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
@@ -151,6 +151,19 @@ function fallbackAnswer(q: string, kbName: string): QaItem {
   };
 }
 
+/* 问题 → 天权任务映射：法规类→知识库问答演示任务；趋势/变化→ demo2；重复报警→ task-015 */
+const QA_CHIPS: [string, string][] = [
+  ['寻衅滋事行为的处罚规定？', 'task-kbqa'],
+  ['噪声扰序警情处置的依据条款？', 'task-kbqa'],
+  ['最近一个月海淀区警情有什么变化？', 'task-demo2'],
+  ['重复报警较多的区域有哪些？', 'task-015'],
+];
+function routeTask(q: string): string {
+  if (/警情|趋势|变化|统计/.test(q)) return 'task-demo2';
+  if (/重复|多次报警/.test(q)) return 'task-015';
+  return 'task-kbqa';
+}
+
 type TabKey = 'docs' | 'qa';
 
 export default function KnowledgePage() {
@@ -172,6 +185,11 @@ export default function KnowledgePage() {
     return () => window.removeEventListener('keydown', esc);
   }, [sel]);
   useEffect(() => () => { if (chainTimer.current) window.clearInterval(chainTimer.current); }, []);
+
+  const gotoTianquan = (taskId: string) => {
+    window.location.hash = `#/tianquan?task=${taskId}&auto=1`;
+    setPage('tianquan');
+  };
 
   const selKb = sel ? KB_LIST.find((k) => k.id === sel) : null;
   const docs = useMemo(() => {
@@ -260,50 +278,25 @@ export default function KnowledgePage() {
               </button>
             );
           })}
-          {/* 骨架占位：待上传的空库位 */}
-          <div className="kb-card ghost">
-            <div className="kb-c-top">
-              <span className="kb-c-ic ghost"><Library size={16} strokeWidth={1.9} /></span>
-              <span className="kb-c-name">
-                <b>待上传知识库</b>
-                <i>库位 · 空闲</i>
-              </span>
-            </div>
-            <p className="kb-c-role">该库位预留：上传制度文件/规范汇编后自动建库切片入库</p>
-            <div className="kb-c-ability">
-              <span>文档 —</span>
-              <span>切片 —</span>
-              <span className="ghost-tag">待入库</span>
-            </div>
-          </div>
+          {/* 创建卡（与多模态中心同款：仅一个居中加号的虚线空卡） */}
+          <button className="kb-card ghost" title="创建知识库" onClick={() => toast('知识库创建将在正式版提供（演示环境）', 'info')}>
+            <Plus size={28} strokeWidth={1.6} />
+          </button>
         </div>
 
-        {/* 全局智能问答入口卡 */}
+        {/* 全局智能问答入口：提问即转天权助手 Agentic Search 任务回放 */}
         <div className="kb-qa-entry">
-          <div className="kb-qa-cap"><Sparkles size={13} />智能问答 · Agentic Search<span className="sub">识别问题 → 拆解查询 → 跨库检索 → 组织答案</span></div>
+          <div className="kb-qa-cap"><Sparkles size={13} />智能问答 · Agentic Search<span className="sub">提问后由天权助手执行检索任务 → 在对话流中看到执行链与结论</span></div>
           <div className="kb-qa-input">
             <input
-              placeholder="用自然语言提问，例如：最近一个月海淀区警情有什么变化？"
-              onKeyDown={(e) => { if (e.key === 'Enter') { const v = (e.target as HTMLInputElement).value.trim(); if (v) { ask(v, GLOBAL_QA.find((x) => x.q === v)); (e.target as HTMLInputElement).value = ''; } } }}
+              placeholder="用自然语言提问，例如：寻衅滋事行为的处罚规定？"
+              onKeyDown={(e) => { if (e.key === 'Enter') { const v = (e.target as HTMLInputElement).value.trim(); if (v) { gotoTianquan(routeTask(v)); (e.target as HTMLInputElement).value = ''; } } }}
             />
-            <button onClick={() => ask(GLOBAL_QA[0].q, GLOBAL_QA[0])}><Send size={12} />提问</button>
+            <button onClick={() => gotoTianquan('task-kbqa')}><Send size={12} />提问</button>
           </div>
           <div className="kb-qa-chips">
-            {GLOBAL_QA.map((x) => <span key={x.q} onClick={() => ask(x.q, x)}>{x.q}</span>)}
+            {QA_CHIPS.map(([q, tid]) => <span key={q} onClick={() => gotoTianquan(tid)}>{q}</span>)}
           </div>
-          {qa && (
-            <div className="kb-answer in-entry">
-              <b>{qa.a.concl}</b>
-              {qa.a.chart && (
-                <div className="kb-chart">
-                  <div className="bars">{qa.a.chart.map((v, i) => <i key={i} style={{ height: `${Math.round(v / Math.max(...qa.a!.chart!) * 100)}%` }} title={String(v)} />)}</div>
-                  <span className="cap">{qa.a.chartCap}</span>
-                </div>
-              )}
-              <ul>{qa.a.points.map((p) => <li key={p}>{p}</li>)}</ul>
-              <span className="tag">演示环境 · 答案为本地模拟</span>
-            </div>
-          )}
         </div>
       </div>
 
