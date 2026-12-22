@@ -479,7 +479,7 @@ export default function ZcodeDev() {
                           onClick={() => playTask('task-demo5')}
                           className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-medium text-slate-600 hover:bg-slate-50"
                         >
-                          <Bot size={13} /> 在指挥中心回放此过程
+                          <Bot size={13} /> 在天权助手回放此过程
                         </button>
                       </div>
                     )}

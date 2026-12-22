@@ -6,7 +6,6 @@ import ApiConfigModal from './components/ApiConfigModal';
 import Sidebar from './components/layout/Sidebar';
 import Header from './components/layout/Header';
 import ScreenPage from './pages/screen';
-import CommandCenter from './pages/CommandCenter';
 import TianquanAssistantPage from './pages/tianquan';
 import AgentSquare from './pages/AgentSquare';
 import SkillCenter from './pages/SkillCenter';
@@ -44,11 +43,11 @@ function Toasts() {
 }
 
 const VALID_PAGES: PageKey[] = [
-  'dashboard', 'command', 'tianquan', 'agents', 'skills', 'datafusion', 'multimodal',
+  'dashboard', 'tianquan', 'agents', 'skills', 'datafusion', 'multimodal',
   'zcode', 'knowledge', 'evaluation', 'models', 'admin',
 ];
 
-/** 轻量 hash 路由：#/command、#/command?task=xxx 等，支持演示深链 */
+/** 轻量 hash 路由：#/tianquan、#/tianquan?task=xxx 等，支持演示深链 */
 function useHashRoute() {
   const { page, setPage } = useApp();
   const lastSync = useRef<string | null>(null);
@@ -130,7 +129,6 @@ function Shell() {
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />
             <main key={page} className="min-h-0 flex-1 animate-page-in overflow-hidden">
-              {page === 'command' && <CommandCenter />}
               {page === 'agents' && <AgentSquare />}
               {page === 'skills' && <SkillCenter />}
               {page === 'datafusion' && <DataFusion />}

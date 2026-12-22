@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  LayoutDashboard, Command, AudioWaveform, Bot, Workflow, GitMerge, Layers,
+  LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers,
   Code2, Library, FlaskConical, Cpu, Settings,
 } from 'lucide-react';
 import type { PageKey, TaskRecord } from '../../types';
@@ -19,7 +19,6 @@ const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof La
   {
     label: '智能协同',
     items: [
-      { key: 'command', name: '指挥中心', icon: Command },
       { key: 'tianquan', name: '天权助手', icon: AudioWaveform },
       { key: 'agents', name: '智能体广场', icon: Bot },
       { key: 'skills', name: 'Skill 中心', icon: Workflow },

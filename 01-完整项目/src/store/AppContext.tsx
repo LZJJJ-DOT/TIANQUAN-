@@ -23,14 +23,14 @@ interface AppCtx {
   toggleFavorite: (id: string) => void;
   activeTaskId: string | null;
   setActiveTaskId: (id: string | null) => void;
-  /** 递增以触发指挥中心自动播放 */
+  /** 递增以触发任务回放（历史遗留，兼容保留） */
   playToken: number;
   playTask: (taskId: string) => void;
   notifications: Notification[];
   markAllRead: () => void;
   toasts: Toast[];
   toast: (text: string, type?: Toast['type']) => void;
-  /** 指挥中心是否折叠右侧面板 */
+  /** 详情智能体（广场/研发页共用） */
   detailAgentId: string | null;
   setDetailAgentId: (id: string | null) => void;
   /* ===== 智谱 API 接入（真实调用模式） ===== */
@@ -266,7 +266,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const playTask = useCallback((taskId: string) => {
     setActiveTaskId(taskId);
     setPlayToken((n) => n + 1);
-    setPageState('command');
+    /* 指挥中心页已并入天权助手：任务回放统一走 ?task= 深链 */
+    window.location.hash = '#/tianquan?task=' + taskId;
+    setPageState('tianquan');
   }, []);
 
   const markAllRead = useCallback(() => {

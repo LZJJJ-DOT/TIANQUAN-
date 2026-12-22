@@ -168,7 +168,7 @@ export default function MultimodalCenter() {
               >
                 <Sparkles size={15} /> 创建多模态分析任务
               </button>
-              <p className="mt-2 text-center text-[10.5px] text-slate-400">创建后将进入指挥中心，自动组建临时智能体工作组</p>
+              <p className="mt-2 text-center text-[10.5px] text-slate-400">创建后将进入天权助手，自动组建临时智能体工作组</p>
             </div>
 
             <div className="card p-5">

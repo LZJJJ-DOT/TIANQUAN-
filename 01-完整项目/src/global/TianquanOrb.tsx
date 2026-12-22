@@ -14,10 +14,10 @@ import { QwenOmniRealtimeAdapter, validateSpeechConfig, type OmniToolDef, type D
 type OrbState = 'READY' | 'LISTENING' | 'UNDERSTANDING' | 'THINKING' | 'EXECUTING' | 'SPEAKING' | 'WAITING_CONFIRMATION' | 'ERROR';
 
 const QUICK_DEMOS: Array<{ label: string; utterance: string }> = [
-  { label: '打开指挥中心', utterance: '天权，打开指挥中心。' },
+  { label: '打开天权助手', utterance: '天权，打开天权助手。' },
   { label: '找案件材料Agent', utterance: '打开智能体广场，找到案件材料分析助手。' },
   { label: '警情库+解释', utterance: '打开数据融合中心，看看警情库，解释一下这个表。' },
-  { label: '分析重复警情', utterance: '打开指挥中心，帮我研究近一个月海淀区重复警情的情况。' },
+  { label: '分析重复警情', utterance: '打开天权助手，帮我研究近一个月海淀区重复警情的情况。' },
   { label: '做到哪了', utterance: '做到哪了？' },
   { label: '停一下', utterance: '停一下。' },
 ];
@@ -261,7 +261,7 @@ export default function TianquanOrb() {
     /* 演示模式：模拟 1.4s 聆听后录入指令文本框 */
     later(() => {
       const t = document.querySelector<HTMLInputElement>('#tq-orb-input');
-      const text = t?.value.trim() || '天权，打开指挥中心。';
+      const text = t?.value.trim() || '天权，打开天权助手。';
       setState('UNDERSTANDING');
       handleUtterance(text);
     }, 1400);

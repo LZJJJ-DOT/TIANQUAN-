@@ -5,7 +5,6 @@ import type { PageKey } from '../../types';
 
 const PAGE_TITLE: Record<PageKey, [string, string]> = {
   dashboard: ['工作台', '我的 AI 团队今天正在做什么'],
-  command: ['多智能体指挥中心', '一个主智能体 + N 个专业子智能体，像工作群一样协作'],
   tianquan: ['天权助手', '语音驱动 · 智能协同 · 一声令下，智能体协同执行'],
   agents: ['智能体广场', '一支可随时组队的 AI 公安业务团队'],
   skills: ['Skill 中心', 'Agent 决定"谁来干"，Skill 决定"怎么干"'],

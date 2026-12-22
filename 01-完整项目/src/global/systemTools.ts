@@ -37,8 +37,7 @@ export const TOOL_LEVELS: Record<string, ActionLevel> = {
 /** 语音模块名 → 平台页面 */
 export const MODULE_BY_NAME: Array<[RegExp, PageKey]> = [
   [/工作台|总览|首页/, 'dashboard'],
-  [/指挥中心/, 'command'],
-  [/完整天权|天权助手页/, 'tianquan'],
+  [/指挥中心|完整天权|天权助手页/, 'tianquan'],
   [/智能体广场|Agent广场/, 'agents'],
   [/Skill中心|技能中心/, 'skills'],
   [/数据融合|FDE/, 'datafusion'],
@@ -113,7 +112,7 @@ export function executeSystemAction(action: SystemAction, ctx: BusContext): Acti
   switch (action.type) {
     case 'navigate_to': {
       const key = String(p.module ?? '') as PageKey;
-      const valid: PageKey[] = ['dashboard', 'command', 'tianquan', 'agents', 'skills', 'datafusion', 'multimodal', 'zcode', 'knowledge', 'evaluation', 'models', 'admin'];
+      const valid: PageKey[] = ['dashboard', 'tianquan', 'agents', 'skills', 'datafusion', 'multimodal', 'zcode', 'knowledge', 'evaluation', 'models', 'admin'];
       if (!valid.includes(key)) return done(false, `未知模块：${key}`);
       ctx.setPage(key);
       return done(true, `已打开${MODULE_LABEL[key]}`);
@@ -132,7 +131,7 @@ export function executeSystemAction(action: SystemAction, ctx: BusContext): Acti
       const task = ctx.tasks.find((t) => t.id === id || t.title.includes(id));
       if (!task) return done(false, `未找到任务：${id}`);
       ctx.setActiveTaskId(task.id);
-      ctx.setPage('command');
+      ctx.setPage('tianquan');
       return done(true, `已打开任务 ${task.title}`, task);
     }
     case 'open_skill': {
@@ -182,7 +181,7 @@ export function executeSystemAction(action: SystemAction, ctx: BusContext): Acti
         favorite: false,
       });
       ctx.setActiveTaskId(id);
-      ctx.setPage('command');
+      ctx.setPage('tianquan');
       return done(true, `任务已创建并交由主控模型拆解（${title}）`, { taskId: id });
     }
     case 'query_task_status': {
@@ -197,7 +196,7 @@ export function executeSystemAction(action: SystemAction, ctx: BusContext): Acti
 }
 
 export const MODULE_LABEL: Record<PageKey, string> = {
-  dashboard: '工作台', command: '指挥中心', tianquan: '天权助手', agents: '智能体广场',
+  dashboard: '态势指挥大屏', tianquan: '天权助手', agents: '智能体广场',
   skills: 'Skill 中心', datafusion: '数据融合中心', multimodal: '多模态中心', zcode: 'Zcode 智能研发',
   knowledge: '知识库', evaluation: '评测与进化', models: '模型与工具', admin: '系统管理',
 };

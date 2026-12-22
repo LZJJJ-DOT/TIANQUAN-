@@ -3,7 +3,6 @@ import type { LucideIcon } from 'lucide-react';
 /* ================= 页面导航 ================= */
 export type PageKey =
   | 'dashboard'
-  | 'command'
   | 'tianquan'
   | 'agents'
   | 'skills'

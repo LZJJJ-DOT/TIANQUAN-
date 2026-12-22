@@ -98,7 +98,7 @@ export default function ApiConfigModal() {
                 <div className="mt-1 text-[11.5px] leading-5 text-slate-500">
                   {demoMode
                     ? '开启时：全部使用内置演示剧本（Mock 数据），适合汇报展示。'
-                    : '关闭时：天权助手、指挥中心对话、知识库问答将真实调用下方配置的智谱大模型，呈现模型实际表现。'}
+                    : '关闭时：天权助手、知识库问答将真实调用下方配置的智谱大模型，呈现模型实际表现。'}
                 </div>
               </div>
               <button

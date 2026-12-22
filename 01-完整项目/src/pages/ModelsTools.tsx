@@ -219,7 +219,7 @@ export default function ModelsTools() {
               <div className="mt-0.5 text-[12px] leading-5 text-slate-500">
                 {demoMode
                     ? '全部使用内置演示剧本与 Mock 数据，适合汇报展示；关闭开关后将真实调用智谱 GLM 大模型。'
-                    : `天权助手（千问 Qwen3-ASR 实时识别 · Qwen3-TTS 实时播报 · 智谱主控 ${apiConfig?.chatModel ?? 'glm-5.3'}${apiReady && apiConfig?.webSearch ? ' · 含联网搜索工具' : ''}）、指挥中心对话、知识库问答将真实调用智谱 API，呈现模型实际表现。`}
+                    : `天权助手（千问 Qwen3-ASR 实时识别 · Qwen3-TTS 实时播报 · 智谱主控 ${apiConfig?.chatModel ?? 'glm-5.3'}${apiReady && apiConfig?.webSearch ? ' · 含联网搜索工具' : ''}）、知识库问答将真实调用智谱 API，呈现模型实际表现。`}
               </div>
             </div>
             <div className="flex items-center gap-2 text-[11.5px]">
@@ -501,7 +501,7 @@ export default function ModelsTools() {
           </div>
           {modelLogs.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-6 text-center text-[12px] text-slate-400">
-              暂无调用记录——配置 API 并关闭演示开关后，天权助手 / 指挥中心 / 知识库的真实调用将在此留痕
+              暂无调用记录——配置 API 并关闭演示开关后，天权助手 / 知识库的真实调用将在此留痕
             </div>
           ) : (
             <div className="overflow-x-auto">

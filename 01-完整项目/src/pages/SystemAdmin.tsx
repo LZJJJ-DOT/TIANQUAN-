@@ -15,7 +15,6 @@ const USERS = [
 ];
 
 const PERM_MATRIX = [
-  { mod: '指挥中心', biz: '✓', dev: '✓', admin: '✓' },
   { mod: '智能体广场', biz: '使用', dev: '使用/配置', admin: '✓' },
   { mod: 'Skill 中心', biz: '查看', dev: '查看/配置', admin: '✓' },
   { mod: '数据融合中心', biz: '查看', dev: '配置', admin: '✓' },

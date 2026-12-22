@@ -1,5 +1,5 @@
 import {
-  ShieldCheck, LayoutDashboard, Command, Bot, Workflow, GitMerge, Layers, Code2,
+  ShieldCheck, LayoutDashboard, Bot, Workflow, GitMerge, Layers, Code2,
   Library, FlaskConical, Cpu, Settings, ChevronRight, AudioWaveform,
 } from 'lucide-react';
 import type { PageKey } from '../../types';
@@ -15,7 +15,6 @@ const NAV_GROUPS: { label: string; items: { key: PageKey; name: string; icon: ty
   {
     label: '智能协同',
     items: [
-      { key: 'command', name: '指挥中心', icon: Command, desc: '多智能体任务群聊' },
       { key: 'tianquan', name: '天权助手', icon: AudioWaveform, desc: '语音驱动智能体协同' },
       { key: 'agents', name: '智能体广场', icon: Bot, desc: '一支 AI 公安业务团队' },
       { key: 'skills', name: 'Skill 中心', icon: Workflow, desc: '业务经验沉淀为可复用能力' },
@@ -80,9 +79,6 @@ export default function Sidebar() {
                   {active && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-primary-600" />}
                   <it.icon size={17} className={active ? 'text-primary-600' : 'text-slate-400 group-hover:text-slate-500'} />
                   <span className="truncate">{it.name}</span>
-                  {it.key === 'command' && (
-                    <span className="ml-auto flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[9px] font-bold text-white">2</span>
-                  )}
                 </button>
               );
             })}
