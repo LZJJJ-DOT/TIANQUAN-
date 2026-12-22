@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library,
   Code2, FlaskConical, Cpu, Settings, X, FolderOpen, ArrowLeft, Camera, ScanText,
-  Mic, Video, Boxes, Play, Check, Link2,
+  Mic, Video, Boxes, Play, Check, Link2, Plus,
 } from 'lucide-react';
 import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
@@ -241,6 +241,36 @@ export default function MultimodalCenterPage() {
                 </button>
               );
             })}
+            {/* 上传入口（新卷宗入库） */}
+            <button className="mm-folder up" onClick={() => toast('卷宗上传将在正式版提供（演示环境，可发送已有卷宗到天权助手分析）', 'info')}>
+              <div className="mm-f-top">
+                <span className="mm-f-ic up"><Plus size={19} strokeWidth={1.8} /></span>
+                <span className="mm-c-name">
+                  <b>上传新卷宗</b>
+                  <i>批量图片 / 视频 / 音频 / PDF</i>
+                </span>
+              </div>
+              <p className="mm-f-desc">按案件批量导入多模态材料，自动建卷归档并接入联合分析</p>
+              <div className="mm-f-foot">
+                <span className="mm-bdg up">＋ 上传</span>
+              </div>
+            </button>
+            {/* 骨架占位：待上传资料的空卷宗位 */}
+            {Array.from({ length: 4 }, (_, k) => (
+              <div key={`ghost-${k}`} className="mm-folder ghost">
+                <div className="mm-f-top">
+                  <span className="mm-f-ic ghost"><FolderOpen size={19} strokeWidth={1.8} /></span>
+                  <span className="mm-c-name">
+                    <b>待上传资料</b>
+                    <i>卷宗位 · 空闲</i>
+                  </span>
+                </div>
+                <p className="mm-f-desc">该卷宗位预留：上传案件材料后自动建档归卷</p>
+                <div className="mm-f-foot">
+                  <span className="mm-bdg ghost">— 素材</span>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 

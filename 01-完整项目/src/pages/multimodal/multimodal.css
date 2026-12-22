@@ -53,6 +53,19 @@
 .mm-f-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--headLn);padding-top:8px}
 .mm-f-task{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;color:var(--brand);
  border:1px solid var(--brandLn);border-radius:6px;padding:1.5px 7px;background:var(--brandSoft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+/* 上传入口卡 + 骨架占位（待上传资料的空卷宗位） */
+.mm-folder.up{border-style:dashed;background:transparent;box-shadow:none}
+.mm-folder.up::before{display:none}
+.mm-folder.up:hover{border-color:var(--brandLn);background:var(--brandSoft)}
+.mm-f-ic.up{color:var(--brand);background:var(--brandSoft);border-style:dashed}
+.mm-bdg.up{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
+.mm-folder.ghost{border-style:dashed;opacity:.52;cursor:default;box-shadow:none}
+.mm-folder.ghost::before{display:none;opacity:.5}
+.mm-folder.ghost:hover{transform:none;border-color:var(--panelLine)}
+.mm-f-ic.ghost{color:var(--dim);background:var(--embedBg);border-color:var(--embedLn);border-style:dashed}
+.mm-folder.ghost .mm-c-name b{color:var(--dim);font-weight:550}
+.mm-folder.ghost .mm-f-desc{color:var(--dim)}
+.mm-bdg.ghost{color:var(--dim)}
 /* 卷宗内：面包屑与描述 */
 .mm-crumb{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap}
 .mm-crumb button{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--sub);
@@ -73,8 +86,13 @@
 .mm-cta:hover{filter:brightness(1.12)}
 .mm-cta.ghost{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
 .mm-cta.ghost:hover{color:var(--brand);border-color:var(--brandLn);filter:none}
-/* 能力矩阵 */
-.mm-caps{margin-top:16px;border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);box-shadow:var(--shadow);padding:12px 14px}
+/* 能力矩阵：底部固定（sticky 贴滚动容器底缘，内容从其下方滚过） */
+.mm-caps{position:sticky;bottom:-26px;z-index:5;margin:18px -22px 0;
+ border:1px solid var(--panelLine);border-bottom:none;border-radius:14px 14px 0 0;
+ background:color-mix(in srgb,var(--panelBg) 88%,transparent);backdrop-filter:blur(14px);
+ box-shadow:0 -10px 30px rgba(0,0,0,.14);padding:12px 22px 13px}
+.tqa-root[data-theme="t1"] .mm-caps{background:rgba(15,21,31,.92)}
+.tqa-root[data-theme="t3"] .mm-caps{background:rgba(240,246,253,.92)}
 .mm-caps-cap{font-size:11.5px;font-weight:650;color:var(--txt);margin-bottom:10px}
 .mm-caps-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .mm-cap{display:flex;flex-direction:column;gap:3px;background:var(--embedBg);border:1px solid var(--embedLn);border-radius:9px;padding:9px 11px}
