@@ -15,7 +15,7 @@ const COL_W = 320, ROW_H = 150, CARD_W = 224, CARD_H = 96, Y0 = 400;
 
 const AGENT_ICON: Record<string, typeof Bot> = {
   video: Video, data: BarChart3, law: Scale, 'case-material': FileSearch,
-  multimodal: Layers, 'case-link': Network, fde: GitMerge, zcode: Code2, report: FileText,
+  multimodal: Layers, 'case-link': Network, dfe: GitMerge, zcode: Code2, report: FileText,
 };
 const ID_ICON: Record<string, typeof Bot> = {
   'n-user': User, 'n-master': ShieldCheck, 'n-decompose': ListTree, 'n-verify': CheckCircle2,

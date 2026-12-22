@@ -6,18 +6,18 @@ type Msg = Omit<ScriptMsg, 'id'>;
 /* ================= Agent 能力标签与拆解步骤映射 ================= */
 const AGENT_NEED: Record<string, string> = {
   'case-material': '案件材料', video: '视频', data: '数据研判', law: '法规', report: '报告',
-  multimodal: '多模态', 'case-link': '关联分析', fde: '数据融合', zcode: '智能研发',
+  multimodal: '多模态', 'case-link': '关联分析', dfe: '数据融合', zcode: '智能研发',
   receive: '接处警', knowledge: '知识管理', evaluate: '评测', ops: '运营',
 };
 const AGENT_STEP: Record<string, string> = {
   'case-material': '阅读案件相关材料', video: '分析相关视频', data: '查询历史关联数据',
   law: '查询相关业务规范', report: '综合生成情况报告', multimodal: '多模态材料联合分析',
-  'case-link': '关联分析并构建关系图谱', fde: '基于统一数据空间的跨库查询',
+  'case-link': '关联分析并构建关系图谱', dfe: '基于统一数据空间的跨库查询',
   zcode: '生成代码与智能体定义', receive: '警情信息结构化',
 };
 const AGENT_LABEL: Record<string, string> = {
   'case-material': '案件材料 Agent', video: '视频分析 Agent', data: '数据研判 Agent', law: '法规知识 Agent',
-  report: '报告生成 Agent', multimodal: '多模态 Agent', 'case-link': '案件关联 Agent', fde: '数据融合 Agent',
+  report: '报告生成 Agent', multimodal: '多模态 Agent', 'case-link': '案件关联 Agent', dfe: '数据融合 Agent',
   zcode: 'Zcode 研发 Agent', receive: '接处警 Agent',
 };
 
@@ -217,14 +217,14 @@ const SEGMENTS: Record<string, Segment> = {
     docs: 0,
     videos: 0,
   },
-  fde: {
+  dfe: {
     start: [
       {
-        from: 'agent', agentId: 'fde', delay: 1000,
+        from: 'agent', agentId: 'dfe', delay: 1000,
         text: '正在通过 DFE 统一数据空间执行跨库语义查询（先理解数据，再查询数据）。',
         cards: [
           {
-            kind: 'skill', title: 'DFE 数据融合查询 Skill', agentId: 'fde', skillId: 'sk-cross-db',
+            kind: 'skill', title: 'DFE 数据融合查询 Skill', agentId: 'dfe', skillId: 'sk-cross-db',
             inputs: ['警情库.police_event', '车辆库.vehicle_pass_record', '人员库.person_relation'],
             pipeline: ['Schema 解析', '字段语义理解', '实体抽象', '本体映射', '跨库关联查询'],
             stepMs: 600,
@@ -234,11 +234,11 @@ const SEGMENTS: Record<string, Segment> = {
     ],
     result: [
       {
-        from: 'agent', agentId: 'fde', delay: 3900,
+        from: 'agent', agentId: 'dfe', delay: 3900,
         text: '跨库关联查询完成，共命中 12 条关联记录（展示前 5 条）：',
         cards: [
           {
-            kind: 'dataQuery', title: '跨库关联结果', agentId: 'fde',
+            kind: 'dataQuery', title: '跨库关联结果', agentId: 'dfe',
             databases: ['警情库', '车辆库', '人员库'], resultNote: '跨库命中 12 条关联记录',
             table: {
               headers: ['警情编号', '时间', '地点', '关联类型', '关联对象'],
@@ -535,13 +535,13 @@ function buildDemo4(): TaskScript {
   const s = buildScript({
     taskId: 'task-demo4',
     userPrompt: '围绕中关村大街近期纠纷警情，跨警情库、车辆库、人员库做一次关联查询，返回可溯源的关联结果。',
-    agentIds: ['fde', 'data'],
+    agentIds: ['dfe', 'data'],
     durationOverride: '2分38秒',
   });
   /* 追加总控对 DFE 的说明 */
   const joinIdx = s.msgs.findIndex((m) => m.from === 'system' && (m.text ?? '').includes('数据融合'));
   s.msgs.splice(joinIdx + 1, 0, {
-    id: 'task-demo4-fde-intro',
+    id: 'task-demo4-dfe-intro',
     from: 'agent',
     agentId: 'master',
     delay: 900,

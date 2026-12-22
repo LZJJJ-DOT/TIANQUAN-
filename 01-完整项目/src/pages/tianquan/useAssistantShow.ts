@@ -16,7 +16,7 @@ export const AGENT_META: Record<string, { label: string; color: string; ava: str
   report: { label: '报告生成 Agent', color: '#8A6D3B', ava: '报' },
   multimodal: { label: '多模态 Agent', color: '#5B3FA8', ava: '多' },
   'case-link': { label: '案件关联 Agent', color: '#3E6B8F', ava: '关' },
-  fde: { label: '数据融合 Agent', color: '#20507A', ava: '融' },
+  dfe: { label: '数据融合 Agent', color: '#20507A', ava: '融' },
   zcode: { label: 'Zcode 研发 Agent', color: '#20507A', ava: 'Z' },
 };
 const LABEL2ID: Record<string, string> = {};

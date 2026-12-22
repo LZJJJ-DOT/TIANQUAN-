@@ -29,7 +29,7 @@ export const TOOL_LEVELS: Record<string, ActionLevel> = {
   navigate_to: 1, open_agent: 1, open_task: 1, open_skill: 1, open_data_source: 1,
   switch_tab: 1, show_task_detail: 1, back: 1, search_system: 1, focus_entity: 1,
   create_agent_task: 2, create_agent_team: 2, call_agent: 2, run_skill: 2,
-  query_database: 2, query_fde: 2, query_knowledge: 2, delegate_complex_task: 2,
+  query_database: 2, query_dfe: 2, query_knowledge: 2, delegate_complex_task: 2,
   analyze_document: 2, analyze_video: 2, analyze_image: 2, generate_report: 2, create_chart: 2,
   modify_config: 3, delete_content: 3, publish_agent: 3, write_operation: 3,
 };

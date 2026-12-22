@@ -286,7 +286,7 @@ export const AGENTS_BASE: Agent[] = [
     ],
   },
   {
-    id: 'fde',
+    id: 'dfe',
     name: '数据融合助手（DFE）',
     short: '数据融合',
     role: '让模型理解数据库，而不仅仅查询数据库',

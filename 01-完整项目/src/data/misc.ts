@@ -4,7 +4,7 @@ import { mulberry32, pick, range, pad } from './rng';
 const rnd = mulberry32(668866);
 
 /* ---------- 50 条 Agent 运行记录 ---------- */
-const RUN_AGENTS = ['master', 'receive', 'case-material', 'video', 'data', 'law', 'report', 'fde', 'multimodal', 'case-link'];
+const RUN_AGENTS = ['master', 'receive', 'case-material', 'video', 'data', 'law', 'report', 'dfe', 'multimodal', 'case-link'];
 const RUN_SKILLS = ['任务拆解', '警情文本解析', '案件时间线', '视频事件分析', '跨库联合查询', '法规检索', '综合研判报告', 'Schema 解析', '图片理解', '人员关系'];
 const RUN_TASKS = ['海淀某警情综合分析', '近30天警情趋势分析', '某案件材料梳理', '视频事件分析', '执法规范查询', '案件综合报告生成', '跨库信息核查', '多模态材料研判'];
 export const RUN_RECORDS: RunRecord[] = Array.from({ length: 50 }, (_, i) => {
@@ -92,7 +92,7 @@ export const TASKS_BASE: TaskRecord[] = [
   },
   {
     id: 'task-demo4', title: '跨数据库信息查询', desc: '基于统一数据空间，跨警情库/案件库/车辆库/人员库关联查询某事件相关信息',
-    creator: '张警官', master: 'master', agents: ['fde', 'data'],
+    creator: '张警官', master: 'master', agents: ['dfe', 'data'],
     status: 'done', createdAt: '2026-09-17 14:02', duration: '2分38秒', result: '返回跨库关联结果 12 条',
     progress: 100, phase: '已完成', favorite: true, demo: true, tag: 'DFE 数据融合',
   },

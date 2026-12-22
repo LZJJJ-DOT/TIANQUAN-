@@ -14,7 +14,7 @@ import {
 /** 中文 Agent 名 → 平台 Agent ID（用于真实规划结果的可视化组队） */
 const AGENT_ID_BY_NAME: Array<[RegExp, string]> = [
   [/案件材料/, 'case-material'], [/案件关联/, 'case-link'], [/视频/, 'video'], [/多模态/, 'multimodal'],
-  [/法规/, 'law'], [/报告/, 'report'], [/融合|DFE/i, 'fde'], [/研发|Zcode/i, 'zcode'],
+  [/法规/, 'law'], [/报告/, 'report'], [/融合|DFE/i, 'dfe'], [/研发|Zcode/i, 'zcode'],
   [/接处警|警情/, 'receive'], [/数据|研判/, 'data'],
 ];
 const mapAgentName = (name: string): string => {
@@ -24,7 +24,7 @@ const mapAgentName = (name: string): string => {
 const AGENT_DISPLAY: Record<string, string> = {
   data: '数据研判Agent', receive: '智能接处警Agent', 'case-material': '案件材料Agent', 'case-link': '案件关联Agent',
   video: '视频分析Agent', multimodal: '多模态Agent', law: '法规知识Agent', report: '报告生成Agent',
-  fde: '数据融合Agent', zcode: '公安研发ZcodeAgent',
+  dfe: '数据融合Agent', zcode: '公安研发ZcodeAgent',
 };
 
 /** 演示环境默认识别话术（模拟 ASR） */
