@@ -5,7 +5,11 @@ import { BJMAP } from './mapData';
  * 相机模型：screen = (world - c)·z + c + pan（c=聚焦质心 canvas 基准坐标）；
  * 所有绘制尺寸 ÷z → 缩放时点径/字号屏幕尺寸恒定、密度增加（真放大感）；
  * 网格步长 ÷√z → 点数 ×z；非选中区透明度随 zoom 进度压暗（周围虚化）；
- * rAF+interval 双驱动，绝对时间幂等（IAB 隐藏页安全）。 */
+ * rAF+interval 双驱动 + 绝对时间幂等（IAB 隐藏页安全）+ 脏检查（静止不重绘）。
+ * 性能：区属用栅格查表（Int16Array，构建期一次 PIP 代替每帧每点射线法）；
+ * 点阵按区分组批绘（每区一次 fill）；描边 Path2D 按 sel/尺寸缓存。 */
+const NAMES = Object.keys(BJMAP);
+const NAME_IDX = new Map(NAMES.map((n, i) => [n, i]));
 
 /** 各区态势 mock：按区名 hash 出稳定值（演示数据，全区共享） */
 export function districtStat(n: string) {
@@ -113,11 +117,16 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
     return s;
   }, [selected]);
   const selEdgeRef = useRef(selEdgeSet); selEdgeRef.current = selEdgeSet;
+  const dirtyRef = useRef(true); // 脏检查：静止时 rAF/interval 空转跳过整帧重绘
+  const rasterRef = useRef<{ cell: number; cols: number; rows: number; data: Int16Array } | null>(null); // 区属栅格查表
+  const outlineRef = useRef<{ nb: Path2D; selP: Path2D | null } | null>(null); // 区界描边路径缓存（sel/尺寸变化时作废）
 
-  /* 选中变化 → 重定相机目标（zoom-in 到质心 / zoom-out 回全域），重置拖拽 */
+  /* 选中变化 → 重定相机目标（zoom-in 到质心 / zoom-out 回全域），重置拖拽；描边缓存作废 */
   useEffect(() => {
     const c = cam.current;
     const { s, ox, oy } = view.current;
+    dirtyRef.current = true;
+    outlineRef.current = null;
     c.z0 = c.z;
     c.t0 = performance.now();
     c.px = 0; c.py = 0;
@@ -136,19 +145,6 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
     const ctx = cv.getContext('2d');
     if (!ctx) return;
 
-    const layout = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const W = Math.max(50, wrap.clientWidth), H = Math.max(50, wrap.clientHeight);
-      cv.width = W * dpr; cv.height = H * dpr;
-      const pad = 20 * dpr;
-      const s = Math.min((W * dpr - 2 * pad) / (geo.maxx - geo.minx), (H * dpr - 2 * pad) / (geo.maxy - geo.miny));
-      const ox = (W * dpr - (geo.maxx - geo.minx) * s) / 2, oy = (H * dpr - (geo.maxy - geo.miny) * s) / 2;
-      view.current = { s, ox, oy, W: W * dpr, H: H * dpr, pad, dpr };
-    };
-    layout();
-    const ro = new ResizeObserver(layout);
-    ro.observe(wrap);
-
     const which = (lng: number, lat: number): string | null => {
       for (const n of Object.keys(BJMAP)) {
         const b = geo.bbox.get(n)!;
@@ -159,7 +155,42 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
     };
     whichRef.current = which;
 
+    /* 区属栅格：canvas 基准坐标 → 区序号（Int16Array，0=无区）。
+     * 构建期一次性 PIP（~几万格，一次性数十 ms），换每帧每点 O(1) 查表 */
+    const buildRaster = () => {
+      const { s, ox, oy, W, H, dpr } = view.current;
+      const cell = Math.max(2, Math.round(2 * dpr));
+      const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
+      const data = new Int16Array(cols * rows);
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) {
+          const n = which(geo.minx + ((i + 0.5) * cell - ox) / s, geo.maxy - ((j + 0.5) * cell - oy) / s);
+          if (n) data[j * cols + i] = NAME_IDX.get(n)! + 1;
+        }
+      }
+      rasterRef.current = { cell, cols, rows, data };
+    };
+    const layout = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = Math.max(50, wrap.clientWidth), H = Math.max(50, wrap.clientHeight);
+      cv.width = W * dpr; cv.height = H * dpr;
+      const pad = 20 * dpr;
+      const s = Math.min((W * dpr - 2 * pad) / (geo.maxx - geo.minx), (H * dpr - 2 * pad) / (geo.maxy - geo.miny));
+      const ox = (W * dpr - (geo.maxx - geo.minx) * s) / 2, oy = (H * dpr - (geo.maxy - geo.miny) * s) / 2;
+      view.current = { s, ox, oy, W: W * dpr, H: H * dpr, pad, dpr };
+      dirtyRef.current = true;
+      outlineRef.current = null; // 尺寸变化 → 描边路径缓存作废
+      buildRaster();
+    };
+    layout();
+    const ro = new ResizeObserver(layout);
+    ro.observe(wrap);
+
     const draw = (now: number) => {
+      /* 脏检查：zoom 动画窗口(650ms+缓冲)或交互标记后才重绘，静止时零开销 */
+      if (now - cam.current.t0 < 700) dirtyRef.current = true;
+      if (!dirtyRef.current) return;
+      dirtyRef.current = false;
       const { s, ox, oy, W, H, pad, dpr } = view.current;
       const t1 = theme !== 't3'; // = 曜石·蓝焰（暗）主题：亮色系点阵/白字；此前极性写反导致全套颜色颠倒
       const BLUE = t1 ? '126,150,255' : '29,95,214';
@@ -181,71 +212,86 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
       ctx.translate(-c.cx, -c.cy);
       const K = (v: number) => v / z; // 尺寸补偿：屏幕尺寸恒定
 
-      /* 点阵：热度着色（alpha/点径随热度）+ 选中覆盖 + hover 增亮 */
+      /* 点阵：区属栅格 O(1) 查表（替代每点射线法）+ 按区分组批绘（每区一次 fill）*/
       const step = (6.5 * dpr) / Math.sqrt(z);
-      for (let gy = pad; gy < H - pad; gy += step) {
-        for (let gx = pad; gx < W - pad; gx += step) {
-          const n = which(geo.minx + (gx - ox) / s, geo.maxy - (gy - oy) / s);
-          if (!n) continue;
+      const R = rasterRef.current;
+      if (R) {
+        const { cell, cols, rows, data } = R;
+        const N = NAMES.length;
+        const rads = new Float32Array(N);
+        const fills = new Array<string>(N);
+        for (let i = 0; i < N; i++) {
+          const n = NAMES[i];
+          if (n === sel) { rads[i] = K(2.2 * dpr); fills[i] = `rgba(${BLUE},.9)`; continue; }
           const hq = geo.q.get(n) ?? 0;
-          const on = n === sel;
-          const isHot = n === hot;
-          let fill: string;
-          let rad: number;
-          if (on) {
-            fill = `rgba(${BLUE},.9)`;
-            rad = 2.2 * dpr;
-          } else {
-            const a = (hov === n ? 0.72 : 0.15 + 0.55 * hq) * dim;
-            fill = isHot ? `rgba(${WARM},${a.toFixed(3)})` : `rgba(${BLUE},${a.toFixed(3)})`;
-            rad = (1.02 + 0.85 * hq) * dpr;
+          const a = (hov === n ? 0.72 : 0.15 + 0.55 * hq) * dim;
+          fills[i] = n === hot ? `rgba(${WARM},${a.toFixed(3)})` : `rgba(${BLUE},${a.toFixed(3)})`;
+          rads[i] = K((1.02 + 0.85 * hq) * dpr);
+        }
+        const paths = new Array<Path2D | undefined>(N);
+        for (let gy = pad; gy < H - pad; gy += step) {
+          const row = Math.min(rows - 1, (gy / cell) | 0) * cols;
+          for (let gx = pad; gx < W - pad; gx += step) {
+            const code = data[row + Math.min(cols - 1, (gx / cell) | 0)];
+            if (!code) continue;
+            const ci = code - 1;
+            const rr = rads[ci];
+            let p = paths[ci];
+            if (!p) p = paths[ci] = new Path2D();
+            p.moveTo(gx + rr, gy);
+            p.arc(gx, gy, rr, 0, 6.2832);
           }
-          ctx.fillStyle = fill;
-          ctx.beginPath();
-          ctx.arc(gx, gy, K(rad), 0, 6.2832);
-          ctx.fill();
+        }
+        for (let i = 0; i < N; i++) {
+          const p = paths[i];
+          if (p) { ctx.fillStyle = fills[i]; ctx.fill(p); }
         }
       }
 
       /* 区界线性描边：zoom 后渐显（邻区单 stroke 合并，选中区压蓝实线）
-       * mapData 已换全顶点数据（邻区共用边界逐点一致），描边天然完全贴合；
-       * 邻区全部环并成一条 path 一次 stroke，同次 stroke 内重叠段不叠 alpha；
-       * 线宽÷z 屏幕恒定 */
+       * mapData 全顶点数据（邻区共用边界逐点一致），描边天然完全贴合；
+       * Path2D 缓存（sel/尺寸变化时作废），每帧只 stroke 不重建几何/字符串 key */
       const oa = Math.min(1, Math.max(0, (z - 1.15) / 0.9)); // z 1.15→2.05 渐显
       if (oa > 0.01) {
         const EDGE = t1 ? '157,176,208' : '96,116,150';
-        const selE = selEdgeRef.current;
+        let O = outlineRef.current;
+        if (!O) {
+          const nb = new Path2D();
+          const selE = selEdgeRef.current;
+          NAMES.forEach((n) => {
+            if (n === sel) return;
+            BJMAP[n].forEach((r) => {
+              for (let i = 0; i < r.length - 1; i++) {
+                const a = r[i], b = r[i + 1];
+                if (selE.has(`${Math.min(a[0], b[0])},${Math.min(a[1], b[1])}|${Math.max(a[0], b[0])},${Math.max(a[1], b[1])}`)) continue;
+                nb.moveTo(ox + (a[0] - geo.minx) * s, oy + (geo.maxy - a[1]) * s);
+                nb.lineTo(ox + (b[0] - geo.minx) * s, oy + (geo.maxy - b[1]) * s);
+              }
+            });
+          });
+          const selP = new Path2D();
+          if (sel) {
+            BJMAP[sel].forEach((r) => {
+              r.forEach((p, i) => {
+                const x = ox + (p[0] - geo.minx) * s;
+                const y = oy + (geo.maxy - p[1]) * s;
+                if (i === 0) selP.moveTo(x, y);
+                else selP.lineTo(x, y);
+              });
+              selP.closePath();
+            });
+          }
+          O = outlineRef.current = { nb, selP };
+        }
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
-        ctx.beginPath();
-        Object.keys(BJMAP).forEach((n) => {
-          if (n === sel) return;
-          BJMAP[n].forEach((r) => {
-            for (let i = 0; i < r.length - 1; i++) {
-              const a = r[i], b = r[i + 1];
-              if (selE.has(`${Math.min(a[0], b[0])},${Math.min(a[1], b[1])}|${Math.max(a[0], b[0])},${Math.max(a[1], b[1])}`)) continue;
-              ctx.moveTo(ox + (a[0] - geo.minx) * s, oy + (geo.maxy - a[1]) * s);
-              ctx.lineTo(ox + (b[0] - geo.minx) * s, oy + (geo.maxy - b[1]) * s);
-            }
-          });
-        });
         ctx.strokeStyle = `rgba(${EDGE},${(0.45 * oa).toFixed(3)})`;
         ctx.lineWidth = K(1.1 * dpr);
-        ctx.stroke();
-        if (sel) {
+        ctx.stroke(O.nb);
+        if (sel && O.selP) {
           ctx.strokeStyle = `rgba(${BLUE},${(0.92 * oa).toFixed(3)})`;
           ctx.lineWidth = K(1.5 * dpr);
-          ctx.beginPath();
-          BJMAP[sel].forEach((r) => {
-            r.forEach((p, i) => {
-              const x = ox + (p[0] - geo.minx) * s;
-              const y = oy + (geo.maxy - p[1]) * s;
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            });
-            ctx.closePath();
-          });
-          ctx.stroke();
+          ctx.stroke(O.selP);
         }
       }
 
@@ -295,6 +341,9 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
     return whichRef.current(geo.minx + (gx - ox) / s, geo.maxy - (gy - oy) / s);
   };
 
+  /* hover 增亮需要重绘 */
+  useEffect(() => { dirtyRef.current = true; }, [hover]);
+
   /* 拖拽平移（松手位移 <4px 视为点击） */
   const lastMoved = useRef(0);
   useEffect(() => {
@@ -304,6 +353,7 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
       const { W, H, dpr } = view.current;
       const c = cam.current;
       d.moved += Math.abs(ev.movementX) + Math.abs(ev.movementY);
+      dirtyRef.current = true;
       c.px = Math.max(-W * 0.48, Math.min(W * 0.48, d.px + (ev.clientX - d.x) * dpr));
       c.py = Math.max(-H * 0.48, Math.min(H * 0.48, d.py + (ev.clientY - d.y) * dpr));
     };
