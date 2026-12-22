@@ -7,11 +7,6 @@ import { BJMAP } from './mapData';
  * 网格步长 ÷√z → 点数 ×z；非选中区透明度随 zoom 进度压暗（周围虚化）；
  * rAF+interval 双驱动，绝对时间幂等（IAB 隐藏页安全）。 */
 
-const HOT: [number, number][] = [
-  [116.455, 39.936], [116.316, 39.984], [116.46, 39.909], [116.411, 39.914],
-  [116.322, 39.895], [116.361, 39.467], [116.474, 39.996], [116.287, 39.829],
-];
-
 /** 各区态势 mock：按区名 hash 出稳定值（演示数据，全区共享） */
 export function districtStat(n: string) {
   let h = 0;
@@ -218,21 +213,10 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         rects.push([x0, py - K(5 * dpr), w1, K(10 * dpr)]);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = t1 ? '#FFFFFF' : '#000000';
+        ctx.fillStyle = t1 ? '#FFFFFF' : '#3E4E63'; // T1 白字 / T3 深灰字，均无描边
         ctx.fillText(nm, x0, py);
       });
 
-      /* 警情脉冲：金环呼吸（不写文字，避免与区名互遮） */
-      const ph = 0.5 + 0.5 * Math.sin(now / 700);
-      HOT.forEach(([lng, lat]) => {
-        const px = ox + (lng - geo.minx) * s, py = oy + (geo.maxy - lat) * s;
-        const a = (t1 ? 0.3 + 0.35 * ph : 0.35 + 0.4 * ph) * dim;
-        ctx.strokeStyle = t1 ? `rgba(206,200,187,${a.toFixed(3)})` : `rgba(154,123,69,${a.toFixed(3)})`;
-        ctx.lineWidth = K(1.2 * dpr);
-        ctx.beginPath(); ctx.arc(px, py, K((5.4 + 1.4 * ph) * dpr), 0, 6.2832); ctx.stroke();
-        ctx.fillStyle = t1 ? `rgba(230,224,210,${(0.95 * dim).toFixed(3)})` : `rgba(154,123,69,${(0.95 * dim).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(px, py, K(2.4 * dpr), 0, 6.2832); ctx.fill();
-      });
       ctx.restore();
     };
     const raf = (n: number) => { draw(n || performance.now()); requestAnimationFrame(raf); };
