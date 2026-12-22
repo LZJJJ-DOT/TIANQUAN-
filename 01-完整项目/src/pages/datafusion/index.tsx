@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library,
   Code2, FlaskConical, Cpu, Settings, X, Database, Table2, Braces, Play,
+  Plug, Sparkles, Boxes, Share2,
 } from 'lucide-react';
 import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
@@ -49,6 +50,11 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'tables', label: '库表与语义' },
   { key: 'pipeline', label: 'FDE 处理管线' },
 ];
+
+/* 管线节点图标 */
+const PIPE_ICON: Record<string, typeof Plug> = {
+  connect: Plug, schema: Braces, semantic: Sparkles, entity: Boxes, relation: Share2, space: Layers,
+};
 
 export default function DataFusionPage() {
   const { page, setPage, toast } = useApp();
@@ -138,18 +144,38 @@ export default function DataFusionPage() {
         </div>
 
         {/* FDE 管线横条 */}
+        {/* FDE 管线：编排图式单行动态流程（节点波次点亮 + 连线数据脉冲，首尾端点书签） */}
         <div className="fde-pipe">
           <div className="fde-pipe-cap">FDE 处理管线 · 异构数据 → 统一语义空间</div>
           <div className="fde-pipe-flow">
-            {FDE_PIPELINE.map((p, i) => (
-              <div key={p.key} className="fde-pipe-step">
-                <i>{i + 1}</i>
-                <b>{p.name}</b>
-                <p>{p.desc}</p>
-                <span>{p.tool}</span>
-              </div>
-            ))}
+            <span className="fde-pipe-endpoint src" style={{ animationDelay: '0ms' }}>异构数据源</span>
+            {FDE_PIPELINE.map((p, i) => {
+              const I = PIPE_ICON[p.key] ?? Braces;
+              return (
+                <Fragment key={p.key}>
+                  {i > 0 && (
+                    <span className="fde-pipe-link" style={{ animationDelay: `${i * 90 + 60}ms` }}>
+                      <i className="pl" style={{ animationDelay: `${i * 0.4}s` }} />
+                    </span>
+                  )}
+                  <div
+                    className="fde-pipe-node"
+                    title={p.desc}
+                    style={{ animationDelay: `${i * 90}ms, ${360 + i * 400}ms` }}
+                  >
+                    <span className="np-ic"><I size={13} /></span>
+                    <b>{p.name}</b>
+                    <i>{p.tool}</i>
+                  </div>
+                </Fragment>
+              );
+            })}
+            <span className="fde-pipe-link" style={{ animationDelay: `${FDE_PIPELINE.length * 90 + 60}ms` }}>
+              <i className="pl" style={{ animationDelay: `${FDE_PIPELINE.length * 0.4}s` }} />
+            </span>
+            <span className="fde-pipe-endpoint dst" style={{ animationDelay: `${FDE_PIPELINE.length * 90 + 120}ms` }}>统一语义空间</span>
           </div>
+          <div className="fde-pipe-note">脉冲自左向右流动：每经过一个节点即点亮该处理阶段（连接器 → Schema 解析 → 语义理解 → 实体抽象 → 关系图谱 → 统一空间）</div>
         </div>
       </div>
 
