@@ -132,8 +132,8 @@ export default function ScreenPage() {
   const doneToday = TASKS_BASE.filter((t) => t.status === 'done').slice(0, 2);
   const recent = TASKS_BASE.slice(0, 6);
 
-  const gotoTianquan = (task?: TaskRecord) => {
-    window.location.hash = task ? `#/tianquan?task=${task.id}` : '#/tianquan';
+  const gotoTianquan = (task?: TaskRecord, auto = true) => {
+    window.location.hash = task ? `#/tianquan?task=${task.id}${auto ? '&auto=1' : ''}` : '#/tianquan';
     setPage('tianquan');
   };
 
