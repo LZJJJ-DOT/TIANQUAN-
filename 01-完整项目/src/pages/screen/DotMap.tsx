@@ -195,30 +195,24 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         }
       }
 
-      /* 区界线性描边：zoom 后渐显（选中区品牌蓝实线、邻区淡线辅助定位），线宽÷z 屏幕恒定
-       * 邻区线不随 dim 压暗（点阵已表达虚化，界线保持可读） */
+      /* 区界线性描边：zoom 后渐显，只画选中区（品牌蓝实线），线宽÷z 屏幕恒定
+       * 不画邻区线——各区多边形独立简化，共用边界顶点不重合会显转角错位 */
       const oa = Math.min(1, Math.max(0, (z - 1.15) / 0.9)); // z 1.15→2.05 渐显
-      if (oa > 0.01) {
-        const EDGE = t1 ? '157,176,208' : '96,116,150';
+      if (oa > 0.01 && sel) {
         ctx.lineJoin = 'round';
-        Object.keys(BJMAP).forEach((n) => {
-          const on = n === sel;
-          ctx.strokeStyle = on
-            ? `rgba(${BLUE},${(0.92 * oa).toFixed(3)})`
-            : `rgba(${EDGE},${(0.45 * oa).toFixed(3)})`;
-          ctx.lineWidth = K((on ? 1.5 : 1) * dpr);
-          ctx.beginPath();
-          BJMAP[n].forEach((r) => {
-            r.forEach((p, i) => {
-              const x = ox + (p[0] - geo.minx) * s;
-              const y = oy + (geo.maxy - p[1]) * s;
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            });
-            ctx.closePath();
+        ctx.strokeStyle = `rgba(${BLUE},${(0.92 * oa).toFixed(3)})`;
+        ctx.lineWidth = K(1.5 * dpr);
+        ctx.beginPath();
+        BJMAP[sel].forEach((r) => {
+          r.forEach((p, i) => {
+            const x = ox + (p[0] - geo.minx) * s;
+            const y = oy + (geo.maxy - p[1]) * s;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
           });
-          ctx.stroke();
+          ctx.closePath();
         });
+        ctx.stroke();
       }
 
       /* 区名标签：不描边、不带数字；T1 白字 / T3 深灰字；zoom 1→1.35 整体渐隐
