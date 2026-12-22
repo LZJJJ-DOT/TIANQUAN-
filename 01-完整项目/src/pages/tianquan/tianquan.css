@@ -234,6 +234,9 @@
 .tqa-plus:hover{color:var(--brand);border-color:var(--brandLn)}
 .tqa-plus::before{content:'＋';display:block;transition:transform .25s}
 .tqa-plus:hover::before{transform:rotate(90deg)}
+/* 材料门控等待：＋号脉冲提示 */
+.tqa-plus.need{border-color:var(--brand);color:var(--brand);animation:tqa-needPulse 1.5s ease-in-out infinite}
+@keyframes tqa-needPulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 7px var(--brandSoft)}}
 .tqa-upmenu{position:absolute;bottom:46px;left:0;background:var(--panelBg);backdrop-filter:blur(10px);
  border:1px solid var(--panelLine);border-radius:11px;box-shadow:var(--shadow);padding:5px;
  display:none;flex-direction:column;min-width:140px;z-index:20}
@@ -294,6 +297,11 @@
 .tqa-fp-sum{font:10.5px var(--mono);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .tqa-fp-sum b{color:var(--txt);font-weight:400}
 .tqa-fp-sum .fr{float:right}
+.tqa-fp-sum .chv{display:inline-block;font-style:normal;transition:transform .25s;margin-right:3px}
+.tqa-fpcard.dead.open .tqa-fp-sum .chv{transform:rotate(90deg)}
+/* 死亡收起 = 塌缩为单行摘要（日志/状态行隐藏，点明细展开） */
+.tqa-fpcard.dead:not(.open) .tqa-fp-log,
+.tqa-fpcard.dead:not(.open) .tqa-fp-stat{display:none}
 .tqa-fp-head{display:flex;align-items:baseline;gap:8px;cursor:pointer}
 .tqa-fp-name{font-size:12px;font-weight:600}
 .tqa-fp-pid{font:9.5px var(--mono);color:var(--dim)}

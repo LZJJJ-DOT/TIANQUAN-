@@ -47,6 +47,9 @@ export default function ProcessPanel({ panels, chip, bid, req, produce }: Props)
 
   const toggle = (key: string) => setOpen((o) => ({ ...o, [key]: !o[key] }));
 
+  /* 展开语义：存活卡默认展开（用户手动收起除外）；死亡卡默认收起（点明细展开） */
+  const isOpen = (p: PanelCard) => (p.dead ? open[p.key] === true : open[p.key] !== false);
+
   const renderMore = (p: PanelCard) => {
     const ns = { skill: 0, tool: 0, agent: 0, hand: 0 };
     p.calls.forEach((c) => { ns[c.cat] += 1; });
@@ -78,13 +81,13 @@ export default function ProcessPanel({ panels, chip, bid, req, produce }: Props)
       <div className="tqa-feed" ref={feedRef}>
         {panels.length === 0 && <div className="tqa-empty">等待进程派生…（卡片可点击展开明细）</div>}
         {panels.map((p) => {
-          const isOpen = !!open[p.key];
+          const open_ = isOpen(p);
           return (
-            <div key={p.key} className={`tqa-fpcard${p.dead ? ' dead' : ''}${isOpen ? ' open' : ''}`}>
+            <div key={p.key} className={`tqa-fpcard${p.dead ? ' dead' : ''}${open_ ? ' open' : ''}`}>
               {p.dead ? (
                 <div className="tqa-fp-sum" onClick={() => toggle(p.key)}>
                   <span dangerouslySetInnerHTML={{ __html: p.deadSum ?? `<b>✓ ${p.label}</b>` }} />
-                  <span className="fr">▶ 明细</span>
+                  <span className="fr"><i className="chv">▶</i> 明细</span>
                 </div>
               ) : (
                 <div className="tqa-fp-head" onClick={() => toggle(p.key)}>

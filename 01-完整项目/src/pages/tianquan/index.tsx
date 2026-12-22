@@ -171,6 +171,7 @@ export default function TianquanAssistantPage() {
                   msg={m}
                   onConfirm={show.confirmChoice}
                   onAction={(label) => toast(`${label}（演示环境，仅模拟）`, 'info')}
+                  onDemoMaterial={show.useDemoMaterial}
                 />
               ))}
             </div>
@@ -179,7 +180,7 @@ export default function TianquanAssistantPage() {
               <div className="tqa-micwrap" title="语音输入 · 点击进入剧场态" onClick={show.micClick}>
                 <div className="tqa-micorb"><OrbCanvas variant="mic" sigRef={show.sigRef} themeRef={themeRef} /></div>
               </div>
-              <div className="tqa-plus" title="添加多模态材料" onClick={(e) => { e.stopPropagation(); setUpOpen((v) => !v); }}>
+              <div className={`tqa-plus${show.needMaterial ? ' need' : ''}`} title="添加多模态材料" onClick={(e) => { e.stopPropagation(); setUpOpen((v) => !v); }}>
                 <div className={`tqa-upmenu${upOpen ? ' show' : ''}`}>
                   <span onClick={() => { setUpOpen(false); show.upload('图片'); }}>🖼 上传图片</span>
                   <span onClick={() => { setUpOpen(false); show.upload('视频'); }}>🎬 上传视频</span>

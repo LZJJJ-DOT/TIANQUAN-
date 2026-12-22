@@ -26,6 +26,14 @@ function joinId(text: string): string {
   const hit = Object.keys(LABEL2ID).find((l) => l.startsWith(name) || name.startsWith(l));
   return hit ? LABEL2ID[hit] : `x-${name}`;
 }
+
+/* ── 材料前置门控：这些智能体开工前需要用户先提供材料（＋上传 / 演示材料） ── */
+const MATERIAL_AGENTS = new Set(['case-material', 'video', 'multimodal']);
+const MATERIAL_NAMES: Record<string, string> = {
+  'case-material': '案件相关材料（笔录/文书）',
+  video: '监控视频',
+  multimodal: '多模态材料（照片/录音）',
+};
 export function agentMeta(id?: string) {
   if (id && AGENT_META[id]) return AGENT_META[id];
   return { label: id ?? '智能体', color: 'var(--sub)', ava: (id ?? 'A').charAt(0).toUpperCase() };
@@ -40,6 +48,8 @@ export interface ShowMsg {
   systemIcon?: ScriptMsg['systemIcon'];
   /** 用户消息来源徽标：🎤 语音 / 图 图片 / 影 视频 / 音 音频 / 键 键入 */
   badge?: string;
+  /** 材料请求消息：附「使用演示材料」按钮 */
+  materialAsk?: string[];
   waitForConfirm?: boolean;
   confirmState?: 'idle' | 'ok' | 'no';
 }
@@ -66,6 +76,9 @@ export function useAssistantShow() {
   const curScript = useRef<TaskScript | null>(null);
   const runningRef = useRef(false);
   const spawnedRef = useRef<Set<string>>(new Set());
+  const pendingRef = useRef<ScriptMsg[]>([]);       // 材料门控后被暂停的消息
+  const needMaterialRef = useRef(false);
+  const [needMaterial, setNeedMaterial] = useState(false);
 
   const [msgs, setMsgs] = useState<ShowMsg[]>([]);
   const [panels, setPanels] = useState<PanelCard[]>([]);
@@ -227,6 +240,8 @@ export function useAssistantShow() {
     tl.clear(); tl.reset();
     pidSeq.current = 0; produceRef.current = 0; setProduce(0);
     spawnedRef.current = new Set();
+    pendingRef.current = [];
+    needMaterialRef.current = false; setNeedMaterial(false);
     setMsgs([]); setPanels([]);
     setChip('待命'); setDisp(false);
     setSubtitle({ text: '', show: false }); setSubHead({ text: '', show: false });
@@ -246,6 +261,8 @@ export function useAssistantShow() {
     tl.clear(); tl.reset();
     pidSeq.current = 0; produceRef.current = 0; setProduce(0);
     spawnedRef.current = new Set();
+    pendingRef.current = [];
+    needMaterialRef.current = false; setNeedMaterial(false);
     setMsgs([]); setPanels([]); setChip('待命'); setDisp(false);
     setSubtitle({ text: '', show: false }); setSubHead({ text: '', show: false });
     setTheater(false);
@@ -264,11 +281,55 @@ export function useAssistantShow() {
     let t = tBase;
     // 跳过脚本自带的 user 首条（序幕/键入已派发）
     const list = sc.msgs[0]?.from === 'user' ? sc.msgs.slice(1) : sc.msgs;
-    list.forEach((m) => {
-      t += Math.max(200, m.delay);
-      tl.at(t, () => applyMsg(m, t));
+
+    /* 材料前置门控：第一个材料类智能体的开工消息前暂停，等用户上传/使用演示材料 */
+    const gateIdx = list.findIndex((m) => m.from === 'agent' && MATERIAL_AGENTS.has(m.agentId ?? ''));
+    if (gateIdx > 0) {
+      list.slice(0, gateIdx).forEach((m) => {
+        t += Math.max(200, m.delay);
+        tl.at(t, () => applyMsg(m, t));
+      });
+      pendingRef.current = list.slice(gateIdx);
+      tl.at(t + 900, askMaterial);
+    } else {
+      list.forEach((m) => {
+        t += Math.max(200, m.delay);
+        tl.at(t, () => applyMsg(m, t));
+      });
+      tl.at(t + 1600, () => { runningRef.current = false; });
+    }
+  }, [tl]);
+
+  /* ── 材料门控：请求材料（对话消息 + ＋号脉冲 + 状态待材料 + 材料类进程卡挂起） ── */
+  const askMaterial = useCallback(() => {
+    const kinds = [...new Set((curTask.current?.agents ?? []).filter((a) => MATERIAL_AGENTS.has(a)).map((a) => MATERIAL_NAMES[a]))];
+    const names = kinds.length ? kinds.join('、') : '相关材料';
+    pushMsg({
+      from: 'agent', agentId: 'master',
+      text: `开始分析前需要您提供${names}。请点击左下角 ＋ 上传材料，或直接使用演示材料开始。`,
+      materialAsk: kinds.length ? kinds : ['相关材料'],
     });
-    tl.at(t + 1600, () => { runningRef.current = false; });
+    setChip('待材料');
+    needMaterialRef.current = true;
+    setNeedMaterial(true);
+    setPanels((v) => v.map((p) => (MATERIAL_AGENTS.has(p.key) && !p.dead ? { ...p, doing: '等待材料接入…' } : p)));
+  }, []);
+
+  /* ── 材料接入后恢复时间线（＋上传流程收尾或演示材料按钮触发） ── */
+  const resumeGate = useCallback((source: string) => {
+    if (!needMaterialRef.current) return;
+    needMaterialRef.current = false;
+    setNeedMaterial(false);
+    const rest = pendingRef.current;
+    pendingRef.current = [];
+    tl.at(tl.now() + 400, () => pushMsg({ from: 'agent', agentId: 'master', text: `材料已接入（${source}），相关专业智能体开始分析。` }));
+    tl.at(tl.now() + 500, () => setChip('运行中'));
+    let tt = tl.now() + 1100;
+    rest.forEach((m) => {
+      tt += Math.max(200, m.delay);
+      tl.at(tt, () => applyMsg(m, tt));
+    });
+    tl.at(tt + 1600, () => { runningRef.current = false; });
   }, [tl]);
 
   /* ── 人工确认 ── */
@@ -311,7 +372,9 @@ export function useAssistantShow() {
     tl.at(tl.now() + 800, () => { panelLog(key, `▸ ${kind}接入 ✓`); panelDoing(key, '要素提取…'); panelCall(key, 'tool', 'OCR/多模态理解', kind); });
     tl.at(tl.now() + 1800, () => { panelCount(key, '✓ 3 项特征'); panelCall(key, 'hand', '→ 数据研判', '要素 ×3'); addProduce(3); });
     tl.at(tl.now() + 2500, () => panelDie(key, '<b>✓ 多模态子代理</b> · 材料要素 ×3 已并入研判'));
-  }, [tl]);
+    /* 若正处于材料门控等待，上传完成后自动恢复时间线 */
+    if (needMaterialRef.current) tl.at(tl.now() + 2950, () => resumeGate(kind));
+  }, [tl, resumeGate]);
 
   /* ── 自由输入（演示回执） ── */
   const sendText = useCallback((v: string) => {
@@ -320,6 +383,13 @@ export function useAssistantShow() {
     tl.at(tl.now() + 700, () =>
       pushMsg({ from: 'agent', agentId: 'master', text: '已记录（演示环境）。正式版将经总控编排专业智能体执行。' }));
   }, [tl]);
+
+  /* ── 消息内「使用演示材料」按钮：等价于上传，恢复被门控的时间线 ── */
+  const useDemoMaterial = useCallback(() => {
+    if (!needMaterialRef.current) return;
+    pushMsg({ from: 'user', text: '使用演示材料库材料（演示）', badge: '材' });
+    resumeGate('演示材料库 · 模拟接入');
+  }, [resumeGate]);
 
   /* ── 新建任务（通用组队剧本，创建即直接执行） ── */
   const playCustom = useCallback((name: string, desc: string) => {
@@ -351,7 +421,7 @@ export function useAssistantShow() {
   }, [run]);
 
   return {
-    msgs, panels, chip, theater, subtitle, subHead, disp, produce, taskMeta,
-    sigRef, arm, replay, playCustom, confirmChoice, upload, sendText, micClick,
+    msgs, panels, chip, theater, subtitle, subHead, disp, produce, taskMeta, needMaterial,
+    sigRef, arm, replay, playCustom, confirmChoice, upload, sendText, micClick, useDemoMaterial,
   };
 }

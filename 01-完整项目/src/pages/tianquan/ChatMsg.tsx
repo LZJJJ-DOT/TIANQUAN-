@@ -6,12 +6,13 @@ interface Props {
   msg: ShowMsg;
   onConfirm: (ok: boolean) => void;
   onAction: (label: string) => void;
+  onDemoMaterial: () => void;
 }
 
 const SYS_ICON: Record<string, string> = { join: '→', leave: '←', info: 'ℹ', done: '✓', warn: '!' };
 
 /** 单条消息：用户（右）/ 系统行（中）/ 主控与子 agent 气泡 + 卡片族 */
-export default function ChatMsg({ msg, onConfirm, onAction }: Props) {
+export default function ChatMsg({ msg, onConfirm, onAction, onDemoMaterial }: Props) {
   if (msg.from === 'system') {
     return (
       <div className="tqa-sysmsg">
@@ -46,6 +47,11 @@ export default function ChatMsg({ msg, onConfirm, onAction }: Props) {
       <div className="mb">
         <div className="who" style={{ color: meta.color }}>{meta.label}</div>
         {msg.text}
+        {msg.materialAsk && (
+          <div className="tqa-tagrow">
+            <span onClick={onDemoMaterial}>▸ 使用演示材料开始分析</span>
+          </div>
+        )}
         {otherCards.map((c, i) => <CardBlock key={i} card={c} onAction={onAction} />)}
         {confirmCard && confirmCard.kind === 'confirm' && (
           <>
