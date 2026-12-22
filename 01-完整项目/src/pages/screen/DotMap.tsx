@@ -195,12 +195,40 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         }
       }
 
-      /* 区名标签：不描边、不带数字；T1 白字 / T3 黑字；zoom 后只保留选中区标签 */
+      /* 区界线性描边：zoom 后渐显（选中区品牌蓝实线、邻区淡线辅助定位），线宽÷z 屏幕恒定
+       * 邻区线不随 dim 压暗（点阵已表达虚化，界线保持可读） */
+      const oa = Math.min(1, Math.max(0, (z - 1.15) / 0.9)); // z 1.15→2.05 渐显
+      if (oa > 0.01) {
+        const EDGE = t1 ? '157,176,208' : '96,116,150';
+        ctx.lineJoin = 'round';
+        Object.keys(BJMAP).forEach((n) => {
+          const on = n === sel;
+          ctx.strokeStyle = on
+            ? `rgba(${BLUE},${(0.92 * oa).toFixed(3)})`
+            : `rgba(${EDGE},${(0.45 * oa).toFixed(3)})`;
+          ctx.lineWidth = K((on ? 1.5 : 1) * dpr);
+          ctx.beginPath();
+          BJMAP[n].forEach((r) => {
+            r.forEach((p, i) => {
+              const x = ox + (p[0] - geo.minx) * s;
+              const y = oy + (geo.maxy - p[1]) * s;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
+          });
+          ctx.stroke();
+        });
+      }
+
+      /* 区名标签：不描边、不带数字；T1 白字 / T3 深灰字；zoom 1→1.35 整体渐隐
+       * （聚焦卡已示区名，放大后由区界描边承担定位，图面更净） */
+      const la = Math.max(0, 1 - (z - 1) / 0.35);
       const rects: number[][] = [];
       const clash = (x: number, y: number, w: number, h: number) =>
         rects.some((r) => x < r[0] + r[2] + 2 * dpr / z && x + w + 2 * dpr / z > r[0] && y < r[1] + r[3] && y + h > r[1]);
       geo.labels.forEach((n) => {
-        if (sel && n !== sel && z > 1.35) return; // 聚焦时隐藏无关标签
+        if (la <= 0) return;
         const g = geo.centroid.get(n);
         if (!g) return;
         const px = ox + (g[0] - geo.minx) * s;
@@ -213,8 +241,10 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         rects.push([x0, py - K(5 * dpr), w1, K(10 * dpr)]);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
+        ctx.globalAlpha = la;
         ctx.fillStyle = t1 ? '#FFFFFF' : '#3E4E63'; // T1 白字 / T3 深灰字，均无描边
         ctx.fillText(nm, x0, py);
+        ctx.globalAlpha = 1;
       });
 
       ctx.restore();
