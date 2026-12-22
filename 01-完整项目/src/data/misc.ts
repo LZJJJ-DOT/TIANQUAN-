@@ -50,6 +50,8 @@ export const KB_LIST = [
   { id: 'kb-guide', name: '内部操作指南库', desc: '系统操作与内部工作指引（模拟）', docs: 318, chunks: 9640, updated: '2026-09-08', color: 'from-emerald-600 to-teal-500', icon: 'compass' },
   { id: 'kb-case', name: '办案规范库', desc: '办案流程规范与典型案例（模拟）', docs: 512, chunks: 21340, updated: '2026-09-14', color: 'from-violet-600 to-purple-500', icon: 'folder' },
   { id: 'kb-doc', name: '文档知识库', desc: '历史案件材料与情况说明沉淀（模拟）', docs: 2684, chunks: 128600, updated: '2026-09-17', color: 'from-cyan-600 to-sky-500', icon: 'file' },
+  { id: 'kb-tactic', name: '技战法库', desc: '侦查办案技战法与实战经验沉淀（模拟）', docs: 236, chunks: 7180, updated: '2026-09-06', color: 'from-slate-600 to-slate-400', icon: 'compass' },
+  { id: 'kb-senti', name: '舆情要点库', desc: '热点舆情态势与处置要点摘要（模拟）', docs: 512, chunks: 14920, updated: '2026-09-18', color: 'from-rose-500 to-pink-400', icon: 'file' },
 ];
 
 const KB_NAMES: Record<string, string> = Object.fromEntries(KB_LIST.map((k) => [k.id, k.name]));

@@ -101,6 +101,24 @@
 .kb-answer li{font-size:11px;color:var(--sub);line-height:1.6}
 .kb-answer .tag{display:inline-block;margin-top:9px;font:9px var(--mono);color:var(--dim);
  border:1px dashed var(--embedLn);border-radius:5px;padding:1px 7px}
+/* 趋势柱状图（CSS 实现，主题化） */
+.kb-chart{margin:4px 0 9px}
+.kb-chart .bars{display:flex;align-items:flex-end;gap:2px;height:46px;padding:0 1px}
+.kb-chart .bars i{flex:1;min-height:2px;border-radius:2px 2px 0 0;
+ background:linear-gradient(180deg,var(--brand),var(--brandSoft));opacity:.85}
+.kb-chart .bars i:hover{opacity:1}
+.kb-chart .cap{display:block;margin-top:4px;font:9px var(--mono);color:var(--dim)}
+/* 全局入口内联答案 */
+.kb-answer.in-entry{margin-top:12px}
+.kb-qa-chips.in-drawer{margin:9px 0 0}
+/* 骨架占位卡（待上传库位） */
+.kb-card.ghost{border-style:dashed;opacity:.52;cursor:default;box-shadow:none}
+.kb-card.ghost:hover{transform:none;border-color:var(--panelLine)}
+.kb-c-ic.ghost{background:var(--embedBg);border:1px dashed var(--embedLn);color:var(--dim);
+ background-clip:padding-box}
+.kb-card.ghost .kb-c-name b{color:var(--dim);font-weight:550}
+.kb-card.ghost .kb-c-role{color:var(--dim)}
+.kb-card.ghost .ghost-tag{color:var(--dim);border:1px dashed var(--embedLn);border-radius:6px;padding:2.5px 0;text-align:center}
 /* 响应式收窄（网格固定 4 列） */
 @media (max-width:1100px){
   .kb-drawer{width:90vw}
