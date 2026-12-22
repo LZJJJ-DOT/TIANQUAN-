@@ -65,8 +65,10 @@
 .agq-d-hd{display:flex;align-items:center;gap:12px;padding:16px 18px 13px;border-bottom:1px solid var(--headLn)}
 .agq-d-hd .tt{display:flex;flex-direction:column;min-width:0;flex:1}
 .agq-d-hd .tt b{font-size:15.5px;font-weight:700;color:var(--txt)}
-.agq-d-hd .tt i{font:9.5px var(--mono);font-style:normal;color:var(--dim);display:flex;align-items:center;gap:8px;margin-top:3px}
+.agq-d-hd .tt i{font:9.5px var(--mono);font-style:normal;color:var(--dim);display:flex;align-items:center;
+ flex-wrap:nowrap;gap:8px;margin-top:3px;min-width:0}
 .agq-d-hd .tt i .mt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agq-d-hd .tt i [class*="st-"]{flex:none}
 .agq-d-hd .tt i .st-busy,.agq-d-hd .tt i .st-online,.agq-d-hd .tt i .st-idle,.agq-d-hd .tt i .st-offline{margin-left:0}
 .agq-x{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--dim);
  background:transparent;border:1px solid var(--panelLine);border-radius:8px;cursor:pointer;transition:.18s}
@@ -118,10 +120,14 @@
 .agq-row p{font-size:10.5px;color:var(--sub);margin:3px 0 0;line-height:1.5}
 .agq-row > i{font:9.5px var(--mono);font-style:normal;color:var(--dim)}
 .agq-row .sw{position:absolute;right:10px;top:10px;width:30px;height:16px;border-radius:16px;cursor:pointer;
- background:var(--embedLn);border:1px solid var(--panelLine);transition:.2s;padding:0}
-.agq-row .sw i{position:absolute;top:1.5px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--dim);transition:.2s}
+ background:var(--embedLn);border:1px solid var(--panelLine);padding:0;
+ transition:background-color .22s ease,border-color .22s ease}
+.agq-row .sw:active{transform:scale(.94)}
+.agq-row .sw i{position:absolute;top:1.5px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--dim);
+ transform:translateX(0);will-change:transform;
+ transition:transform .24s cubic-bezier(.34,1.35,.5,1),background-color .24s ease}
 .agq-row .sw.on{background:var(--brandSoft);border-color:var(--brandLn)}
-.agq-row .sw.on i{left:15px;background:var(--brand)}
+.agq-row .sw.on i{transform:translateX(13px);background:var(--brand)}
 /* 创建弹窗 */
 .agq-mbox select{width:100%;background:var(--embedBg);border:1px solid var(--embedLn);border-radius:8px;
  color:var(--txt);font-size:12px;padding:7px 10px;outline:none}
