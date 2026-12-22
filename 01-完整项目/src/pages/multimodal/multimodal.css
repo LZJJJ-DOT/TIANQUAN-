@@ -54,12 +54,12 @@
 .mm-f-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--headLn);padding-top:8px}
 .mm-f-task{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;color:var(--brand);
  border:1px solid var(--brandLn);border-radius:6px;padding:1.5px 7px;background:var(--brandSoft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
-/* 上传入口卡 + 骨架占位：同款虚线空卡（仅居中一个图标；虚线加粗=段长/间距更大更明显） */
-.mm-folder.up,.mm-folder.ghost{border:1.8px dashed var(--embedLn);box-shadow:none;background:transparent;
+/* 上传入口卡 + 骨架占位：同款虚线空卡（虚线 2.6px：段长/间距约为常规 1px 虚线的两倍） */
+.mm-folder.up,.mm-folder.ghost{border:2.6px dashed var(--embedLn);box-shadow:none;background:transparent;
  flex-direction:column;align-items:center;justify-content:center}
 .mm-folder.up::before,.mm-folder.ghost::before{display:none}
-.mm-folder.up{color:var(--brand);cursor:pointer}
-.mm-folder.up:hover{border-color:var(--brandLn);background:var(--brandSoft)}
+.mm-folder.up{color:var(--dim);cursor:pointer}
+.mm-folder.up:hover{border-color:var(--brandLn);color:var(--brand);background:var(--brandSoft)}
 .mm-folder.ghost{color:var(--dim);opacity:.5;cursor:default}
 .mm-folder.ghost:hover{transform:none;border-color:var(--embedLn)}
 /* 卷宗内：面包屑与描述 */
