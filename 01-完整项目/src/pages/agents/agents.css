@@ -59,6 +59,8 @@
 .agq-drawer{position:fixed;top:0;right:0;bottom:0;width:520px;max-width:92vw;z-index:60;display:flex;flex-direction:column;
  background:var(--panelBg);border-left:1px solid var(--panelLine);box-shadow:-20px 0 52px rgba(0,0,0,.3);
  transform:translateX(103%);transition:transform .32s cubic-bezier(.22,.8,.24,1)}
+/* T1 曜石：面板底太透会与舞台背景糊字 → 近实底（同 tqa 浮层方案），透明度降至原先 1/16 */
+.tqa-root[data-theme="t1"] .agq-drawer{background:rgba(18,25,36,.92)}
 .agq-drawer.open{transform:none}
 .agq-d-hd{display:flex;align-items:center;gap:12px;padding:16px 18px 13px;border-bottom:1px solid var(--headLn)}
 .agq-d-hd .tt{display:flex;flex-direction:column;min-width:0;flex:1}
