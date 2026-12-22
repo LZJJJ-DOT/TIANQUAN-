@@ -147,9 +147,11 @@
 /* 倍速选择：hover 1× 弹出档位气泡 */
 .tqa-spdwrap{position:relative}
 .tqa-taskhead .chip.hi{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
-.tqa-spdpop{position:absolute;top:32px;left:0;z-index:30;display:flex;gap:4px;padding:5px;
+.tqa-spdpop{position:absolute;top:100%;left:0;margin-top:4px;z-index:30;display:flex;gap:4px;padding:5px;
  background:var(--panelBg);backdrop-filter:blur(10px);border:1px solid var(--panelLine);border-radius:10px;
  box-shadow:var(--shadow);animation:tqa-msg-in .18s ease-out}
+/* 隐形桥：盖住徽标与气泡之间的空隙，鼠标下移不断悬停 */
+.tqa-spdpop::before{content:'';position:absolute;top:-12px;left:-4px;right:-4px;height:12px}
 .tqa-root[data-theme="t1"] .tqa-spdpop{background:rgba(18,25,36,.94);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .tqa-spdpop button{font:11px var(--mono);color:var(--sub);border:1px solid transparent;background:transparent;
  border-radius:7px;padding:3px 10px;cursor:pointer;transition:.15s}

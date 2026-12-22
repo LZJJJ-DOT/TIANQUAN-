@@ -66,6 +66,7 @@ export default function TianquanAssistantPage() {
   const msgsRef = useRef<HTMLDivElement | null>(null);
   const bootedRef = useRef(false);
   const [spdOpen, setSpdOpen] = useState(false);
+  const spdClose = useRef<number | null>(null);
 
   useEffect(() => { themeRef.current = theme; localStorage.setItem('tqa.theme', theme); }, [theme]);
 
@@ -159,10 +160,10 @@ export default function TianquanAssistantPage() {
               <b>任务 <span style={{ fontFamily: 'var(--mono)' }}>{show.taskMeta.idStr}</span> · {show.taskMeta.name}</b>
               <div
                 className="tqa-spdwrap"
-                onMouseEnter={() => setSpdOpen(true)}
-                onMouseLeave={() => setSpdOpen(false)}
+                onMouseEnter={() => { if (spdClose.current) window.clearTimeout(spdClose.current); setSpdOpen(true); }}
+                onMouseLeave={() => { if (spdClose.current) window.clearTimeout(spdClose.current); spdClose.current = window.setTimeout(() => setSpdOpen(false), 400); }}
               >
-                <button className={`chip${show.speed !== 1 ? ' hi' : ''}`} title="回放倍速">{show.speed}×</button>
+                <button className={`chip${show.speed !== 1 ? ' hi' : ''}`} title="回放倍速" onClick={() => setSpdOpen((v) => !v)}>{show.speed}×</button>
                 {spdOpen && (
                   <div className="tqa-spdpop">
                     {[1, 1.5, 2].map((v) => (
