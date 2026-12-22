@@ -375,6 +375,7 @@
 
 /* ═══ 智能体编排图抽屉（右缘热区 + 细把手 + 背景虚化） ═══ */
 .tqa-ghot{position:absolute;top:0;right:0;bottom:0;width:42px;z-index:46}
+.tqa-ghot.off{pointer-events:none}
 .tqa-ghandle{position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:47;
  width:7px;height:150px;border:none;border-radius:9px 0 0 9px;cursor:pointer;
  background:color-mix(in srgb,var(--panelBg) 80%,transparent);border-left:1px solid var(--panelLine);
@@ -436,7 +437,8 @@
 .tqa-gnode .gn-chip.ok{color:var(--ok);border-color:var(--okLn)}
 .tqa-gnode .gn-chip.no{color:var(--danger);border-color:var(--dangerLn)}
 .tqa-gnode .gn-pid{font:9px var(--mono);color:var(--dim)}
-.tqa-g-detail{position:absolute;top:12px;right:12px;bottom:12px;width:296px;display:flex;flex-direction:column;
+/* 详情面板右移 44px，避开右缘把手条（≤26px），关闭按钮不被遮挡 */
+.tqa-g-detail{position:absolute;top:12px;right:44px;bottom:12px;width:296px;display:flex;flex-direction:column;
  background:color-mix(in srgb,var(--embedBg) 88%,transparent);border:1px solid var(--panelLine);border-radius:12px;
  box-shadow:var(--shadow);overflow:hidden;animation:tqa-msg-in .25s ease-out}
 .tqa-g-detail .ph{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--headLn)}

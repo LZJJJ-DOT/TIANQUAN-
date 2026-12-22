@@ -244,8 +244,11 @@ export default function GraphDrawer({ script, msgs, panels, chip, title }: Props
 
   return (
     <>
-      {/* 右缘热区：hover 展开 */}
-      <div className="tqa-ghot" onMouseEnter={() => { if (!open) { setOpen(true); setFollow(true); } }} />
+      {/* 右缘热区：hover 展开（抽屉打开时禁用指针，避免盖住抽屉右侧内容） */}
+      <div
+        className={`tqa-ghot${open ? ' off' : ''}`}
+        onMouseEnter={() => { if (!open) { setOpen(true); setFollow(true); } }}
+      />
       {/* 常驻细把手：点击固定/收起 */}
       <button
         className={`tqa-ghandle${open ? ' on' : ''}`}
