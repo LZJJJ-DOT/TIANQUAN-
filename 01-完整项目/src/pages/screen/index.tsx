@@ -8,8 +8,6 @@ import { TASKS_BASE } from '../../data/misc';
 import { TASK_STATUS_LABEL } from '../../types';
 import { useApp } from '../../store/AppContext';
 import DotMap from './DotMap';
-import OrbCanvas from '../tianquan/OrbCanvas';
-import type { OrbSignal } from '../tianquan/orb';
 import { agentMeta } from '../tianquan/useAssistantShow';
 import '../tianquan/tianquan.css';
 import './screen.css';
@@ -109,14 +107,10 @@ function districtStat(n: string) {
 }
 
 export default function ScreenPage() {
-  const { page, setPage, toast } = useApp();
+  const { page, setPage } = useApp();
   const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
-  const themeRef = useRef(theme);
-  const sigRef = useRef<OrbSignal>({ listening: false, speaking: false, theater: false, speakT0: 0 });
   const [selected, setSelected] = useState<string | null>('海淀区');
   const [clock, setClock] = useState('');
-
-  useEffect(() => { themeRef.current = theme; localStorage.setItem('tqa.theme', theme); }, [theme]);
   useEffect(() => {
     const tick = () => {
       const d = new Date();
@@ -226,35 +220,7 @@ export default function ScreenPage() {
           </div>
 
           <div className="scr-col">
-            <div className="scr-panel scr-voice">
-              <div className="ph">天权语音轨<span className="sp" /><span className="scr-bdg run"><i />剧场态就绪</span></div>
-              <div className="pb">
-                <div className="orbline">
-                  <div style={{ width: 64, height: 64, cursor: 'pointer' }} title="进入天权助手语音剧场" onClick={() => gotoTianquan()}>
-                    <OrbCanvas variant="mic" sigRef={sigRef} themeRef={themeRef} />
-                  </div>
-                </div>
-                <div className="msg">
-                  <div className="ma">张</div>
-                  <div className="mb">🎤 天权，{selected ? `聚焦${selected}` : '播报全市态势'}</div>
-                </div>
-                <div className="msg">
-                  <div className="ma" style={{ color: 'var(--txt)' }}>权</div>
-                  <div className="mb">
-                    {selected
-                      ? `已聚焦${selected}。今日接报 ${selStat?.alerts} 起，${selStat?.type}为主，${selStat?.tasks} 项协同任务在办。`
-                      : '全市态势平稳。今日接报 128 起，预警 7 项，12 项协同任务在办。'}
-                  </div>
-                </div>
-                <div className="chips">
-                  <span onClick={() => setSelected('朝阳区')}>聚焦朝阳</span>
-                  <span onClick={() => setSelected(null)}>回全市</span>
-                  <span onClick={() => toast('态势简报已推送指挥群（演示环境，仅模拟）', 'success')}>推送简报</span>
-                  <span onClick={() => gotoTianquan()}>进入剧场</span>
-                </div>
-              </div>
-            </div>
-            <div className="scr-panel">
+            <div className="scr-panel" style={{ flex: 1 }}>
               <div className="ph">处置动态<span className="sp" /><span className="scr-bdg run"><i />LIVE</span></div>
               <div className="pb">
                 {FEED.map((f) => (

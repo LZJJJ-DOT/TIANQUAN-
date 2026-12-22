@@ -50,17 +50,6 @@
 .scr-panel .ph{flex:none;display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--headLn);font-size:12.5px;font-weight:600}
 .scr-panel .ph .sp{flex:1}
 .scr-panel .pb{flex:1;min-height:0;overflow-y:auto;padding:9px 13px;scrollbar-width:thin}
-/* 语音轨 */
-.scr-voice{flex:1.1}
-.scr-voice .orbline{display:flex;justify-content:center;padding:2px 0 8px}
-.scr-voice .msg{display:flex;gap:8px;max-width:100%;margin:6px 0}
-.scr-voice .ma{flex:none;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;
- font-size:11px;font-weight:600;background:var(--brandSoft);color:var(--brand)}
-.scr-voice .mb{font-size:12px;padding:6px 10px;border-radius:10px;background:var(--bubbleA);border:1px solid var(--bubbleALn);line-height:1.6}
-.scr-voice .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.scr-voice .chips span{font:10.5px var(--mono);color:var(--sub);border:1px solid var(--panelLine);border-radius:7px;
- padding:3px 10px;cursor:pointer;background:transparent;transition:.15s}
-.scr-voice .chips span:hover{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
 /* 处置动态 */
 .scr-feedrow{display:flex;gap:9px;align-items:baseline;font-size:11.5px;color:var(--sub);padding:3.5px 0}
 .scr-feedrow .ft{font:10px var(--mono);color:var(--dim);flex:none}
