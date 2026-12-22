@@ -1,5 +1,6 @@
 /* ═══ 多模态中心（沉浸式 · mm-* 作用域，复用 tqa token 体系） ═══ */
-.mm-body{position:absolute;top:54px;bottom:0;left:56px;right:0;overflow-y:auto;padding:18px 22px 26px;transition:left .28s ease}
+.mm-body{position:absolute;top:54px;bottom:0;left:56px;right:0;overflow-y:auto;padding:18px 22px 26px;transition:left .28s ease;display:flex;flex-direction:column}
+.mm-body > *{flex-shrink:0}
 .tqa-sbar:hover ~ .mm-body{left:216px}
 .mm-pgh{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
 .mm-pgh h1{font-size:19px;font-weight:700;margin:0}
@@ -82,7 +83,8 @@
 .mm-cta.ghost{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
 .mm-cta.ghost:hover{color:var(--brand);border-color:var(--brandLn);filter:none}
 /* 能力矩阵：底部固定，位置/边距/内距与 FDE 管线卡完全一致（左右随内容列、底部留 26px 页边） */
-.mm-caps{position:sticky;bottom:26px;z-index:5;margin:16px 0 0;
+.mm-grid{margin-bottom:16px}
+.mm-caps{position:sticky;bottom:26px;z-index:5;margin:auto 0 0;
  border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);
  backdrop-filter:blur(12px);box-shadow:none;padding:13px 16px 11px}
 .mm-caps-cap{font-size:11.5px;font-weight:650;color:var(--txt);margin-bottom:10px}
