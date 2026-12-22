@@ -167,7 +167,12 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         }
       }
 
-      /* 区名 + 接报数标签（大区才放，锚点=区内质心） */
+      /* 标签碰撞盒：先到先得，后画的文字与已放文字相交则跳过（防文字互相遮挡） */
+      const rects: number[][] = [];
+      const clash = (x: number, y: number, w: number, h: number) =>
+        rects.some((r) => x < r[0] + r[2] + 2 * dpr && x + w + 2 * dpr > r[0] && y < r[1] + r[3] && y + h > r[1]);
+
+      /* 区名 + 接报数标签（大区才放，锚点=区内质心；与其他标签重叠则跳过） */
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const halo = t1 ? 'rgba(8,9,12,.62)' : 'rgba(255,255,255,.72)';
@@ -185,6 +190,8 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         const w2 = ctx.measureText(cnt).width;
         const gap = 4 * dpr;
         const x0 = px - (w1 + gap + w2) / 2;
+        if (clash(x0, py - 5 * dpr, w1 + gap + w2, 10 * dpr)) return;
+        rects.push([x0, py - 5 * dpr, w1 + gap + w2, 10 * dpr]);
         ctx.lineWidth = 3 * dpr;
         ctx.strokeStyle = halo;
         ctx.strokeText(nm, x0, py);
@@ -195,7 +202,7 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         ctx.fillText(cnt, x0 + w1 + gap, py);
       });
 
-      /* 警情脉冲标注：金环呼吸（绝对时间幂等） */
+      /* 警情脉冲标注：金环呼吸（绝对时间幂等）；文字与已放标签重叠则只留环点 */
       const ph = 0.5 + 0.5 * Math.sin(now / 700);
       HOT.forEach(([lng, lat, label]) => {
         const px = ox + (lng - geo.minx) * s, py = oy + (geo.maxy - lat) * s;
@@ -204,9 +211,13 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
         ctx.beginPath(); ctx.arc(px, py, (5.4 + 1.4 * ph) * dpr, 0, 6.2832); ctx.stroke();
         ctx.fillStyle = t1 ? 'rgba(230,224,210,.95)' : 'rgba(154,123,69,.95)';
         ctx.beginPath(); ctx.arc(px, py, 2.4 * dpr, 0, 6.2832); ctx.fill();
+        ctx.font = `${9.5 * dpr}px Consolas`;
+        const tw = ctx.measureText(label).width;
+        const tx = px + 7 * dpr, ty = py + 3 * dpr;
+        if (clash(tx, ty - 4.5 * dpr, tw, 9 * dpr)) return;
+        rects.push([tx, ty - 4.5 * dpr, tw, 9 * dpr]);
         ctx.fillStyle = t1 ? 'rgba(185,194,208,.9)' : 'rgba(66,96,140,.9)';
-        ctx.font = `${10 * dpr}px Consolas`;
-        ctx.fillText(label, px + 8 * dpr, py + 3 * dpr);
+        ctx.fillText(label, tx, ty);
       });
     };
     const raf = (n: number) => { draw(n || performance.now()); requestAnimationFrame(raf); };

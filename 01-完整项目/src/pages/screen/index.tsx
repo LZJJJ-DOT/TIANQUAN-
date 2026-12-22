@@ -201,12 +201,10 @@ export default function ScreenPage() {
           ))}
         </div>
 
-        {/* 地图 + 右列 */}
+        {/* 地图 + 右列（与 KPI 网格同 6 列对齐：地图占 1-4 列，右列占 5-6 列） */}
         <div className="scr-mid">
           <div className="scr-map">
-            <span className="scr-tagline">北京全域 · 点阵态势 · 按警情热度着色 · 可点选</span>
-            <DotMap selected={selected} onSelect={setSelected} theme={theme} />
-            <div className="scr-rank">
+            <div className="scr-rankv">
               {ranked.map(({ n, s }) => {
                 const q = s.alerts / maxAlerts;
                 const isHot = n === hotName;
@@ -214,7 +212,7 @@ export default function ScreenPage() {
                 return (
                   <button
                     key={n}
-                    className={`ri${n === selected ? ' on' : ''}`}
+                    className={`rv${n === selected ? ' on' : ''}`}
                     title={`${n} · 今日接报 ${s.alerts} 起`}
                     onClick={() => setSelected(n === selected ? null : n)}
                   >
@@ -225,19 +223,23 @@ export default function ScreenPage() {
                 );
               })}
             </div>
-            {selected && selStat && (
-              <div className="scr-focus">
-                <h6>
-                  {selected}
-                  <span className="scr-bdg run"><i />态势聚焦</span>
-                </h6>
-                <div className="frw"><span>今日接报警情</span><b>{selStat.alerts}</b></div>
-                <div className="frw"><span>在办协同任务</span><b style={{ color: 'var(--brand)' }}>{selStat.tasks}</b></div>
-                <div className="frw"><span>主要警情类型</span><b>{selStat.type}</b></div>
-                <div className="frw"><span>运行态势指数</span><b style={{ color: 'var(--warm)' }}>{selStat.idx}</b></div>
-                <button className="fx" onClick={() => setSelected(null)}>取消聚焦 · 回全市</button>
-              </div>
-            )}
+            <div className="scr-maparea">
+              <span className="scr-tagline">北京全域 · 点阵态势 · 按警情热度着色 · 可点选</span>
+              <DotMap selected={selected} onSelect={setSelected} theme={theme} />
+              {selected && selStat && (
+                <div className="scr-focus">
+                  <h6>
+                    {selected}
+                    <span className="scr-bdg run"><i />态势聚焦</span>
+                  </h6>
+                  <div className="frw"><span>今日接报警情</span><b>{selStat.alerts}</b></div>
+                  <div className="frw"><span>在办协同任务</span><b style={{ color: 'var(--brand)' }}>{selStat.tasks}</b></div>
+                  <div className="frw"><span>主要警情类型</span><b>{selStat.type}</b></div>
+                  <div className="frw"><span>运行态势指数</span><b style={{ color: 'var(--warm)' }}>{selStat.idx}</b></div>
+                  <button className="fx" onClick={() => setSelected(null)}>取消聚焦 · 回全市</button>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="scr-col">

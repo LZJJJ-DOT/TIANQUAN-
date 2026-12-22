@@ -23,30 +23,28 @@
 .scr-kpi .kd.up{color:var(--ok)}
 .scr-kpi .kd.down{color:var(--danger)}
 .scr-kpi .kd.warn{color:var(--warm)}
-/* 中排：地图 + 右列 */
-.scr-mid{display:flex;gap:14px;margin-bottom:13px;height:40vh;min-height:320px}
-.scr-map{flex:1.9;position:relative;border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);
- box-shadow:var(--shadow);overflow:hidden}
+/* 中排：与 KPI 同 6 列网格对齐（地图=1-4 列宽，右列=5-6 列宽） */
+.scr-mid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:13px;height:40vh;min-height:330px}
+.scr-map{grid-column:1/5;display:flex;border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);
+ box-shadow:var(--shadow);overflow:hidden;min-width:0}
+/* 左侧竖排热度排行（点击聚焦，与地图着色同源） */
+.scr-rankv{flex:none;width:142px;display:flex;flex-direction:column;gap:1px;padding:7px 8px;
+ border-right:1px solid var(--panelLine);overflow-y:auto;scrollbar-width:none}
+.scr-rankv::-webkit-scrollbar{display:none}
+.scr-rankv .rv{display:flex;align-items:center;gap:5px;padding:1.5px 5px;border-radius:5px;
+ background:transparent;border:none;cursor:pointer}
+.scr-rankv .rv:hover{background:var(--brandSoft)}
+.scr-rankv .rv.on{background:var(--brandSoft);outline:1px solid var(--brandLn)}
+.scr-rankv .rn{flex:none;width:32px;font-size:9.5px;color:var(--sub);text-align:left;white-space:nowrap}
+.scr-rankv .rv.on .rn{color:var(--brand);font-weight:600}
+.scr-rankv .rb{flex:1;height:3px;border-radius:3px;background:var(--embedLn);overflow:hidden;display:flex;min-width:0}
+.scr-rankv .rb i{display:block;height:100%;border-radius:3px}
+.scr-rankv .rc{flex:none;font:9px var(--mono);color:var(--dim);width:16px;text-align:right}
+.scr-rankv .rc.hot{color:var(--warm);font-weight:600}
+.scr-maparea{flex:1;position:relative;min-width:0}
 .scr-mapwrap{position:absolute;inset:0}
 .scr-mapwrap.pick{cursor:pointer}
 .scr-mapwrap canvas{width:100%;height:100%;display:block}
-/* 区县热度排行条（底部）：点击聚焦，与地图着色同源 */
-.scr-rank{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;display:flex;gap:5px;
- padding:6px 9px;border-radius:10px;border:1px solid var(--panelLine);
- background:color-mix(in srgb,var(--panelBg) 72%,transparent);backdrop-filter:blur(8px);
- overflow-x:auto;scrollbar-width:none}
-.scr-rank::-webkit-scrollbar{display:none}
-.scr-root[data-theme="t1"] .scr-rank{background:rgba(18,25,36,.72)}
-.scr-rank .ri{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;gap:2.5px;
- background:transparent;border:none;cursor:pointer;padding:2px 1px;border-radius:6px}
-.scr-rank .ri:hover{background:var(--brandSoft)}
-.scr-rank .ri.on{background:var(--brandSoft);outline:1px solid var(--brandLn)}
-.scr-rank .rn{font-size:9.5px;color:var(--sub);white-space:nowrap}
-.scr-rank .ri.on .rn{color:var(--brand);font-weight:600}
-.scr-rank .rb{width:100%;height:3px;border-radius:3px;background:var(--embedLn);overflow:hidden;display:flex}
-.scr-rank .rb i{display:block;height:100%;border-radius:3px}
-.scr-rank .rc{font:9px var(--mono);color:var(--dim)}
-.scr-rank .rc.hot{color:var(--warm);font-weight:600}
 /* hover 悬浮卡 */
 .scr-tip{position:absolute;z-index:3;pointer-events:none;padding:6px 10px;border-radius:9px;
  background:color-mix(in srgb,var(--embedBg) 90%,transparent);border:1px solid var(--panelLine);
@@ -68,7 +66,7 @@
 .scr-focus .fx{margin-top:8px;font:10.5px var(--mono);color:var(--sub);border:1px solid var(--panelLine);
  border-radius:8px;padding:4px 10px;cursor:pointer;background:transparent}
 .scr-focus .fx:hover{color:var(--brand);border-color:var(--brandLn)}
-.scr-col{flex:none;width:308px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.scr-col{grid-column:5/7;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
 /* 通用面板 */
 .scr-panel{border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);box-shadow:var(--shadow);
  display:flex;flex-direction:column;min-height:0}
@@ -128,4 +126,9 @@
 .scr-bot .scr-panel:first-child{flex:1}
 .scr-bot .scr-panel:last-child{flex:1.6}
 /* 响应式收窄 */
-@media (max-width:1100px){.scr-kpis{grid-template-columns:repeat(3,1fr)}.scr-srccols{flex-wrap:wrap}.scr-srcol{min-width:44%}}
+@media (max-width:1100px){
+ .scr-kpis{grid-template-columns:repeat(3,1fr)}
+ .scr-mid{display:flex;height:auto}
+ .scr-map{flex:1;height:42vh}
+ .scr-col{width:auto}
+ .scr-srccols{flex-wrap:wrap}.scr-srcol{min-width:44%}}
