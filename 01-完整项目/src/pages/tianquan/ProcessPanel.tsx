@@ -97,15 +97,17 @@ export default function ProcessPanel({ panels, chip, bid, req, produce }: Props)
                   <span className="tqa-fp-chv">▶</span>
                 </div>
               )}
-              <div className="tqa-fp-log">
-                {p.logs.slice(-2).map((l, i) => <div key={i}><i>{l.t}s</i>{l.txt}</div>)}
-              </div>
-              <div className="tqa-fp-stat">
-                <span className="tqa-spin" />
-                <span className="tqa-fp-do">{p.dead ? '已归档' : p.doing}</span>
-                <span className="tqa-fp-count">{p.count}</span>
-              </div>
-              <div className="tqa-fp-more">{renderMore(p)}</div>
+              <div className="tqa-fp-body"><div className="tqa-fp-body-in">
+                <div className="tqa-fp-log">
+                  {p.logs.slice(-2).map((l, i) => <div key={i}><i>{l.t}s</i>{l.txt}</div>)}
+                </div>
+                <div className="tqa-fp-stat">
+                  <span className="tqa-spin" />
+                  <span className="tqa-fp-do">{p.dead ? '已归档' : p.doing}</span>
+                  <span className="tqa-fp-count">{p.count}</span>
+                </div>
+                <div className="tqa-fp-more">{renderMore(p)}</div>
+              </div></div>
             </div>
           );
         })}

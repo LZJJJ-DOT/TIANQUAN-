@@ -299,9 +299,15 @@
 .tqa-fp-sum .fr{float:right}
 .tqa-fp-sum .chv{display:inline-block;font-style:normal;transition:transform .25s;margin-right:3px}
 .tqa-fpcard.dead.open .tqa-fp-sum .chv{transform:rotate(90deg)}
-/* 死亡收起 = 塌缩为单行摘要（日志/状态行隐藏，点明细展开） */
-.tqa-fpcard.dead:not(.open) .tqa-fp-log,
-.tqa-fpcard.dead:not(.open) .tqa-fp-stat{display:none}
+/* 体区（日志+状态+明细）：死亡收起走 grid-rows 1fr→0fr 丝滑塌缩，展开同路返回 */
+.tqa-fp-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .34s cubic-bezier(.5,0,.2,1),opacity .3s ease}
+.tqa-fp-body-in{min-height:0;overflow:hidden}
+.tqa-fpcard.dead:not(.open) .tqa-fp-body{grid-template-rows:0fr;opacity:0}
+/* 死亡样式渐变（边框/底色/透明度不闪现） */
+.tqa-fpcard{transition:opacity .32s ease,border-left-color .32s ease,background .32s ease}
+/* 出生展开：存活卡三角顺时针转入端点向下（backwards 仅垫起点，结束后交还 class 终态） */
+@keyframes tqa-chvSpawn{from{transform:rotate(0deg)}to{transform:rotate(90deg)}}
+.tqa-fpcard:not(.dead) .tqa-fp-chv{animation:tqa-chvSpawn .3s .16s cubic-bezier(.4,0,.2,1) backwards}
 .tqa-fp-head{display:flex;align-items:baseline;gap:8px;cursor:pointer}
 .tqa-fp-name{font-size:12px;font-weight:600}
 .tqa-fp-pid{font:9.5px var(--mono);color:var(--dim)}
