@@ -18,7 +18,7 @@
 .agq-search input{border:none;outline:none;background:transparent;color:var(--txt);font-size:11.5px;width:100%}
 .agq-search input::placeholder{color:var(--dim)}
 /* 卡片网格 */
-.agq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(274px,1fr));gap:12px;grid-auto-rows:1fr}
+.agq-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;grid-auto-rows:1fr}
 /* 卡内各行高固定：统计行压缩至保证单行（'累计调用 8,642'+均时等最宽组合 ≈235px < 卡内容宽 246px），
    避免 CJK 标签内部折行把个别卡撑高、连累整行比别行高 */
 .agq-card{display:flex;flex-direction:column;gap:7px;text-align:left;background:var(--panelBg);
@@ -159,8 +159,7 @@
 .agq-formchips span{font-size:11px;color:var(--sub);border:1px solid var(--panelLine);border-radius:7px;
  padding:3px 11px;cursor:pointer;transition:.18s}
 .agq-formchips span.on{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft);font-weight:600}
-/* 响应式收窄 */
+/* 响应式收窄（网格固定 4 列，不随窄屏变列数） */
 @media (max-width:1100px){
-  .agq-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
   .agq-drawer{width:88vw}
 }
