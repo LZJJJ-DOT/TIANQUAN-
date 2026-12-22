@@ -8,7 +8,8 @@
 .scr-pgh h1{font-size:19px;font-weight:700;margin:0}
 .scr-pgh .sub{font:10.5px var(--mono);color:var(--dim);letter-spacing:.14em}
 .scr-pgh .btns{margin-left:auto;display:flex;gap:8px}
-.scr-btn{font:12px var(--mono);color:var(--txt);background:var(--brandSoft);border:1px solid var(--brandLn);
+.scr-btn{display:inline-flex;align-items:center;gap:5px;font:12px var(--mono);color:var(--txt);
+ background:var(--brandSoft);border:1px solid var(--brandLn);
  border-radius:9px;padding:6px 15px;cursor:pointer;transition:.2s}
 .scr-btn:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 .scr-btn.ghost{background:transparent;color:var(--sub);border-color:var(--panelLine)}

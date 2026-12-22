@@ -191,9 +191,9 @@ export default function ScreenPage() {
           <span className="sub">TIANQUAN SCREEN v2 · 北京片区点阵联动</span>
           <span className="btns">
             <button className="scr-btn" onClick={() => gotoTianquan(TASKS_BASE.find((t) => t.id === 'task-demo1'))}>
-              <Play size={11} style={{ verticalAlign: -1, marginRight: 4 }} />一键演示 · 警情综合研判
+              今日警情综合研判<Play size={11} />
             </button>
-            <button className="scr-btn ghost" onClick={() => gotoTianquan(TASKS_BASE.find((t) => t.id === 'task-demo4'))}>FDE 融合演示</button>
+            <button className="scr-btn ghost" onClick={() => gotoTianquan(TASKS_BASE.find((t) => t.id === 'task-demo4'))}>FDE 一键融合</button>
           </span>
         </div>
         <div className="scr-pgd">早 08:00 以来全市警情平稳。点击地图区可聚焦联动（语音「天权，聚焦海淀区」等效）。</div>
