@@ -745,8 +745,13 @@ export default function ModelsTools() {
                   <span className="flex items-center gap-0.5">
                     <Zap size={9} className="text-amber-500" /> {t.calls.toLocaleString()} 次调用
                   </span>
-                  <span className="flex items-center gap-0.5">
-                    <ChevronRight size={9} /> {t.boundSkillCount} Skill 绑定
+                  <span className="flex items-center gap-1.5" title="Skill=技能库中引用该工具的 Skill 数；智能体=白名单含该工具的智能体（含自定义，实时联动）">
+                    <span className="flex items-center gap-0.5">
+                      <ChevronRight size={9} /> {SKILLS.filter((s) => s.toolIds.includes(t.id)).length} Skill
+                    </span>
+                    <span className="flex items-center gap-0.5">
+                      <ChevronRight size={9} /> {[...agents, ...customAgents].filter((a) => a.toolIds.includes(t.id)).length} 智能体
+                    </span>
                   </span>
                 </div>
               </div>
