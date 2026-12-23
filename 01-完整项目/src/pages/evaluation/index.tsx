@@ -235,7 +235,11 @@ export default function EvaluationPage() {
           </div>
         </div>
 
-        {/* 评测报告网格 */}
+        {/* 评测报告：评测采集层的产物（每次任务一份），点击下钻三层明细 */}
+        <div className="ev-reports-cap">
+          评测报告 · 每次任务一份
+          <span className="sub">点击卡片下钻三层评测明细 · 人工确认后的任务沉淀为黄金样本</span>
+        </div>
         <div className="ev-grid">
           {REPORTS.map((r) => {
             const task = TASKS_BASE.find((t) => t.id === r.taskId);
