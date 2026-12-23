@@ -114,6 +114,23 @@
 .tqa-sb-ft{position:absolute;bottom:0;left:0;right:0;padding:10px 16px;font:9.5px var(--mono);color:var(--dim);
  border-top:1px solid var(--panelLine);white-space:nowrap;opacity:0;transition:opacity .2s;line-height:1.7}
 .tqa-sbar:hover .tqa-sb-ft{opacity:1}
+/* ═══ 侧栏钉住（跨页面存活）：页面切换会重挂载侧栏，静止鼠标的 :hover 不重算 → 先消失再展开。
+ * App 全局 pointermove 维护 body.sbar-pin（指针 x<216 展开区即钉住），挂载首帧即展开态 ═══ */
+body.sbar-pin .tqa-sbar{width:216px;background:var(--sbSolid)}
+body.sbar-pin .tqa-sbar .tqa-sb-logo{margin-left:14px}
+body.sbar-pin .tqa-sbar .tqa-sb-g,
+body.sbar-pin .tqa-sbar .tqa-sb-i .st,
+body.sbar-pin .tqa-sbar .tqa-sb-ft{opacity:1}
+body.sbar-pin .tqa-sbar ~ .tqa-stage,
+body.sbar-pin .tqa-sbar ~ .kb-body,
+body.sbar-pin .tqa-sbar ~ .agq-body,
+body.sbar-pin .tqa-sbar ~ .ev-body,
+body.sbar-pin .tqa-sbar ~ .sk-body,
+body.sbar-pin .tqa-sbar ~ .dfe-body,
+body.sbar-pin .tqa-sbar ~ .scr-body,
+body.sbar-pin .tqa-sbar ~ .mm-body,
+body.sbar-pin .tqa-sbar ~ .mtq-body,
+body.sbar-pin .tqa-sbar ~ .sadm-body{left:216px}
 
 /* ═══ 主舞台（chat flex · panel 438 · gap 18 · padding 14/20） ═══ */
 .tqa-stage{position:absolute;top:54px;bottom:0;left:56px;right:0;display:flex;gap:18px;padding:14px 20px 16px;

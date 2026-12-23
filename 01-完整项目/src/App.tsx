@@ -84,6 +84,16 @@ function Shell() {
   const { page, setApiOpen } = useApp();
   useHashRoute();
 
+  /* 侧栏钉住：指针在左侧 216px 展开区时给 body 挂 sbar-pin（类在 body 上跨页面存活，
+   * 修复页面切换重挂载侧栏后静止鼠标 :hover 不重算导致的“先收起再展开”闪烁） */
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      document.body.classList.toggle('sbar-pin', e.clientX < 216);
+    };
+    window.addEventListener('pointermove', onMove);
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
+
   /* ===== 「天权」启动页（方案B：顶层状态，不改既有路由） ===== */
   /* 带 ?demo= 参数的演示深链、或直达 #/api 配置时，跳过启动页 */
   const [showSplash, setShowSplash] = useState(
