@@ -289,8 +289,9 @@ export default function AgentSquarePage() {
   }, [agents, customAgents, cat, q]);
 
   const selAgent = sel ? [...customAgents, ...agents].find((a) => a.id === sel) : null;
-  /* 内置智能体（平台注册）工具白名单只读；本地创建的自定义智能体可增删授权 */
-  const isCustomAgent = !!selAgent && !agents.some((a) => a.id === selAgent.id);
+  /* 工具白名单可编辑 = 未发布智能体（本地自定义 / 草稿 / 演示剧本产物）；
+   * 已发布内置（published）与总控由平台统一管理，只读 */
+  const isCustomAgent = !!selAgent && !selAgent.isMaster && !selAgent.published;
   const selData = useMemo(() => {
     if (!selAgent) return null;
     const tools = TOOLS.filter((t) => selAgent.toolIds.includes(t.id));
