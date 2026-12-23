@@ -3,8 +3,6 @@ import { AppProvider, useApp } from './store/AppContext';
 import type { PageKey } from './types';
 import SplashScreen from './components/SplashScreen';
 import ApiConfigModal from './components/ApiConfigModal';
-import Sidebar from './components/layout/Sidebar';
-import Header from './components/layout/Header';
 import ScreenPage from './pages/screen';
 import TianquanAssistantPage from './pages/tianquan';
 import AgentSquare from './pages/agents';
@@ -15,7 +13,6 @@ import KnowledgeBase from './pages/knowledge';
 import EvaluationPage from './pages/evaluation';
 import ModelsTools from './pages/ModelsTools';
 import SystemAdmin from './pages/SystemAdmin';
-import TianquanOrb from './global/TianquanOrb';
 import { CircleCheck, Info, AlertTriangle } from 'lucide-react';
 
 function Toasts() {
@@ -114,8 +111,8 @@ function Shell() {
   };
   return (
     <div className="flex h-screen overflow-hidden bg-[#F3F5F9]">
-      {page === 'dashboard' || page === 'tianquan' || page === 'agents' || page === 'skills' || page === 'datafusion' || page === 'multimodal' || page === 'knowledge' || page === 'evaluation' ? (
-        /* 态势大屏 / 天权助手 / 智能体广场 / 评测与进化 = 全屏沉浸页（自带动态侧栏/顶栏，不套全局壳） */
+      {page === 'dashboard' || page === 'tianquan' || page === 'agents' || page === 'skills' || page === 'datafusion' || page === 'multimodal' || page === 'knowledge' || page === 'evaluation' || page === 'models' || page === 'admin' ? (
+        /* 全站十页均为全屏沉浸页（自带动态侧栏/顶栏，不套全局壳；运营两页经 opsShell 覆写旧色板） */
         <>
           {page === 'dashboard' && <ScreenPage />}
           {page === 'tianquan' && <TianquanAssistantPage />}
@@ -125,27 +122,13 @@ function Shell() {
           {page === 'multimodal' && <MultimodalCenter />}
           {page === 'knowledge' && <KnowledgeBase />}
           {page === 'evaluation' && <EvaluationPage />}
+          {page === 'models' && <ModelsTools />}
+          {page === 'admin' && <SystemAdmin />}
           <Toasts />
           <ApiConfigModal />
           {showSplash && <SplashScreen onEnter={enterSystem} />}
         </>
-      ) : (
-        <>
-          <Sidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Header />
-            <main key={page} className="min-h-0 flex-1 animate-page-in overflow-hidden">
-              {page === 'models' && <ModelsTools />}
-              {page === 'admin' && <SystemAdmin />}
-            </main>
-          </div>
-          <Toasts />
-          {/* Tianquan Global Agent：根层级常驻，页面切换不销毁全局语音会话（天权全屏页内已有专属光球，隐藏全局球） */}
-          {!showSplash && <TianquanOrb />}
-          <ApiConfigModal />
-          {showSplash && <SplashScreen onEnter={enterSystem} />}
-        </>
-      )}
+      ) : null}
     </div>
   );
 }

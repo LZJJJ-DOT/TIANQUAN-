@@ -1,5 +1,9 @@
-import { useRef, useState } from 'react';
-import { Cpu, Wrench, CircleCheck, Zap, KeyRound, PlugZap, Loader2, AlertTriangle, Settings2, Link2, RefreshCw, ChevronRight, Volume2, Gauge } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Cpu, Wrench, CircleCheck, Zap, KeyRound, PlugZap, Loader2, AlertTriangle, Settings2, Link2, RefreshCw, ChevronRight, Volume2, Gauge,
+  LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library, FlaskConical, Settings,
+} from 'lucide-react';
+import type { PageKey } from '../types';
 import { MODELS } from '../data/models';
 import { TOOLS } from '../data/tools';
 import { SKILLS } from '../data/skills';
@@ -10,6 +14,28 @@ import { MicRecorder } from '../llm/speechClient';
 import { QwenAsrRealtimeAdapter, QwenTtsRealtimeAdapter, qwenWsHandshake, validateSpeechConfig, friendlySpeechError, PcmAudioPlayer, type DashScopeCfg } from '../llm/qwenRealtime';
 import { TIANQUAN_MODEL_GROUP } from '../data/modelRegistry';
 import type { ModelRole, Tool } from '../types';
+import './tianquan/tianquan.css';
+import './opsShell.css';
+
+/* ═══ 模型与工具（沉浸式壳 · theme-lab 双主题，经 opsShell 覆写旧 tailwind 色板）═══ */
+const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof LayoutDashboard }[] }[] = [
+  { label: '总览', items: [{ key: 'dashboard', name: '态势指挥大屏', icon: LayoutDashboard }] },
+  { label: '智能协同', items: [
+    { key: 'tianquan', name: '天权助手', icon: AudioWaveform },
+    { key: 'agents', name: '智能体广场', icon: Bot },
+    { key: 'skills', name: 'Skill 中心', icon: Workflow },
+  ] },
+  { label: '数据与多模态', items: [
+    { key: 'datafusion', name: '数据融合中心', icon: GitMerge },
+    { key: 'multimodal', name: '多模态中心', icon: Layers },
+    { key: 'knowledge', name: '知识库', icon: Library },
+  ] },
+  { label: '运营管理', items: [
+    { key: 'evaluation', name: '评测与进化', icon: FlaskConical },
+    { key: 'models', name: '模型与工具', icon: Cpu },
+    { key: 'admin', name: '系统管理', icon: Settings },
+  ] },
+];
 
 const LLM_ROLES: ModelRole[] = ['orchestrator', 'agent_default', 'multimodal'];
 /** 可真实调用的角色：LLM（智谱）+ 语音五卡（千问/百炼） */
@@ -33,10 +59,13 @@ const MOCK_LOGS = [
 
 export default function ModelsTools() {
   const {
+    page, setPage,
     agents, customAgents, updateAgent, toast, apiConfig, setApiConfig, demoMode, setDemoMode, apiReady, setApiOpen,
     getModelForRole, setRoleBinding, modelLogs, pushModelLog, clearModelLogs,
     dashscopeConfig, setDashscopeConfig,
   } = useApp();
+  const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
+  useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
   const [testing, setTesting] = useState(false);
   const [testMsg, setTestMsg] = useState<string | null>(null);
   const [roleTesting, setRoleTesting] = useState<string | null>(null);
@@ -220,8 +249,39 @@ export default function ModelsTools() {
   };
 
   return (
-    <div className="scrollbar-thin h-full overflow-y-auto">
-      <div className="mx-auto max-w-[1440px] space-y-4 p-5">
+    <div className="tqa-root mtq-root" data-theme={theme}>
+      {/* ═══ 顶栏 ═══ */}
+      <div className="tqa-bar">
+        <span className="tqa-tt">模型与工具</span>
+        <button className={`tqa-tb${theme === 't1' ? ' active' : ''}`} data-t="t1" onClick={() => setTheme('t1')}>
+          <i style={{ background: '#4D6BFE' }} />曜石·蓝焰
+        </button>
+        <button className={`tqa-tb${theme === 't3' ? ' active' : ''}`} data-t="t3" onClick={() => setTheme('t3')}>
+          <i style={{ background: '#DCE9FA' }} />晨雾·琉白
+        </button>
+        <span style={{ flex: 1 }} />
+        <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>
+      </div>
+
+      {/* ═══ 动态侧栏 ═══ */}
+      <nav className="tqa-sbar">
+        <div className="tqa-sb-logo">权</div>
+        {NAV.map((g) => (
+          <div key={g.label}>
+            <div className="tqa-sb-g">{g.label}</div>
+            {g.items.map((it) => (
+              <button key={it.key} className={`tqa-sb-i${page === it.key ? ' on' : ''}`} onClick={() => setPage(it.key)}>
+                <span className="ic"><it.icon size={16} strokeWidth={1.8} /></span>
+                <span className="st">{it.name}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="tqa-sb-ft">DEMO · 演示环境<br />数据均为本地模拟</div>
+      </nav>
+
+      <div className="mtq-body scrollbar-thin">
+      <div className="space-y-4">
         {/* 接入模式：演示开关 / API 配置入口 */}
         <div className="card overflow-hidden">
           <div className="flex flex-wrap items-center gap-4 px-5 py-4">
@@ -785,6 +845,7 @@ export default function ModelsTools() {
             </aside>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

@@ -1,16 +1,41 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Settings, Users, ShieldCheck, ScrollText, Server, Info, HardDrive, Cpu, Activity,
   CircleCheck, UserCog,
+  LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library, FlaskConical,
 } from 'lucide-react';
+import type { PageKey } from '../types';
 import { StatusBadge, DemoBadge } from '../components/common';
 import { RUN_RECORDS } from '../data/misc';
+import { useApp } from '../store/AppContext';
+import './tianquan/tianquan.css';
+import './opsShell.css';
+
+/* ═══ 系统管理（沉浸式壳 · theme-lab 双主题，经 opsShell 覆写旧 tailwind 色板）═══ */
+const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof LayoutDashboard }[] }[] = [
+  { label: '总览', items: [{ key: 'dashboard', name: '态势指挥大屏', icon: LayoutDashboard }] },
+  { label: '智能协同', items: [
+    { key: 'tianquan', name: '天权助手', icon: AudioWaveform },
+    { key: 'agents', name: '智能体广场', icon: Bot },
+    { key: 'skills', name: 'Skill 中心', icon: Workflow },
+  ] },
+  { label: '数据与多模态', items: [
+    { key: 'datafusion', name: '数据融合中心', icon: GitMerge },
+    { key: 'multimodal', name: '多模态中心', icon: Layers },
+    { key: 'knowledge', name: '知识库', icon: Library },
+  ] },
+  { label: '运营管理', items: [
+    { key: 'evaluation', name: '评测与进化', icon: FlaskConical },
+    { key: 'models', name: '模型与工具', icon: Cpu },
+    { key: 'admin', name: '系统管理', icon: Settings },
+  ] },
+];
 
 const USERS = [
   { name: '张警官', dept: '北京市公安局某业务部门', role: '业务人员', status: '在线', perms: '任务发起 / 结果确认 / 报告导出' },
   { name: '李警官', dept: '北京市公安局某办案单位', role: '业务人员', status: '在线', perms: '任务发起 / 结果确认' },
   { name: '王警官', dept: '北京市公安局某派出所', role: '业务人员', status: '离线', perms: '任务发起 / 结果查看' },
-  { name: '刘工', dept: '科技信息化部门', role: '研发人员', status: '在线', perms: 'Zcode 研发 / 智能体发布 / Skill 配置' },
+  { name: '刘工', dept: '科技信息化部门', role: '研发人员', status: '在线', perms: '智能体研发（AI 研发）/ 智能体发布 / Skill 配置' },
   { name: '赵主任', dept: '业务管理岗位', role: '管理员', status: '在线', perms: '全部权限 / 用户管理 / 平台配置' },
 ];
 
@@ -18,17 +43,51 @@ const PERM_MATRIX = [
   { mod: '智能体广场', biz: '使用', dev: '使用/配置', admin: '✓' },
   { mod: 'Skill 中心', biz: '查看', dev: '查看/配置', admin: '✓' },
   { mod: '数据融合中心', biz: '查看', dev: '配置', admin: '✓' },
-  { mod: 'Zcode 智能研发', biz: '—', dev: '✓', admin: '✓' },
+  { mod: '多模态中心', biz: '上传/查看', dev: '配置', admin: '✓' },
   { mod: '评测与进化', biz: '反馈', dev: '查看', admin: '✓' },
   { mod: '系统管理', biz: '—', dev: '—', admin: '✓' },
 ];
 
 export default function SystemAdmin() {
+  const { page, setPage } = useApp();
+  const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
+  useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
   const [tab, setTab] = useState<'users' | 'perms' | 'logs' | 'status' | 'about'>('users');
 
   return (
-    <div className="scrollbar-thin h-full overflow-y-auto">
-      <div className="mx-auto max-w-[1200px] space-y-4 p-5">
+    <div className="tqa-root sadm-root" data-theme={theme}>
+      {/* ═══ 顶栏 ═══ */}
+      <div className="tqa-bar">
+        <span className="tqa-tt">系统管理</span>
+        <button className={`tqa-tb${theme === 't1' ? ' active' : ''}`} data-t="t1" onClick={() => setTheme('t1')}>
+          <i style={{ background: '#4D6BFE' }} />曜石·蓝焰
+        </button>
+        <button className={`tqa-tb${theme === 't3' ? ' active' : ''}`} data-t="t3" onClick={() => setTheme('t3')}>
+          <i style={{ background: '#DCE9FA' }} />晨雾·琉白
+        </button>
+        <span style={{ flex: 1 }} />
+        <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>
+      </div>
+
+      {/* ═══ 动态侧栏 ═══ */}
+      <nav className="tqa-sbar">
+        <div className="tqa-sb-logo">权</div>
+        {NAV.map((g) => (
+          <div key={g.label}>
+            <div className="tqa-sb-g">{g.label}</div>
+            {g.items.map((it) => (
+              <button key={it.key} className={`tqa-sb-i${page === it.key ? ' on' : ''}`} onClick={() => setPage(it.key)}>
+                <span className="ic"><it.icon size={16} strokeWidth={1.8} /></span>
+                <span className="st">{it.name}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="tqa-sb-ft">DEMO · 演示环境<br />数据均为本地模拟</div>
+      </nav>
+
+      <div className="sadm-body scrollbar-thin">
+      <div className="mx-auto max-w-[1200px] space-y-4">
         <div className="card flex gap-1 p-1.5">
           {([
             ['users', '用户与角色', Users],
@@ -197,7 +256,7 @@ export default function SystemAdmin() {
               <div className="space-y-1.5">
                 {[
                   ['协同调度引擎（AutoClaw）', '12 个任务并行中 · 队列等待 1'],
-                  ['模型推理服务（GLM-5.3 / 5.3V）', '平均延迟 420ms · 无降级'],
+                  ['模型推理服务（GLM-5.3 / GLM-5.4）', '平均延迟 420ms · 无降级'],
                   ['DFE 统一数据空间', '10 个数据源在线 · 今日查询 2,846 次'],
                   ['Skill 运行时', '今日调用 853 次 · 失败 3 次（已重试）'],
                   ['知识检索服务（Embedding-3 + Rerank-2）', 'P95 延迟 480ms'],
@@ -234,6 +293,7 @@ export default function SystemAdmin() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

@@ -1,0 +1,80 @@
+/* ═══ 运营管理两页（模型与工具 mtq-* / 系统管理 sadm-*）沉浸式壳 ═══
+ * 思路：不动旧页 700 行 JSX 逻辑，加 tqa 壳 + 在 .mtq-root/.sadm-root 作用域内
+ * 把旧 tailwind slate/primary/emerald 色板覆写到 theme-lab token。 */
+.mtq-body,.sadm-body{position:absolute;top:54px;bottom:0;left:56px;right:0;overflow-y:auto;padding:18px 22px 26px;transition:left .28s ease}
+.tqa-sbar:hover ~ .mtq-body,.tqa-sbar:hover ~ .sadm-body{left:216px}
+
+/* ── 卡片与容器 ── */
+.mtq-root .card,.sadm-root .card{background:var(--panelBg);border:1px solid var(--panelLine);box-shadow:var(--shadow);border-radius:12px}
+.mtq-root .card-hover:hover,.sadm-root .card-hover:hover{border-color:var(--brandLn);transform:translateY(-2px)}
+.mtq-root .rounded-xl,.sadm-root .rounded-xl{border-color:var(--embedLn)}
+.mtq-root .rounded-lg,.sadm-root .rounded-lg{border-color:var(--panelLine)}
+.mtq-root .border,.sadm-root .border{border-color:var(--panelLine)}
+
+/* ── 文本色 ── */
+.mtq-root .text-slate-900,.mtq-root .text-slate-800,.mtq-root .text-slate-700,
+.sadm-root .text-slate-900,.sadm-root .text-slate-800,.sadm-root .text-slate-700{color:var(--txt)}
+.mtq-root .text-slate-600,.mtq-root .text-slate-500,
+.sadm-root .text-slate-600,.sadm-root .text-slate-500{color:var(--sub)}
+.mtq-root .text-slate-400,.mtq-root .text-slate-300,
+.sadm-root .text-slate-400,.sadm-root .text-slate-300{color:var(--dim)}
+.mtq-root .text-gray-600,.mtq-root .text-gray-500,.sadm-root .text-gray-600,.sadm-root .text-gray-500{color:var(--sub)}
+.mtq-root .text-gray-400,.sadm-root .text-gray-400{color:var(--dim)}
+.mtq-root .font-bold.text-slate-700,.sadm-root .font-bold.text-slate-700{color:var(--txt)}
+
+/* ── 背景 ── */
+.mtq-root .bg-white,.sadm-root .bg-white{background:var(--panelBg)}
+.mtq-root .bg-slate-50,.mtq-root .bg-slate-50\/50,.mtq-root .bg-slate-50\/60,
+.sadm-root .bg-slate-50,.sadm-root .bg-slate-50\/50,.sadm-root .bg-slate-50\/60{background:var(--embedBg)}
+.mtq-root .bg-slate-100,.sadm-root .bg-slate-100{background:var(--embedBg)}
+.mtq-root .bg-gray-100,.sadm-root .bg-gray-100{background:var(--embedBg)}
+.mtq-root .bg-red-50\/50{background:var(--dangerSoft)}
+
+/* ── 边框 ── */
+.mtq-root .border-slate-200,.mtq-root .border-slate-300,
+.sadm-root .border-slate-200,.sadm-root .border-slate-300{border-color:var(--panelLine)}
+.mtq-root .border-slate-100,.mtq-root .border-slate-50,
+.sadm-root .border-slate-100,.sadm-root .border-slate-50{border-color:var(--headLn)}
+.mtq-root .border-gray-200,.sadm-root .border-gray-200{border-color:var(--panelLine)}
+.mtq-root .border-red-100,.sadm-root .border-red-100{border-color:var(--dangerLn)}
+
+/* ── primary → brand ── */
+.mtq-root .bg-primary-600,.sadm-root .bg-primary-600{background:var(--brand)}
+.mtq-root .bg-primary-700,.sadm-root .bg-primary-700{background:var(--brand)}
+.mtq-root .bg-primary-500,.sadm-root .bg-primary-500{background:var(--brand)}
+.mtq-root .bg-primary-100,.mtq-root .bg-primary-50,.sadm-root .bg-primary-100,.sadm-root .bg-primary-50{background:var(--brandSoft)}
+.mtq-root .text-primary-700,.mtq-root .text-primary-600,.mtq-root .text-primary-500,
+.sadm-root .text-primary-700,.sadm-root .text-primary-600,.sadm-root .text-primary-500{color:var(--brand)}
+.mtq-root .border-primary-300,.mtq-root .border-primary-200,
+.sadm-root .border-primary-300,.sadm-root .border-primary-200{border-color:var(--brandLn)}
+.mtq-root .hover\:bg-primary-700:hover,.sadm-root .hover\:bg-primary-700:hover{filter:brightness(1.15)}
+.mtq-root .hover\:bg-slate-50:hover,.sadm-root .hover\:bg-slate-50:hover{background:var(--embedBg)}
+.mtq-root .hover\:bg-slate-50\/60:hover,.sadm-root .hover\:bg-slate-50\/60:hover{background:var(--embedBg)}
+.mtq-root .hover\:border-primary-300:hover,.mtq-root .hover\:border-primary-200:hover,
+.sadm-root .hover\:border-primary-300:hover,.sadm-root .hover\:border-primary-200:hover{border-color:var(--brandLn)}
+
+/* ── emerald/violet/amber/red → ok/brand/warm/danger ── */
+.mtq-root .text-emerald-600,.mtq-root .text-emerald-700,.sadm-root .text-emerald-600,.sadm-root .text-emerald-700{color:var(--ok)}
+.mtq-root .bg-emerald-50,.sadm-root .bg-emerald-50{background:var(--okSoft)}
+.mtq-root .border-emerald-200,.mtq-root .border-emerald-300,.sadm-root .border-emerald-200{border-color:var(--okLn)}
+.mtq-root .hover\:border-emerald-200:hover{border-color:var(--okLn)}
+.mtq-root .text-violet-600,.sadm-root .text-violet-600{color:var(--brand)}
+.mtq-root .bg-violet-50,.sadm-root .bg-violet-50{background:var(--brandSoft)}
+.mtq-root .text-amber-600,.mtq-root .text-amber-500,.sadm-root .text-amber-600{color:var(--warm)}
+.mtq-root .bg-amber-500,.sadm-root .bg-amber-500{background:var(--warm)}
+.mtq-root .text-red-500,.mtq-root .text-red-600,.sadm-root .text-red-500{color:var(--danger)}
+.mtq-root .text-white,.sadm-root .text-white{color:#fff}
+
+/* ── 输入控件（select/option/input） ── */
+.mtq-root input,.mtq-root select,.mtq-root textarea,.sadm-root input,.sadm-root select{
+ background:var(--embedBg);border-color:var(--embedLn);color:var(--txt)}
+.mtq-root input::placeholder,.sadm-root input::placeholder{color:var(--dim)}
+.mtq-root option,.sadm-root option{background:var(--panelBg);color:var(--txt)}
+.mtq-root input:focus,.mtq-root select:focus{border-color:var(--brandLn)}
+
+/* ── 表格 hover / 粘性表头 ── */
+.mtq-root tbody tr:hover,.sadm-root tbody tr:hover{background:var(--embedBg)}
+.mtq-root thead,.sadm-root thead{background:var(--panelBg)}
+
+/* ── 焦点态 icon 徽章保持可读 ── */
+.mtq-root .shadow-primary-200,.sadm-root .shadow-primary-200{--tw-shadow-color:transparent}
