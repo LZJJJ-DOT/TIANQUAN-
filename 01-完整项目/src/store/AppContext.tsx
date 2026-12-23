@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Agent, ApiConfig, ModelLogEntry, ModelRole, Notification, PageKey, RoleBinding, TaskRecord } from '../types';
 import { AGENTS_BASE } from '../data/agents';
+import { loadCustomAgents, saveCustomAgents } from '../data/customAgents';
 import { TASKS_BASE, NOTIFICATIONS_BASE } from '../data/misc';
 import { TIANQUAN_MODEL_GROUP, SYSTEM_DEFAULT_LLM, SYSTEM_DEFAULT_VISION } from '../data/modelRegistry';
 
@@ -17,6 +18,10 @@ interface AppCtx {
   updateAgent: (id: string, patch: Partial<Agent>) => void;
   publishAgent: (id: string) => void;
   getAgent: (id: string) => Agent | undefined;
+  /** 本地创建的自定义智能体（广场三档创建；模型与工具等页联动可见） */
+  customAgents: Agent[];
+  addCustomAgent: (a: Agent) => void;
+  patchCustomAgent: (id: string, patch: Partial<Agent>) => void;
   tasks: TaskRecord[];
   addTask: (t: Omit<TaskRecord, 'id'>) => string;
   updateTask: (id: string, patch: Partial<TaskRecord>) => void;
@@ -72,6 +77,13 @@ export const useApp = (): AppCtx => {
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [page, setPageState] = useState<PageKey>('dashboard');
   const [agents, setAgents] = useState<Agent[]>(AGENTS_BASE);
+  const [customAgents, setCustomAgents] = useState<Agent[]>(loadCustomAgents);
+  const addCustomAgent = useCallback((a: Agent) => { setCustomAgents((xs) => [a, ...xs]); }, []);
+  const patchCustomAgent = useCallback((id: string, patch: Partial<Agent>) => {
+    setCustomAgents((xs) => xs.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+  }, []);
+  /* 自定义智能体持久化（agq.custom.v1）：广场三档创建/白名单编辑 → 工具中心联动可见 */
+  useEffect(() => { saveCustomAgents(customAgents); }, [customAgents]);
   const [tasks, setTasks] = useState<TaskRecord[]>(TASKS_BASE);
   const [activeTaskId, setActiveTaskId] = useState<string | null>('task-demo1');
   const [playToken, setPlayToken] = useState(0);
@@ -314,7 +326,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AppCtx>(
     () => ({
-      page, setPage, agents, updateAgent, publishAgent, getAgent,
+      page, setPage, agents, updateAgent, publishAgent, getAgent, customAgents, addCustomAgent, patchCustomAgent,
       tasks, addTask, updateTask, toggleFavorite,
       activeTaskId, setActiveTaskId, playToken, playTask,
       notifications, markAllRead, toasts, toast,
@@ -323,7 +335,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       dashscopeConfig, setDashscopeConfig, getPageContext,
       roleBindings, setRoleBinding, getModelForRole, modelLogs, pushModelLog, clearModelLogs,
     }),
-    [page, setPage, agents, updateAgent, publishAgent, getAgent, tasks, addTask, updateTask, toggleFavorite, activeTaskId, playToken, playTask, notifications, markAllRead, toasts, toast, detailAgentId, apiConfig, setApiConfig, demoMode, setDemoMode, apiReady, apiOpen, dashscopeConfig, setDashscopeConfig, getPageContext, roleBindings, setRoleBinding, getModelForRole, modelLogs, pushModelLog, clearModelLogs],
+    [page, setPage, agents, updateAgent, publishAgent, getAgent, customAgents, addCustomAgent, patchCustomAgent, tasks, addTask, updateTask, toggleFavorite, activeTaskId, playToken, playTask, notifications, markAllRead, toasts, toast, detailAgentId, apiConfig, setApiConfig, demoMode, setDemoMode, apiReady, apiOpen, dashscopeConfig, setDashscopeConfig, getPageContext, roleBindings, setRoleBinding, getModelForRole, modelLogs, pushModelLog, clearModelLogs],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

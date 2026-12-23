@@ -231,7 +231,7 @@ const TABS: { key: TabKey; label: string }[] = [
 ];
 
 export default function AgentSquarePage() {
-  const { page, setPage, toast, agents, updateAgent, detailAgentId, setDetailAgentId } = useApp();
+  const { page, setPage, toast, agents, updateAgent, detailAgentId, setDetailAgentId, customAgents, addCustomAgent, patchCustomAgent } = useApp();
   const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
   useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
 
@@ -243,7 +243,6 @@ export default function AgentSquarePage() {
   const [addQ, setAddQ] = useState('');
   const [toolAddOpen, setToolAddOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [extraAgents, setExtraAgents] = useState<Agent[]>([]);
   const [form, setForm] = useState({ name: '', cat: 'business' as AgentCategory, model: 'glm-5.3', desc: '' });
   /* 创建三档：快速登记 / 模板复制 / AI 研发（AI 起草 → 人工审核 → 发布） */
   const [cm, setCm] = useState<'quick' | 'tpl' | 'ai'>('quick');
@@ -282,14 +281,14 @@ export default function AgentSquarePage() {
   }, [aiPhase, aiStep]);
 
   const list = useMemo(() => {
-    const all = [...extraAgents, ...agents];
+    const all = [...customAgents, ...agents];
     const kw = q.trim().toLowerCase();
     return all.filter((a) =>
       (cat === 'all' || a.category === cat)
       && (!kw || a.name.toLowerCase().includes(kw) || a.short.toLowerCase().includes(kw) || a.role.includes(kw)));
-  }, [agents, extraAgents, cat, q]);
+  }, [agents, customAgents, cat, q]);
 
-  const selAgent = sel ? [...extraAgents, ...agents].find((a) => a.id === sel) : null;
+  const selAgent = sel ? [...customAgents, ...agents].find((a) => a.id === sel) : null;
   /* 内置智能体（平台注册）工具白名单只读；本地创建的自定义智能体可增删授权 */
   const isCustomAgent = !!selAgent && !agents.some((a) => a.id === selAgent.id);
   const selData = useMemo(() => {
@@ -304,7 +303,7 @@ export default function AgentSquarePage() {
    * 系统提示词 Tab 由 selAgent 字段实时派生，装配变化即随之更新 */
   const patchAgent = (id: string, patch: Partial<Agent>) => {
     if (agents.some((a) => a.id === id)) updateAgent(id, patch);
-    else setExtraAgents((xs) => xs.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+    else patchCustomAgent(id, patch);
   };
   const removeSkill = (skillId: string) => {
     if (!selAgent) return;
@@ -365,7 +364,7 @@ export default function AgentSquarePage() {
       icon: base?.icon ?? Bot, gradient: '', published: false, version: 'v0.1',
       versions: base ? base.versions : [],
     };
-    setExtraAgents((xs) => [a, ...xs]);
+    addCustomAgent(a);
     closeCreate();
     setForm({ name: '', cat: 'business', model: 'glm-5.3', desc: '' });
     toast(base
@@ -386,7 +385,7 @@ export default function AgentSquarePage() {
       icon: Bot, gradient: '', published: false, version: 'v1.0',
       versions: [{ version: 'v1.0', date: '2026-09-23', changes: 'AI 研发模式起草 · 人工审核发布', successRate: 0 }],
     };
-    setExtraAgents((xs) => [a, ...xs]);
+    addCustomAgent(a);
     closeCreate();
     setAiReq(''); setAiFile('agent.yaml');
     setSel(a.id); setTab('overview');

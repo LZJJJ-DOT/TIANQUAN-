@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Cpu, Wrench, CircleCheck, Zap, KeyRound, PlugZap, Loader2, AlertTriangle, Settings2, Link2, RefreshCw, ChevronRight, Volume2, Gauge } from 'lucide-react';
 import { MODELS } from '../data/models';
 import { TOOLS } from '../data/tools';
+import { SKILLS } from '../data/skills';
 import { useApp } from '../store/AppContext';
 import { AgentAvatar, StatusBadge, DemoBadge, Sparkline } from '../components/common';
 import { testZhipu, ZHIPU_CHAT_MODELS } from '../llm/zhipuClient';
@@ -32,7 +33,7 @@ const MOCK_LOGS = [
 
 export default function ModelsTools() {
   const {
-    agents, updateAgent, toast, apiConfig, setApiConfig, demoMode, setDemoMode, apiReady, setApiOpen,
+    agents, customAgents, updateAgent, toast, apiConfig, setApiConfig, demoMode, setDemoMode, apiReady, setApiOpen,
     getModelForRole, setRoleBinding, modelLogs, pushModelLog, clearModelLogs,
     dashscopeConfig, setDashscopeConfig,
   } = useApp();
@@ -44,6 +45,7 @@ export default function ModelsTools() {
   const asrRoleRef = useRef<ModelRole | null>(null);
   const [dsDraft, setDsDraft] = useState({ apiKey: dashscopeConfig.apiKey, workspaceId: dashscopeConfig.workspaceId, region: dashscopeConfig.region, enabled: dashscopeConfig.enabled });
   const [toolSel, setToolSel] = useState<Tool | null>(null);
+  const [toolDrill, setToolDrill] = useState<'skills' | 'agents' | null>(null);
 
   /** 千问语音统一配置读取（含前端校验，避免浪费 API 调用） */
   const dsCfg = (): DashScopeCfg | null => {
@@ -732,15 +734,53 @@ export default function ModelsTools() {
                     <div className="text-[16px] font-bold tabular-nums text-slate-800">{toolSel.calls.toLocaleString()}</div>
                     <div className="mt-0.5 text-[10.5px] text-slate-400">累计调用</div>
                   </div>
-                  <div className="rounded-xl border border-slate-100 p-3 text-center">
-                    <div className="text-[16px] font-bold tabular-nums text-slate-800">{toolSel.boundSkillCount}</div>
-                    <div className="mt-0.5 text-[10.5px] text-slate-400">绑定 Skill</div>
-                  </div>
-                  <div className="rounded-xl border border-slate-100 p-3 text-center">
-                    <div className="text-[16px] font-bold tabular-nums text-slate-800">{agents.filter((a) => a.toolIds.includes(toolSel.id)).length}</div>
-                    <div className="mt-0.5 text-[10.5px] text-slate-400">装配智能体</div>
-                  </div>
+                  <button
+                    onClick={() => setToolDrill((v) => (v === 'skills' ? null : 'skills'))}
+                    className={`rounded-xl border p-3 text-center transition-colors ${toolDrill === 'skills' ? 'border-primary-300 bg-primary-50' : 'border-slate-100 hover:border-primary-200'}`}
+                    title="点击查看装配该工具的 Skill"
+                  >
+                    <div className="text-[16px] font-bold tabular-nums text-slate-800">{SKILLS.filter((s) => s.toolIds.includes(toolSel.id)).length}</div>
+                    <div className="mt-0.5 text-[10.5px] text-slate-400">绑定 Skill ▾</div>
+                  </button>
+                  <button
+                    onClick={() => setToolDrill((v) => (v === 'agents' ? null : 'agents'))}
+                    className={`rounded-xl border p-3 text-center transition-colors ${toolDrill === 'agents' ? 'border-emerald-300 bg-emerald-50' : 'border-slate-100 hover:border-emerald-200'}`}
+                    title="点击查看装配该工具的智能体"
+                  >
+                    <div className="text-[16px] font-bold tabular-nums text-slate-800">{[...agents, ...customAgents].filter((a) => a.toolIds.includes(toolSel.id)).length}</div>
+                    <div className="mt-0.5 text-[10.5px] text-slate-400">装配智能体 ▾</div>
+                  </button>
                 </section>
+                {toolDrill === 'skills' && (
+                  <section className="pb-2">
+                    <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400">装配该工具的 SKILL</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {SKILLS.filter((s) => s.toolIds.includes(toolSel.id)).map((s) => (
+                        <span key={s.id} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-600">
+                          {s.name}<i className="font-mono text-[9.5px] not-italic text-slate-400">{s.id}</i>
+                        </span>
+                      ))}
+                      {SKILLS.filter((s) => s.toolIds.includes(toolSel.id)).length === 0 && (
+                        <span className="text-[11px] text-slate-400">该工具暂未被任何 Skill 装配（可由智能体白名单直接授权）</span>
+                      )}
+                    </div>
+                  </section>
+                )}
+                {toolDrill === 'agents' && (
+                  <section className="pb-2">
+                    <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400">装配该工具的智能体（内置 + 自定义实时同步）</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[...agents, ...customAgents].filter((a) => a.toolIds.includes(toolSel.id)).map((a) => (
+                        <span key={a.id} className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] ${agents.some((x) => x.id === a.id) ? 'border-slate-200 bg-slate-50 text-slate-600' : 'border-emerald-200 bg-emerald-50 text-emerald-700'}`}>
+                          {a.name}{!agents.some((x) => x.id === a.id) && <i className="not-italic text-[9px]">自定义</i>}
+                        </span>
+                      ))}
+                      {[...agents, ...customAgents].filter((a) => a.toolIds.includes(toolSel.id)).length === 0 && (
+                        <span className="text-[11px] text-slate-400">暂无智能体装配——可在智能体广场的自定义智能体白名单中授权</span>
+                      )}
+                    </div>
+                  </section>
+                )}
               </div>
             </aside>
           </div>
