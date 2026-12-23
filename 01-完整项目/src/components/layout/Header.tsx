@@ -10,7 +10,6 @@ const PAGE_TITLE: Record<PageKey, [string, string]> = {
   skills: ['Skill 中心', 'Agent 决定"谁来干"，Skill 决定"怎么干"'],
   datafusion: ['数据融合中心（DFE）', '让模型理解数据库，而不仅仅查询数据库'],
   multimodal: ['多模态中心', '图片 / 视频 / 音频 / PDF 联合分析'],
-  zcode: ['Zcode 智能研发', 'Zcode 造智能体 · AutoClaw 用智能体'],
   knowledge: ['知识库与智能问答', 'Agentic Search：提问即分析'],
   evaluation: ['评测与持续进化', '业务任务 → 多 Agent 执行 → 反馈 → 进化闭环'],
   models: ['模型与工具中心', '模型与工具统一接入与绑定'],

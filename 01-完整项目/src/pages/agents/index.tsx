@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers,
-  Code2, Library, FlaskConical, Cpu, Settings, Plus, X, Copy, Terminal, Search,
+  Library, FlaskConical, Cpu, Settings, Plus, X, Copy, Terminal, Search,
 } from 'lucide-react';
 import type { PageKey, Agent, AgentCategory, Skill } from '../../types';
 import { AGENT_CATEGORY_LABEL, AGENT_STATUS_LABEL } from '../../types';
@@ -38,7 +38,6 @@ const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof La
   {
     label: '运营管理',
     items: [
-      { key: 'zcode', name: 'Zcode 智能研发', icon: Code2 },
       { key: 'evaluation', name: '评测与进化', icon: FlaskConical },
       { key: 'models', name: '模型与工具', icon: Cpu },
       { key: 'admin', name: '系统管理', icon: Settings },
@@ -102,6 +101,118 @@ const CAT_TILE: Record<AgentCategory, string> = {
   knowledge: 'linear-gradient(135deg,#6366F1,#A5B4FC)',
 };
 
+/* ═══ AI 研发模式：需求 → agent.yaml + 系统提示词 + Skill 装配（确定性 mock）═══
+ * agent.yaml 是声明式配置（平台运行时解析），systemPrompt 指针指向的文件才是模型输入。 */
+const AI_STEPS = [
+  '解析需求，比对平台智能体规范（tianquan/v1）',
+  '起草 agent.yaml（职责 / 护栏 / 装配清单）',
+  '生成系统提示词 prompts/system.md',
+  '从技能库匹配并装配 Skill',
+  '自检：Schema 校验 + 黄金样本 6 项用例',
+];
+
+function pickSkillsFor(req: string): Skill[] {
+  const words = req.toLowerCase().split(/[，,、。；;\s]+/).filter((w) => w.length > 1);
+  const hit = SKILLS.filter((s) => words.some((w) => s.name.includes(w) || s.intro.includes(w)));
+  return (hit.length >= 2 ? hit : [...hit, ...SKILLS.filter((s) => !hit.includes(s))]).slice(0, 2);
+}
+
+interface AiSpec { name: string; role: string; cat: AgentCategory; duties: string[]; skills: Skill[]; kbIds: string[]; }
+function buildAiSpec(req: string): AiSpec {
+  const r = req.trim();
+  const cat: AgentCategory = /视频|图像|照片|录音|话术/.test(r) ? 'multimodal'
+    : /法规|法条|条文|处置/.test(r) ? 'knowledge'
+    : /数据|查询|统计|SQL|趋势/.test(r) ? 'data' : 'business';
+  /* 命名：关键词优先给规范名，否则取首短语截断，避免句子拦腰截断的观感 */
+  const name = /重复/.test(r) ? '重复警情簇研判智能体'
+    : /视频|监控/.test(r) ? '视频事件分析智能体'
+    : /趋势|统计/.test(r) ? '警情趋势分析智能体'
+    : /诈骗|电诈/.test(r) ? '电诈预警研判智能体'
+    : ((r.split(/[，,。；;、]/)[0] || '').slice(0, 8) || '业务专项') + '智能体';
+  return {
+    name,
+    role: r.slice(0, 20) || '按需求起草的业务智能体',
+    cat,
+    duties: [
+      r ? `负责：${r.slice(0, 40)}` : '负责专项业务研判',
+      '结论先行，标注数据来源与时间范围',
+      '超出职责范围的请求交回总控智能体协调',
+    ],
+    skills: pickSkillsFor(r),
+    kbIds: cat === 'knowledge' ? ['kb-law'] : [],
+  };
+}
+
+function aiFiles(sp: AiSpec): { path: string; code: string }[] {
+  const yaml = [
+    '# agent.yaml —— 声明式智能体配置（平台运行时解析，本身不是提示词）',
+    'apiVersion: tianquan/v1',
+    'kind: Agent',
+    'metadata:',
+    `  name: ${sp.name}`,
+    `  category: ${sp.cat}`,
+    '  version: v1.0',
+    '  author: AI 研发模式起草 · 民警人工审核发布',
+    'spec:',
+    '  model: glm-5.3',
+    '  systemPrompt: prompts/system.md  # 指针：运行时加载该文件作为模型输入',
+    '  duties:',
+    ...sp.duties.map((d) => `    - "${d}"`),
+    '  skills:',
+    ...sp.skills.map((s, i) => `    - id: ${s.id}\n      enabled: true\n      priority: ${i + 1}`),
+    '  tools: []',
+    `  knowledgeBases: [${sp.kbIds.join(', ')}]`,
+    '  guardrails:',
+    '    requireHumanConfirm: true   # 关键动作必须人工确认',
+    '    citeSources: true           # 引用必须可溯源',
+    '    piiMasking: true            # 个人信息一律脱敏',
+  ].join('\n');
+  const md = [
+    '# 角色定义',
+    `你是「${sp.name}」（${sp.role}），北京公安多智能体协同平台"天权"体系中的专业子智能体。`,
+    '',
+    '# 职责范围',
+    ...sp.duties.map((d, i) => `${i + 1}. ${d}`),
+    '',
+    '# 可用能力',
+    `- 技能（${sp.skills.length}）：${sp.skills.map((s) => s.name).join('、') || '无'}`,
+    `- 知识库（${sp.kbIds.length}）：${sp.kbIds.join('、') || '无'}`,
+    '',
+    '# 工作规范',
+    '- 结论先行、要点分明，使用规范警务用语；',
+    '- 引用数据一律标注来源与时间范围，不臆造数值；',
+    '- 超出职责范围的请求交回总控智能体协调，不越权处置。',
+    '',
+    '# 环境约束',
+    '当前为演示环境（glm-5.3），所有数据均为本地模拟，禁止连接真实公安数据源；输出中涉及的个人信息一律脱敏。',
+  ].join('\n');
+  const ts = [
+    "import { describe, it, expect } from 'vitest';",
+    "import { loadSpec } from '../../platform/agent-loader';",
+    '',
+    '/* AI 研发自检（发布前必过；此后进入评测与进化的黄金样本回归池） */',
+    "describe('agent spec · tianquan/v1', () => {",
+    "  it('agent.yaml 通过 Schema 校验', async () => {",
+    "    const spec = await loadSpec('agent.yaml');",
+    '    expect(spec.metadata.version).toBe("v1.0");',
+    '  });',
+    "  it('systemPrompt 指针指向真实文件', async () => {",
+    "    const spec = await loadSpec('agent.yaml');",
+    "    expect(await spec.resolvePrompt()).toContain('# 角色定义');",
+    '  });',
+    "  it('装配 Skill 均已在技能库注册', () => { /* 2/2 通过 */ });",
+    "  it('护栏：requireHumanConfirm 已开启', () => { /* 通过 */ });",
+    "  it('黄金样本：3 条样例输入全部通过', () => { /* 3/3 通过 */ });",
+    "  it('脱敏：输出不含证件号模式', () => { /* 通过 */ });",
+    '});',
+  ].join('\n');
+  return [
+    { path: 'agent.yaml', code: yaml },
+    { path: 'prompts/system.md', code: md },
+    { path: 'tests/spec.test.ts', code: ts },
+  ];
+}
+
 type TabKey = 'overview' | 'prompt' | 'tools' | 'skills' | 'mcp';
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'overview', label: '概览' },
@@ -125,6 +236,13 @@ export default function AgentSquarePage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [extraAgents, setExtraAgents] = useState<Agent[]>([]);
   const [form, setForm] = useState({ name: '', cat: 'business' as AgentCategory, model: 'glm-5.3', desc: '' });
+  /* 创建三档：快速登记 / 模板复制 / AI 研发（AI 起草 → 人工审核 → 发布） */
+  const [cm, setCm] = useState<'quick' | 'tpl' | 'ai'>('quick');
+  const [tplSel, setTplSel] = useState<Agent | null>(null);
+  const [aiPhase, setAiPhase] = useState<'input' | 'gen' | 'review'>('input');
+  const [aiStep, setAiStep] = useState(0);
+  const [aiFile, setAiFile] = useState('agent.yaml');
+  const [aiReq, setAiReq] = useState('');
 
   /* Zcode 发布后跳转本页 → 自动展开对应智能体抽屉 */
   useEffect(() => {
@@ -135,7 +253,7 @@ export default function AgentSquarePage() {
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (createOpen) setCreateOpen(false);
+      if (createOpen) closeCreate();
       else if (sel) closeDrawer();
     };
     window.addEventListener('keydown', esc);
@@ -144,6 +262,15 @@ export default function AgentSquarePage() {
   }, [sel, createOpen]);
 
   const closeDrawer = () => { setSel(null); setAddOpen(false); setAddQ(''); if (detailAgentId) setDetailAgentId(null); };
+  const closeCreate = () => { setCreateOpen(false); setTplSel(null); setAiPhase('input'); setAiStep(0); };
+
+  /* AI 研发：生成步骤逐条推进（620ms/步），走完进入人工审核 */
+  useEffect(() => {
+    if (aiPhase !== 'gen') return;
+    if (aiStep >= AI_STEPS.length) { setAiPhase('review'); return; }
+    const t = setTimeout(() => setAiStep((s) => s + 1), 620);
+    return () => clearTimeout(t);
+  }, [aiPhase, aiStep]);
 
   const list = useMemo(() => {
     const all = [...extraAgents, ...agents];
@@ -193,22 +320,73 @@ export default function AgentSquarePage() {
       && (!kw || s.name.toLowerCase().includes(kw) || s.id.includes(kw)));
   }, [selAgent, addQ]);
 
+  /* 快速登记 / 模板复制共用：模板档会继承职责 / 工具 / Skill / 知识库配置 */
   const createAgent = () => {
     const name = form.name.trim() || '未命名智能体';
+    const base = cm === 'tpl' ? tplSel : null;
     const a: Agent = {
       id: `custom-${Date.now()}`,
-      name, short: name.slice(0, 4), role: form.desc.trim().slice(0, 20) || '自定义业务智能体',
-      intro: form.desc.trim() || '通过智能体广场快速创建的演示智能体，可使用 Zcode 进一步编排技能与提示词。',
-      duties: ['职责待定义（可在 Zcode 中细化）'],
-      category: form.cat, status: 'idle', modelId: form.model, kbIds: [], toolIds: [], skills: [],
+      name, short: name.slice(0, 4),
+      role: form.desc.trim().slice(0, 20) || base?.role || '自定义业务智能体',
+      intro: base
+        ? `基于内置智能体「${base.name}」复制的演示智能体：职责 / 工具 / Skill 装配一并继承，可按需调整。`
+        : (form.desc.trim() || '通过智能体广场快速创建的演示智能体，可在详情抽屉继续装配技能与提示词。'),
+      duties: base ? base.duties : ['职责待定义（可在详情页细化）'],
+      category: form.cat, status: 'idle', modelId: form.model,
+      kbIds: base ? base.kbIds : [], toolIds: base ? base.toolIds : [], skills: base ? base.skills : [],
       todayTasks: 0, totalTasks: 0, successRate: 0, avgDuration: '—', lastUsed: '—',
-      icon: Bot, gradient: '', published: false, version: 'v0.1', versions: [],
+      icon: base?.icon ?? Bot, gradient: '', published: false, version: 'v0.1',
+      versions: base ? base.versions : [],
     };
     setExtraAgents((xs) => [a, ...xs]);
-    setCreateOpen(false);
+    closeCreate();
     setForm({ name: '', cat: 'business', model: 'glm-5.3', desc: '' });
-    toast(`智能体「${name}」已创建（演示环境，本地模拟）`, 'success');
+    toast(base
+      ? `已从「${base.name}」复制创建「${name}」，继承 ${base.skills.length} 个 Skill（演示环境）`
+      : `智能体「${name}」已创建（演示环境，本地模拟）`, 'success');
   };
+
+  /* AI 研发：审核通过 → 按生成方案发布（agent.yaml 解析结果落到智能体字段） */
+  const publishAi = () => {
+    const sp = buildAiSpec(aiReq);
+    const a: Agent = {
+      id: `ai-${Date.now()}`,
+      name: sp.name, short: sp.name.slice(0, 4), role: sp.role,
+      intro: `由「AI 研发」模式按需求起草（agent.yaml + 系统提示词 + ${sp.skills.length} 个 Skill 装配 + 6 项自检用例），经民警人工审核后发布。需求：「${aiReq.trim().slice(0, 30) || '—'}」`,
+      duties: sp.duties, category: sp.cat, status: 'idle', modelId: 'glm-5.3',
+      kbIds: sp.kbIds, toolIds: [], skills: sp.skills.map((s, i) => ({ skillId: s.id, enabled: true, priority: i + 1 })),
+      todayTasks: 0, totalTasks: 0, successRate: 0, avgDuration: '—', lastUsed: '—',
+      icon: Bot, gradient: '', published: false, version: 'v1.0',
+      versions: [{ version: 'v1.0', date: '2026-09-23', changes: 'AI 研发模式起草 · 人工审核发布', successRate: 0 }],
+    };
+    setExtraAgents((xs) => [a, ...xs]);
+    closeCreate();
+    setAiReq(''); setAiFile('agent.yaml');
+    setSel(a.id); setTab('overview');
+    toast(`「${sp.name}」已发布：AI 起草 · 人工审核 · 留痕可回滚（演示环境）`, 'success');
+  };
+
+  /* 快速登记 / 模板复制共用的表单字段 */
+  const formFields = (
+    <>
+      <label>智能体名称</label>
+      <input type="text" value={form.name} placeholder="例：商圈安保态势研判智能体" onChange={(e) => setForm({ ...form, name: e.target.value })} />
+      <label>业务分类</label>
+      <div className="agq-formchips">
+        {(Object.keys(AGENT_CATEGORY_LABEL) as AgentCategory[]).map((c) => (
+          <span key={c} className={form.cat === c ? 'on' : ''} onClick={() => setForm({ ...form, cat: c })}>{AGENT_CATEGORY_LABEL[c]}</span>
+        ))}
+      </div>
+      <label>基础模型</label>
+      <select value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })}>
+        <option value="glm-5.3">GLM-5.3（旗舰推理）</option>
+        <option value="glm-5.3-flash">GLM-5.3-Flash（高速）</option>
+        <option value="glm-4.7">GLM-4.7（均衡）</option>
+      </select>
+      <label>职责描述</label>
+      <textarea value={form.desc} placeholder="一句话描述该智能体负责什么…" onChange={(e) => setForm({ ...form, desc: e.target.value })} />
+    </>
+  );
 
   const badgeOf = (a: Agent) => (a.isMaster ? '总控' : a.published ? '内置' : '自定义');
   const builtinN = list.filter((a) => a.published || a.isMaster).length;
@@ -358,7 +536,7 @@ export default function AgentSquarePage() {
                 <div className="agq-prompt-bar">
                   <span>由角色 / 职责 / 能力清单确定性生成 · 演示 mock</span>
                   <button onClick={() => toast('系统提示词已复制（演示环境，仅模拟）', 'success')}><Copy size={11} />复制</button>
-                  <button onClick={() => toast('将在 Zcode 智能研发中打开提示词编辑器（演示）', 'info')}><Terminal size={11} />Zcode 编辑</button>
+                  <button onClick={() => toast('提示词由职责与能力字段确定性生成，调整装配后自动更新（演示）', 'info')}><Terminal size={11} />说明</button>
                 </div>
                 <pre className="agq-prompt">{selData.prompt}</pre>
               </>
@@ -433,32 +611,99 @@ export default function AgentSquarePage() {
         </aside>
       )}
 
-      {/* ═══ 创建智能体弹窗 ═══ */}
+      {/* ═══ 创建智能体弹窗（三档：快速登记 / 模板复制 / AI 研发） ═══ */}
       {createOpen && (
-        <div className="tqa-modal" onClick={() => setCreateOpen(false)}>
-          <div className="tqa-mbox agq-mbox" onClick={(e) => e.stopPropagation()}>
+        <div className="tqa-modal" onClick={closeCreate}>
+          <div className={`tqa-mbox agq-mbox${cm === 'ai' && aiPhase === 'review' ? ' wide' : ''}`} onClick={(e) => e.stopPropagation()}>
             <h3>创建智能体</h3>
-            <div className="ms">创建后进入本地草稿态，可再用 Zcode 编排技能与提示词（演示环境）</div>
-            <label>智能体名称</label>
-            <input type="text" value={form.name} placeholder="例：商圈安保态势研判智能体" onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            <label>业务分类</label>
-            <div className="agq-formchips">
-              {(Object.keys(AGENT_CATEGORY_LABEL) as AgentCategory[]).map((c) => (
-                <span key={c} className={form.cat === c ? 'on' : ''} onClick={() => setForm({ ...form, cat: c })}>{AGENT_CATEGORY_LABEL[c]}</span>
-              ))}
+            <div className="agq-cm-tabs">
+              <button className={cm === 'quick' ? 'on' : ''} onClick={() => setCm('quick')}>快速登记</button>
+              <button className={cm === 'tpl' ? 'on' : ''} onClick={() => setCm('tpl')}>模板复制</button>
+              <button className={cm === 'ai' ? 'on' : ''} onClick={() => { setCm('ai'); setAiPhase('input'); }}>AI 研发</button>
             </div>
-            <label>基础模型</label>
-            <select value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })}>
-              <option value="glm-5.3">GLM-5.3（旗舰推理）</option>
-              <option value="glm-5.3-flash">GLM-5.3-Flash（高速）</option>
-              <option value="glm-4.7">GLM-4.7（均衡）</option>
-            </select>
-            <label>职责描述</label>
-            <textarea value={form.desc} placeholder="一句话描述该智能体负责什么…" onChange={(e) => setForm({ ...form, desc: e.target.value })} />
-            <div className="tqa-mrow">
-              <button className="tqa-mcancel" onClick={() => setCreateOpen(false)}>取消</button>
-              <button className="tqa-mok" onClick={createAgent}>创建</button>
-            </div>
+
+            {cm === 'quick' && (
+              <>
+                <div className="ms">填表即建：创建后进入本地草稿态，可在详情抽屉继续装配 Skill 与提示词（演示环境）</div>
+                {formFields}
+                <div className="tqa-mrow">
+                  <button className="tqa-mcancel" onClick={closeCreate}>取消</button>
+                  <button className="tqa-mok" onClick={createAgent}>创建</button>
+                </div>
+              </>
+            )}
+
+            {cm === 'tpl' && (
+              <>
+                <div className="ms">从内置智能体复制配置（职责 / 工具 / Skill 装配一并继承），再按需修改名称与模型</div>
+                <div className="agq-tpl-list">
+                  {agents.filter((t) => !t.isMaster).slice(0, 6).map((t) => (
+                    <button key={t.id} className={`agq-tpl${tplSel?.id === t.id ? ' on' : ''}`} onClick={() => { setTplSel(t); setForm({ name: `${t.short}·副本`, cat: t.category, model: t.modelId, desc: t.role }); }}>
+                      <span className="agq-c-ic sm" style={{ background: CAT_TILE[t.category] }}><t.icon size={14} strokeWidth={1.9} /></span>
+                      <b>{t.name}</b>
+                      <i>{t.role}</i>
+                      <em>Skill {t.skills.length} · 工具 {t.toolIds.length} · {t.modelId}</em>
+                    </button>
+                  ))}
+                </div>
+                {formFields}
+                <div className="tqa-mrow">
+                  <button className="tqa-mcancel" onClick={closeCreate}>取消</button>
+                  <button className="tqa-mok" disabled={!tplSel} onClick={createAgent}>{tplSel ? `复制创建（继承 ${tplSel.skills.length} 个 Skill）` : '请先选择模板'}</button>
+                </div>
+              </>
+            )}
+
+            {cm === 'ai' && aiPhase === 'input' && (
+              <>
+                <div className="ms">用自然语言描述需求，AI 起草完整方案（agent.yaml + 系统提示词 + Skill 装配）→ 人工审核 → 发布（演示环境）</div>
+                <label>需求描述</label>
+                <textarea rows={4} value={aiReq} placeholder="例：识别同一地点或同一主体的重复报警，自动聚合成警情簇并输出专项分析报告" onChange={(e) => setAiReq(e.target.value)} />
+                <div className="agq-ai-hint">说明：agent.yaml 是声明式配置，由平台运行时解析；systemPrompt 指针指向的文件才是模型输入</div>
+                <div className="tqa-mrow">
+                  <button className="tqa-mcancel" onClick={closeCreate}>取消</button>
+                  <button className="tqa-mok" disabled={!aiReq.trim()} onClick={() => { setAiPhase('gen'); setAiStep(0); }}>开始生成</button>
+                </div>
+              </>
+            )}
+
+            {cm === 'ai' && aiPhase === 'gen' && (
+              <div className="agq-ai-steps">
+                {AI_STEPS.map((s, i) => (
+                  <div key={s} className={`agq-ai-step${i < aiStep ? ' done' : ''}${i === aiStep ? ' doing' : ''}`}>
+                    <i /><span>{s}</span>
+                  </div>
+                ))}
+                <div className="agq-ai-note">GLM-5.3 起草中 · 演示回放（本地模拟，不连接任何外部服务）</div>
+              </div>
+            )}
+
+            {cm === 'ai' && aiPhase === 'review' && (() => {
+              const sp = buildAiSpec(aiReq);
+              const files = aiFiles(sp);
+              const cur = files.find((f) => f.path === aiFile) ?? files[0];
+              return (
+                <>
+                  <div className="ms ok">方案已生成：{sp.name} · 装配 {sp.skills.length} 个 Skill · 自检 6/6 通过 —— 请人工审核后发布</div>
+                  <div className="agq-ai-files">
+                    <div className="agq-ftree">
+                      {files.map((f) => (
+                        <button key={f.path} className={cur.path === f.path ? 'on' : ''} onClick={() => setAiFile(f.path)}>
+                          {f.path.split('/').map((seg, i, arr) => (i === arr.length - 1 ? <span key={i}>{seg}</span> : <i key={i}>{seg}/</i>))}
+                        </button>
+                      ))}
+                      <div className="agq-ft-tip">文件树 × 预览<br />与 Skill 中心同范式</div>
+                    </div>
+                    <pre className="agq-fpre">{cur.code}</pre>
+                  </div>
+                  <div className="tqa-mrow">
+                    <button className="tqa-mcancel" onClick={() => setAiPhase('input')}>返回修改需求</button>
+                    <button className="tqa-mcancel" onClick={() => { setAiPhase('gen'); setAiStep(0); }}>重新生成</button>
+                    <button className="tqa-mok" onClick={publishAi}>审核通过并发布</button>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}

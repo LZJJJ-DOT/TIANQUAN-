@@ -8,7 +8,6 @@ export type PageKey =
   | 'skills'
   | 'datafusion'
   | 'multimodal'
-  | 'zcode'
   | 'knowledge'
   | 'evaluation'
   | 'models'

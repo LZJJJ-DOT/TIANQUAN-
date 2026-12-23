@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers,
-  Code2, Library, FlaskConical, Cpu, Settings,
+  Library, FlaskConical, Cpu, Settings,
 } from 'lucide-react';
 import type { PageKey, TaskRecord } from '../../types';
 import { useApp } from '../../store/AppContext';
@@ -36,7 +36,6 @@ const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof La
   {
     label: '运营管理',
     items: [
-      { key: 'zcode', name: 'Zcode 智能研发', icon: Code2 },
       { key: 'evaluation', name: '评测与进化', icon: FlaskConical },
       { key: 'models', name: '模型与工具', icon: Cpu },
       { key: 'admin', name: '系统管理', icon: Settings },

@@ -42,7 +42,6 @@ export const MODULE_BY_NAME: Array<[RegExp, PageKey]> = [
   [/Skill中心|技能中心/, 'skills'],
   [/数据融合|DFE/, 'datafusion'],
   [/多模态/, 'multimodal'],
-  [/Zcode|研发/, 'zcode'],
   [/知识库/, 'knowledge'],
   [/评测|进化/, 'evaluation'],
   [/模型与工具|模型中心/, 'models'],
@@ -112,7 +111,7 @@ export function executeSystemAction(action: SystemAction, ctx: BusContext): Acti
   switch (action.type) {
     case 'navigate_to': {
       const key = String(p.module ?? '') as PageKey;
-      const valid: PageKey[] = ['dashboard', 'tianquan', 'agents', 'skills', 'datafusion', 'multimodal', 'zcode', 'knowledge', 'evaluation', 'models', 'admin'];
+      const valid: PageKey[] = ['dashboard', 'tianquan', 'agents', 'skills', 'datafusion', 'multimodal', 'knowledge', 'evaluation', 'models', 'admin'];
       if (!valid.includes(key)) return done(false, `未知模块：${key}`);
       ctx.setPage(key);
       return done(true, `已打开${MODULE_LABEL[key]}`);
@@ -197,6 +196,6 @@ export function executeSystemAction(action: SystemAction, ctx: BusContext): Acti
 
 export const MODULE_LABEL: Record<PageKey, string> = {
   dashboard: '态势指挥大屏', tianquan: '天权助手', agents: '智能体广场',
-  skills: 'Skill 中心', datafusion: '数据融合中心', multimodal: '多模态中心', zcode: 'Zcode 智能研发',
+  skills: 'Skill 中心', datafusion: '数据融合中心', multimodal: '多模态中心',
   knowledge: '知识库', evaluation: '评测与进化', models: '模型与工具', admin: '系统管理',
 };

@@ -751,7 +751,7 @@ export function buildUserReplyMsgs(taskId: string, text: string, seq: number): S
   } else if (has('Agent', '智能体', '开发', '创建')) {
     master = {
       id: `${taskId}-ur${seq}-1`, from: 'agent', agentId: 'master', delay: 1200,
-      text: '识别到智能体开发需求。可前往「Zcode 智能研发」页面，或运行演示任务「开发新的公安智能体」查看 Zcode 如何一键生成并发布新智能体。',
+      text: '识别到智能体开发需求。可运行演示任务「开发新的公安智能体」查看 Zcode 如何一键生成并发布新智能体，或在智能体广场「创建智能体 · AI 研发」中体验。',
     };
   } else {
     master = {

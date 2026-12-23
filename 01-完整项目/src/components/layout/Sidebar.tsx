@@ -31,7 +31,6 @@ const NAV_GROUPS: { label: string; items: { key: PageKey; name: string; icon: ty
   {
     label: '运营管理',
     items: [
-      { key: 'zcode', name: 'Zcode 智能研发', icon: Code2, desc: '创建和迭代智能体' },
       { key: 'evaluation', name: '评测与进化', icon: FlaskConical, desc: '持续进化闭环' },
       { key: 'models', name: '模型与工具', icon: Cpu, desc: '模型与工具接入' },
       { key: 'admin', name: '系统管理', icon: Settings, desc: '用户/权限/日志' },
@@ -85,7 +84,6 @@ export default function Sidebar() {
       <div className="mx-3 mb-3 rounded-xl border border-primary-100 bg-gradient-to-br from-primary-50 to-white p-3">
         <div className="mb-1.5 text-[11px] font-semibold text-primary-700">平台核心理念</div>
         {[
-          ['Zcode', '创建和迭代智能体'],
           ['AutoClaw', '组织和协同智能体'],
           ['DFE', '让智能体理解数据'],
           ['Skill', '沉淀业务经验能力'],

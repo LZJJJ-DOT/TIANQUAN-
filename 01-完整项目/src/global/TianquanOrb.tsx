@@ -101,7 +101,7 @@ export default function TianquanOrb() {
   const omniReady = validateSpeechConfig(dashscopeConfig, { workspace: true, model: omniModel.modelId }) === null;
 
   const omniTools: OmniToolDef[] = [
-    { type: 'function', name: 'navigate_to', description: '打开指定模块页面', parameters: { type: 'object', properties: { module: { type: 'string', description: 'dashboard/command/tianquan/agents/skills/datafusion/multimodal/zcode/knowledge/evaluation/models/admin' } }, required: ['module'] } },
+    { type: 'function', name: 'navigate_to', description: '打开指定模块页面', parameters: { type: 'object', properties: { module: { type: 'string', description: 'dashboard/command/tianquan/agents/skills/datafusion/multimodal/knowledge/evaluation/models/admin' } }, required: ['module'] } },
     { type: 'function', name: 'open_agent', description: '打开指定智能体详情', parameters: { type: 'object', properties: { agentId: { type: 'string', description: '智能体ID或名称关键词' } }, required: ['agentId'] } },
     { type: 'function', name: 'open_task', description: '打开指定任务详情', parameters: { type: 'object', properties: { taskId: { type: 'string' } }, required: ['taskId'] } },
     { type: 'function', name: 'open_data_source', description: '打开数据源（如警情库）', parameters: { type: 'object', properties: { dataSourceId: { type: 'string' } }, required: ['dataSourceId'] } },
