@@ -9,6 +9,7 @@ import { TASKS_BASE } from '../../data/misc';
 import { loadFolders, folderSummary } from '../multimodal/caseFolders';
 import OrbCanvas from './OrbCanvas';
 import ChatMsg from './ChatMsg';
+import type { ProjectArtifact } from './cards';
 import ProcessPanel from './ProcessPanel';
 import GraphDrawer from './GraphDrawer';
 import { useAssistantShow } from './useAssistantShow';
@@ -55,6 +56,8 @@ export default function TianquanAssistantPage() {
   const [upOpen, setUpOpen] = useState(false);
   const [dosOpen, setDosOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
+  /* 产物查看器：工程卡「查看产物」打开（文件树 × 代码预览） */
+  const [art, setArt] = useState<(ProjectArtifact & { sel?: string }) | null>(null);
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [inp, setInp] = useState('');
@@ -189,7 +192,10 @@ export default function TianquanAssistantPage() {
                   key={m.key}
                   msg={m}
                   onConfirm={show.confirmChoice}
-                  onAction={(label) => toast(`${label}（演示环境，仅模拟）`, 'info')}
+                  onAction={(label, artf) => {
+                    if (artf) setArt({ ...artf, sel: artf.files[0].path });
+                    else toast(`${label}（演示环境，仅模拟）`, 'info');
+                  }}
                   onDemoMaterial={show.useDemoMaterial}
                 />
               ))}
@@ -271,6 +277,33 @@ export default function TianquanAssistantPage() {
           </div>
         </div>
       )}
+      {/* ═══ 产物查看器抽屉（工程卡「查看产物」） ═══ */}
+      <div className={`tqa-art-mask${art ? ' open' : ''}`} onClick={() => setArt(null)} />
+      {art && (() => {
+        const cur = art.files.find((f) => f.path === art.sel) ?? art.files[0];
+        return (
+          <aside className="tqa-art open">
+            <header className="tqa-art-hd">
+              <div className="tt">
+                <b>{art.title} · 产物查看器</b>
+                <i>{art.files.length} 个文件 · 文件树 × 预览 · 演示环境</i>
+              </div>
+              <button className="tqa-art-x" onClick={() => setArt(null)}>✕</button>
+            </header>
+            <div className="tqa-art-bd">
+              <div className="tqa-art-tree">
+                {art.files.map((f) => (
+                  <button key={f.path} className={cur.path === f.path ? 'on' : ''} onClick={() => setArt({ ...art, sel: f.path })}>
+                    <i className="lng">{f.lang}</i>
+                    {f.path.split('/').map((seg, i, arr) => (i === arr.length - 1 ? <span key={i}>{seg}</span> : <em key={i}>{seg}/</em>))}
+                  </button>
+                ))}
+              </div>
+              <pre className="tqa-art-pre">{cur.code}</pre>
+            </div>
+          </aside>
+        );
+      })()}
     </div>
   );
 }

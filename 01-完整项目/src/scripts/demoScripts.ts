@@ -651,6 +651,121 @@ function buildDemo5(): TaskScript {
   };
 }
 
+/* ================= Task 14：Zcode vibe-coding 接口开发（多文件工程卡 + 产物查看器） ================= */
+const T14_FILES = [
+  {
+    path: 'server/main.py', lang: 'py', done: true,
+    code: [
+      'from fastapi import FastAPI',
+      'from server.routers import alarm_stats',
+      '',
+      'app = FastAPI(title="警情统计服务", version="1.0.0")',
+      'app.include_router(alarm_stats.router)',
+    ].join('\n'),
+  },
+  {
+    path: 'server/routers/alarm_stats.py', lang: 'py', done: true,
+    code: [
+      'router = APIRouter(prefix="/api/v1")',
+      '',
+      '@router.get("/alarm-stats")',
+      'def alarm_stats(days: int = 30, district: str | None = None):',
+      '    """近 N 天警情统计：区县×类型聚合 + 环比。',
+      '    行级权限：query_service 按提问人 SSO 身份注入辖区过滤"""',
+      '    return query_service.aggregate(days, district)',
+    ].join('\n'),
+  },
+  {
+    path: 'server/services/query_service.py', lang: 'py', done: true,
+    code: [
+      'from dfe import query_dfe  # DFE 统一数据空间（语义层取数）',
+      '',
+      'SQL = """',
+      'SELECT district, bjlx_big AS type, COUNT(*) AS cnt',
+      'FROM dfe.alarm_view WHERE ts >= NOW() - :days',
+      'GROUP BY district, type ORDER BY cnt DESC',
+      '"""',
+      '',
+      'def aggregate(days, district):',
+      '    return query_dfe(SQL, params={"days": days}, row_filter=district)',
+    ].join('\n'),
+  },
+  {
+    path: 'tests/test_alarm_stats.py', lang: 'py', done: true,
+    code: [
+      '@pytest.mark.parametrize("days", [7, 30, 90])',
+      'def test_window(days): ...          # 3 用例：窗口合法性',
+      'def test_row_level_perm(): ...      # 行级权限注入（越权返回空）',
+      'def test_district_filter(): ...     # 辖区过滤',
+      'def test_schema_drift(): ...        # bjlx→bjlx_big 映射回归（黄金样本）',
+      'def test_empty_result(): ...       # 空结果约定',
+      'def test_error_handle(): ...       # 异常与降级',
+    ].join('\n'),
+  },
+  {
+    path: 'README.md', lang: 'md', done: true,
+    code: [
+      '# 警情统计接口',
+      '',
+      '`GET /api/v1/alarm-stats?days=30&district=海淀区`',
+      '- 聚合维度：区县 × 报警类型（大类）',
+      '- 环比：与上一等长窗口自动对比',
+      '- 权限：行级过滤随提问人（SSO 身份，谁问按谁的权限查）',
+      '- 数据源：DFE 统一数据空间（语义层，schema 变更自动重映射）',
+    ].join('\n'),
+  },
+];
+
+function buildTask14(): TaskScript {
+  const taskId = 'task-014';
+  const msgs: Msg[] = [
+    { from: 'user', delay: 600, text: '为业务系统开发一个「近 30 天警情统计」RESTful 接口：按区县和报警类型聚合、带环比，要求附带单元测试和接口文档。', progress: 2, phase: '任务创建', nodeStatus: { 'n-user': 'done', 'n-master': 'running' } },
+    { from: 'agent', agentId: 'master', delay: 1300, text: '收到任务。这是业务接口开发需求，我将邀请公安研发助手 Zcode 全程处理，我负责过程监督与交付审核。', progress: 8, phase: '任务理解' },
+    { from: 'system', systemIcon: 'join', delay: 700, text: '公安研发助手 Zcode 已加入群聊', progress: 10 },
+    { from: 'agent', agentId: 'zcode', delay: 1200, text: '需求解析完成：聚合口径（区县×大类）、环比窗口、行级权限（随提问人 SSO 身份注入）。取数不走直连库，统一走 DFE 语义层——schema 变更可自动重映射，接口无需改代码。规划工程结构（5 个文件）：', progress: 14, phase: '需求解析', nodeStatus: { 'n-zcode': 'running', 'n-decompose': 'done' }, decomposeStep: 1, taskStats: { total: 4, done: 0, running: 1, waiting: 0 }, cards: [{ kind: 'project', title: '警情统计接口 · 工程结构', status: '规划', files: T14_FILES.map((f) => ({ ...f, done: false })) } as CardSpec] },
+    { from: 'agent', agentId: 'zcode', delay: 1500, text: '核心路由已实现——统计逻辑与权限注入分离，便于测试：', progress: 40, phase: '编码实现', nodeStatus: { 'n-zcode': 'running' }, taskStats: { total: 4, done: 1, running: 1, waiting: 0 }, cards: [{ kind: 'code', title: '统计路由', filename: 'server/routers/alarm_stats.py', language: 'Python', code: T14_FILES[1].code } as CardSpec] },
+    { from: 'agent', agentId: 'zcode', delay: 1600, text: '全部 5 个文件生成完毕，单元测试 8/8 通过（含行级权限越权用例与 bjlx→bjlx_big 的 schema 回归用例）：', progress: 74, phase: '编码实现', nodeStatus: { 'n-zcode': 'done', 'n-verify': 'running' }, taskStats: { total: 4, done: 2, running: 1, waiting: 0 }, cards: [{ kind: 'project', title: '警情统计接口 · 工程产物', status: '已完成', files: T14_FILES, tests: { total: 8, passed: 8, note: 'pytest · 聚合/权限/schema 回归' }, artifact: true } as CardSpec] },
+    { from: 'agent', agentId: 'master', delay: 1400, text: '交付审核：代码 5 文件、单测 8/8、文档齐备；取数走 DFE 语义层，权限随人。接口代码+测试+文档已交付，可点击上方「查看产物」检视完整工程。', progress: 96, phase: '交付审核', nodeStatus: { 'n-verify': 'done', 'n-summary': 'done' }, taskStats: { total: 4, done: 4, running: 0, waiting: 0 }, cards: [{ kind: 'final', duration: '5分36秒', agentCount: 1, skillCount: 1, dataSourceCount: 1, docCount: 1, videoCount: 0 } as CardSpec] },
+    {
+      from: 'agent', agentId: 'master', delay: 900, text: '',
+      cards: [
+        {
+          kind: 'confirm', action: 'done',
+          text: '接口已交付并通过全部测试（8/8）。是否确认归档，并将接口文档同步至知识库？',
+          note: '确认后 README 进入文档知识库，供后续业务集成查阅；工程产物可随时在产物查看器中检视',
+        } as unknown as CardSpec,
+      ],
+      phase: '等待人工确认', waitForConfirm: true,
+    },
+  ];
+  return {
+    taskId,
+    userPrompt: '为业务系统开发一个「近 30 天警情统计」RESTful 接口（含测试与文档）。',
+    members: ['master', 'zcode'],
+    msgs: msgs.map((m, i) => ({ ...m, id: `${taskId}-m${i}` })),
+    flow: {
+      nodes: [
+        { id: 'n-user', label: '用户任务', sub: '刘工（研发）', x: 0, y: 0, kind: 'user' },
+        { id: 'n-master', label: '公安总控 Agent', sub: '过程监督 / 交付审核', x: 0, y: 130, kind: 'master' },
+        { id: 'n-decompose', label: '需求分析', sub: '接口开发流程', x: 0, y: 260, kind: 'phase' },
+        { id: 'n-zcode', label: 'Zcode 研发 Agent', sub: 'vibe-coding · 多文件工程', x: 0, y: 410, kind: 'agent' },
+        { id: 'n-verify', label: '单测与自检', sub: 'pytest 8/8 · 文档齐备', x: 0, y: 560, kind: 'phase' },
+        { id: 'n-summary', label: '交付就绪', sub: '代码 + 测试 + 文档', x: 0, y: 690, kind: 'master' },
+        { id: 'n-confirm', label: '人工确认归档', sub: '文档同步知识库', x: 0, y: 820, kind: 'confirm' },
+      ],
+      edges: [
+        { source: 'n-user', target: 'n-master' },
+        { source: 'n-master', target: 'n-decompose' },
+        { source: 'n-decompose', target: 'n-zcode' },
+        { source: 'n-zcode', target: 'n-verify' },
+        { source: 'n-verify', target: 'n-summary' },
+        { source: 'n-summary', target: 'n-confirm' },
+      ],
+    },
+    finalStats: { duration: '5分36秒', agentCount: 1, skillCount: 1, dataSourceCount: 1, docCount: 1, videoCount: 0 },
+  };
+}
+
 /* ================= 预置脚本注册表 ================= */
 const DEMO1 = () =>
   buildScript({
@@ -672,6 +787,7 @@ const PRESETS: Record<string, () => TaskScript> = {
     }),
   'task-demo4': buildDemo4,
   'task-demo5': buildDemo5,
+  'task-014': buildTask14,
 };
 
 export function getScriptForTask(task: TaskRecord): TaskScript {

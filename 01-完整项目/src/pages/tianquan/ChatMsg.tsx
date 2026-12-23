@@ -1,11 +1,11 @@
 import type { ShowMsg } from './useAssistantShow';
 import { agentMeta } from './useAssistantShow';
-import { CardBlock } from './cards';
+import { CardBlock, type ProjectArtifact } from './cards';
 
 interface Props {
   msg: ShowMsg;
   onConfirm: (ok: boolean) => void;
-  onAction: (label: string) => void;
+  onAction: (label: string, art?: ProjectArtifact) => void;
   onDemoMaterial: () => void;
 }
 

@@ -108,6 +108,13 @@ export interface Tool {
   calls: number;
   status: 'connected';
   boundSkillCount: number;
+  /** 工具定义（详情抽屉展示）：bash 型只有程序；schema 型 = JSON Schema + 程序 + 描述 */
+  def?: {
+    kind: 'bash' | 'schema';
+    description: string;
+    schema?: string;
+    program: string;
+  };
 }
 
 export interface ModelInfo {
@@ -241,6 +248,12 @@ export type CardSpec =
       source?: string;
     }
   | { kind: 'code'; title: string; filename: string; language: string; code: string }
+  | {
+      kind: 'project'; title: string; status: '规划' | '编码中' | '已完成';
+      files: { path: string; lang: string; code: string; done?: boolean }[];
+      tests?: { total: number; passed: number; note?: string };
+      artifact?: boolean;
+    }
   | { kind: 'agentDef'; name: string; desc: string; items: { label: string; value: string }[] }
   | { kind: 'statGrid'; title: string; stats: { label: string; value: string; icon?: string }[] };
 

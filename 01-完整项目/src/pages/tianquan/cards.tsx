@@ -186,7 +186,38 @@ function StatGridCard({ c }: { c: Extract<CardSpec, { kind: 'statGrid' }> }) {
   );
 }
 
-export function CardBlock({ card, onAction }: { card: CardSpec; onAction?: (label: string) => void }) {
+/* 产物文件（工程卡 → 产物查看器抽屉的载荷） */
+export interface ProjectArtifact { title: string; files: { path: string; lang: string; code: string }[] }
+
+/* vibe-coding 工程卡：文件树进度 + 单测结果；完成态可打开产物查看器 */
+function ProjectCard({ c, onAction }: { c: Extract<CardSpec, { kind: 'project' }>; onAction?: (label: string, art?: ProjectArtifact) => void }) {
+  return (
+    <Pcard>
+      <Head name={c.title} age={`工程产物 · ${c.status}`} />
+      <div className="pcfiles">
+        {c.files.map((f) => (
+          <div key={f.path} className={f.done === false ? 'todo' : ''}>
+            <span className="lng">{f.lang}</span>
+            <span className="pth">{f.path}</span>
+            {f.done === false ? <em>待生成</em> : <i>✓</i>}
+          </div>
+        ))}
+      </div>
+      {c.tests && (
+        <div className="pctests">
+          单元测试 <b>{c.tests.passed}/{c.tests.total}</b> 通过{c.tests.note ? <span className="n"> · {c.tests.note}</span> : null}
+        </div>
+      )}
+      {c.artifact && (
+        <button className="pcbtn" onClick={() => onAction?.('查看产物', { title: c.title, files: c.files })}>
+          查看产物（{c.files.length} 个文件 · 文件树 × 预览）
+        </button>
+      )}
+    </Pcard>
+  );
+}
+
+export function CardBlock({ card, onAction }: { card: CardSpec; onAction?: (label: string, art?: ProjectArtifact) => void }) {
   switch (card.kind) {
     case 'skill': return <SkillCard c={card} />;
     case 'dataQuery': return <DataQueryCard c={card} />;
@@ -197,6 +228,7 @@ export function CardBlock({ card, onAction }: { card: CardSpec; onAction?: (labe
     case 'final': return <FinalCard c={card} onAction={onAction} />;
     case 'chart': return <ChartCard c={card} />;
     case 'code': return <CodeCard c={card} />;
+    case 'project': return <ProjectCard c={card} onAction={onAction} />;
     case 'agentDef': return <AgentDefCard c={card} />;
     case 'statGrid': return <StatGridCard c={card} />;
     case 'confirm': return null; // 由 ChatMsg 渲染（带交互态）

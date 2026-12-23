@@ -91,8 +91,35 @@ const METRICS = [
   { label: '任务成功率', value: '96.8%', trend: '+1.2pp', up: true },
   { label: '人工确认率', value: '19%', trend: '-15pp / 8周', up: true },  /* 下降=越来越可信 */
   { label: 'Skill 周调用', value: '8,530', trend: '+9.4%', up: true },
-  { label: '黄金样本库', value: '1,286', trend: '+63 本周', up: true },
+  { label: '黄金样本库', value: '1,286', trend: '+63 本周', up: true, click: true },
 ];
+
+/* ── mock：黄金样本库（人工确认/修正沉淀 · 升版回归的确定性比对基准）── */
+interface GoldenSample {
+  id: string; kind: 'confirm' | 'correct' | 'schema'; from: string; time: string;
+  q: string; dossier?: string; out: string;
+  fix?: { label: string; from: string; to: string };
+  checks: string[]; history: string[]; retired?: boolean;
+}
+const SAMPLES: GoldenSample[] = [
+  { id: 'GS-0831', kind: 'correct', from: 'EV-0229', time: '09-17', q: '评估该重复报警主体的升级风险', dossier: 'A110108-hd-2026-0912 · 11 素材', out: '风险等级：高（夜间时段 + 同址三次纠纷，建议列管关注）', fix: { label: '风险等级', from: '中', to: '高' }, checks: ['法条引用 2/2 对库存在', 'SQL 可溯源（警情簇聚合）', '统计窗口 30 天'], history: ['v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0830', kind: 'schema', from: 'EV-0228', time: '09-17', q: '近 30 天四库联查：纠纷类警情趋势', out: '环比 -6.2%，聚集热点 2 处，均已下发核查', checks: ['SQL 8/8 可溯源', '字段映射 bjlx → bjlx_big∥bjlx_small（schema 变更后重验）', '统计窗口 30 天'], history: ['v1.2 ✓ 变更回归', 'v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0829', kind: 'correct', from: 'EV-0226', time: '09-15', q: '输出近 30 天全市警情趋势分析报告', out: '趋势平稳，周三/夜间双峰，两类纠纷上升', fix: { label: '环比口径', from: '未注明统计窗口', to: '环比（30 天 vs 前 30 天）' }, checks: ['图表数据 5/5 与库一致', '统计窗口已注明', '引用校验通过'], history: ['v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0828', kind: 'confirm', from: 'EV-0231', time: '09-18', q: '海淀某警情综合分析（材料+视频+历史）', dossier: 'A110105-cy-2026-0917 · 6 素材', out: '初步情况报告：事件时间线 + 三方证言互证', checks: ['时间轴 12 事件无遗漏', '视频证据 3 段对齐', '引用 6/6 校验通过'], history: ['v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0827', kind: 'confirm', from: 'EV-0230', time: '09-18', q: '分析某点位 3 段监控视频，识别聚集/快速移动事件', out: '事件时间轴：聚集 2 次、快速移动 1 次', checks: ['帧证据对齐 4/5（1 处待复核）', '引用校验通过'], history: ['v1.5 ✓ 现行'] },
+  { id: 'GS-0826', kind: 'confirm', from: 'EV-0227', time: '09-16', q: '噪声扰序处置的法规适用', out: '适用《治安管理处罚法》第 58 条及 2026 修订细则', checks: ['条文真实存在（对库校验）', '修订版本为最新', '条款适配无幻觉'], history: ['v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0825', kind: 'confirm', from: 'EV-0225', time: '09-14', q: '多模态联合分析：录音+流水+截图', dossier: 'A110000-fz-2026-0919 · 6 素材', out: '话术特征命中 3 类，账户流水异常 2 笔', checks: ['要素 7/7 齐全', '引用校验通过', 'SQL 可溯源'], history: ['v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0824', kind: 'confirm', from: 'EV-0224', time: '09-13', q: '执法办案规范条目适用查询', out: '规范条目 6 项，适用场景匹配', checks: ['条目对库校验 6/6', '版本为现行有效'], history: ['v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0823', kind: 'correct', from: 'EV-0223', time: '09-12', q: '电诈预警对象资金风险分级', out: '分级：高风险 1 名、中风险 2 名', fix: { label: '分级依据', from: '仅话术特征', to: '话术 + 账户流水异常（双因子）' }, checks: ['双因子判定可溯源', '引用校验通过'], history: ['v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0822', kind: 'confirm', from: 'EV-0222', time: '09-11', q: '重点区域人流聚集风险研判', out: '周末 19-21 时段风险上升，建议加派巡组', checks: ['数据源 3 处可溯源', '统计窗口 7 天'], history: ['v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0821', kind: 'schema', from: 'EV-0221', time: '09-10', q: '接处警数据周环比统计', out: '环比 +3.1%，纠纷类占比上升', checks: ['字段映射 cdsj→dtime（变更后重验）', 'SQL 可溯源'], history: ['v1.2 ✓ 变更回归', 'v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0820', kind: 'confirm', from: 'EV-0220', time: '09-08', q: '旧口径（90 天）趋势复盘', out: '—', checks: ['业务口径已切换为 30 天'], history: ['v1.3 ✓', 'v1.4 ✓'], retired: true },
+];
+const KIND_META: Record<GoldenSample['kind'], { label: string; cls: string }> = {
+  confirm: { label: '确认样本', cls: 'ok' },
+  correct: { label: '驳回修正', cls: 'fix' },
+  schema: { label: 'Schema 变更', cls: 'sch' },
+};
 
 const TYPE_ICON: Record<Proposal['type'], typeof Lightbulb> = { skill: Workflow, prompt: FileCheck2, kb: Library };
 const TYPE_LABEL: Record<Proposal['type'], string> = { skill: 'Skill 装配', prompt: '提示词', kb: '知识库' };
@@ -103,14 +130,21 @@ export default function EvaluationPage() {
   useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
 
   const [sel, setSel] = useState<EvalReport | null>(null);
-  const [tab, setTab] = useState<'detail' | 'proposals'>('detail');
+  const [tab, setTab] = useState<'detail' | 'proposals' | 'samples'>('detail');
   const [proposals, setProposals] = useState<Proposal[]>(PROPOSALS);
+  const [samples, setSamples] = useState<GoldenSample[]>(SAMPLES);
+  const [samp, setSamp] = useState<GoldenSample | null>(null);
+  const [sampTab, setSampTab] = useState<'all' | GoldenSample['kind'] | 'retired'>('all');
 
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && sel) setSel(null); };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (samp) setSamp(null);
+      else if (sel) setSel(null);
+    };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
-  }, [sel]);
+  }, [sel, samp]);
 
   const decide = (p: Proposal, ok: boolean) => {
     setProposals((ps) => ps.map((x) => (x.id === p.id
@@ -120,6 +154,15 @@ export default function EvaluationPage() {
   };
   const gotoSkills = () => { window.location.hash = '#/skills'; setPage('skills'); };
   const pending = proposals.filter((p) => p.status === '待审批');
+
+  /* 黄金样本：停用/恢复（口径治理，不再参与回归） */
+  const retireSample = (s: GoldenSample) => {
+    const next = { ...s, retired: !s.retired };
+    setSamples((xs) => xs.map((x) => (x.id === s.id ? next : x)));
+    setSamp(next);
+    toast(s.retired ? `样本 ${s.id} 已恢复参与回归` : `样本 ${s.id} 已停用（口径过时，不再参与回归）`, 'info');
+  };
+  const sampList = samples.filter((s) => (sampTab === 'all' ? true : sampTab === 'retired' ? s.retired : !s.retired && s.kind === sampTab));
 
   return (
     <div className="tqa-root ev-root" data-theme={theme}>
@@ -161,10 +204,16 @@ export default function EvaluationPage() {
           <span className="cnt">评测报告 {REPORTS.length} · 待审批提案 {pending.length}</span>
         </div>
 
-        {/* 平台指标带 */}
+        {/* 平台指标带（黄金样本库卡片可点开样本抽屉） */}
         <div className="ev-metrics">
           {METRICS.map((m) => (
-            <div key={m.label} className="ev-metric">
+            <div
+              key={m.label}
+              className="ev-metric"
+              style={m.click ? { cursor: 'pointer' } : undefined}
+              title={m.click ? '打开黄金样本库' : undefined}
+              onClick={m.click ? () => setSamp(samples[0]) : undefined}
+            >
               <i>{m.label}</i>
               <b>{m.value}</b>
               <span className={m.up ? 'up' : 'down'}>{m.trend}</span>
@@ -194,7 +243,12 @@ export default function EvaluationPage() {
             <span className="dfe-pipe-link" style={{ animationDelay: `${PIPE_NODES.length * 90 + 60}ms` }}>
               <i className="pl" style={{ animationDelay: `${PIPE_NODES.length * 0.4}s` }} />
             </span>
-            <span className="dfe-pipe-endpoint dst" style={{ animationDelay: `${PIPE_NODES.length * 90 + 120}ms` }}>黄金样本库</span>
+            <span
+              className="dfe-pipe-endpoint dst"
+              title="打开黄金样本库"
+              onClick={() => setSamp(samples[0])}
+              style={{ animationDelay: `${PIPE_NODES.length * 90 + 120}ms`, cursor: 'pointer' }}
+            >黄金样本库</span>
           </div>
           <div className="dfe-pipe-note">三层评测：人工反馈=真值 · 硬指标=程序校验（引用对库/SQL 可溯源）· AI 抽检=预警不入真值；优化由 AI 起草、民警审批、留痕可回滚</div>
         </div>
@@ -289,6 +343,9 @@ export default function EvaluationPage() {
             <button className={`ev-tab${tab === 'proposals' ? ' on' : ''}`} onClick={() => setTab('proposals')}>
               关联提案（{proposals.filter((p) => p.reportId === sel.id).length}）
             </button>
+            <button className={`ev-tab${tab === 'samples' ? ' on' : ''}`} onClick={() => setTab('samples')}>
+              沉淀样本（{samples.filter((s) => s.from === sel.id).length}）
+            </button>
           </nav>
 
           {tab === 'detail' ? (
@@ -311,7 +368,7 @@ export default function EvaluationPage() {
                 <i>评测智能体抽样质检：结论只作预警进复核队列，不直接改评价、不触发改动</i>
               </div>
             </div>
-          ) : (
+          ) : tab === 'proposals' ? (
             <div className="ev-d-bd">
               {proposals.filter((p) => p.reportId === sel.id).map((p) => (
                 <div key={p.id} className="ev-prop in-drawer">
@@ -326,9 +383,78 @@ export default function EvaluationPage() {
                 <div className="ev-none">本报告暂未触发优化提案（指标均在阈值内）</div>
               )}
             </div>
+          ) : (
+            <div className="ev-d-bd">
+              {samples.filter((s) => s.from === sel.id).map((s) => (
+                <button key={s.id} className="ev-samp-row" onClick={() => setSamp(s)} title="打开黄金样本库查看详情">
+                  <i className={`kb ${KIND_META[s.kind].cls}`}>{KIND_META[s.kind].label}</i>
+                  <b>{s.id}</b>
+                  <span>{s.q}</span>
+                  <em>{s.checks.length} 校验点{s.retired ? ' · 已停用' : ''}</em>
+                </button>
+              ))}
+              {samples.filter((s) => s.from === sel.id).length === 0 && (
+                <div className="ev-none">该任务人工确认后将沉淀为黄金样本（演示数据未覆盖此报告）</div>
+              )}
+            </div>
           )}
         </aside>
       )}
+
+      {/* ═══ 黄金样本库抽屉（指标卡 / 管线端点 / 报告沉淀样本 三入口） ═══ */}
+      <div className={`ev-mask top${samp ? ' open' : ''}`} onClick={() => setSamp(null)} />
+      <aside className={`ev-samp${samp ? ' open' : ''}`}>
+        <header className="ev-samp-hd">
+          <div className="tt">
+            <b>黄金样本库 · {samples.filter((s) => !s.retired).length} 条有效 / 1,286 累计</b>
+            <i>人工确认与修正沉淀 · 升版回归确定性比对 · 回归通过率 99.2%</i>
+          </div>
+          <button className="ev-x" onClick={() => setSamp(null)}><X size={15} /></button>
+        </header>
+        <div className="ev-samp-filters">
+          {([['all', '全部'], ['confirm', '确认样本'], ['correct', '驳回修正'], ['schema', 'Schema 变更'], ['retired', '已停用']] as const).map(([k, l]) => (
+            <button key={k} className={sampTab === k ? 'on' : ''} onClick={() => setSampTab(k)}>{l}</button>
+          ))}
+        </div>
+        <div className="ev-samp-bd">
+          <div className="ev-samp-list">
+            {sampList.map((s) => (
+              <button key={s.id} className={`${samp?.id === s.id ? 'on' : ''}${s.retired ? ' retired' : ''}`} onClick={() => setSamp(s)}>
+                <b>{s.id}<i className={`kb ${KIND_META[s.kind].cls}`}>{KIND_META[s.kind].label}</i></b>
+                <span>{s.q}</span>
+                <em>{s.from} · {s.time}</em>
+              </button>
+            ))}
+            {sampList.length === 0 && <div className="ev-samp-none">该类型暂无样本</div>}
+          </div>
+          <div className="ev-samp-detail">
+            {samp ? (
+              <>
+                <h6>① 输入快照</h6>
+                <p className="q">{samp.q}</p>
+                {samp.dossier && <p className="dos">🗂 {samp.dossier}（存指纹不存全文）</p>}
+                <h6>② 验收输出{samp.fix ? '（含人工修正）' : ''}</h6>
+                <p className="q">{samp.out}</p>
+                {samp.fix && (
+                  <div className="ev-diff">
+                    <span className="dl">{samp.fix.label}：{samp.fix.from}</span>
+                    <span className="ins">{samp.fix.label}：{samp.fix.to} ← 民警修正</span>
+                  </div>
+                )}
+                <h6>③ 校验点（回归判据 · 确定性比对，不靠模型打分）</h6>
+                <ul className="ev-checks">{samp.checks.map((c) => <li key={c}>✓ {c}</li>)}</ul>
+                <h6>④ 回归履历（每次升版重放）</h6>
+                <div className="ev-hist">{samp.history.map((h) => <span key={h}>{h}</span>)}</div>
+                <div className="ev-samp-ops">
+                  <button className={samp.retired ? '' : 'warn'} onClick={() => retireSample(samp)}>
+                    {samp.retired ? '恢复参与回归' : '停用（口径过时）'}
+                  </button>
+                </div>
+              </>
+            ) : <div className="ev-samp-none">选择左侧样本查看详情</div>}
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

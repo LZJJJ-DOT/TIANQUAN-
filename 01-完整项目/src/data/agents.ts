@@ -114,7 +114,7 @@ export const AGENTS_BASE: Agent[] = [
     duties: ['图片理解与 OCR', '音频转写（ASR）', '视频抽帧与理解', '音视频时间对齐联合分析', '多模态事件摘要'],
     category: 'multimodal',
     status: 'idle',
-    modelId: 'glm-5.3v',
+    modelId: 'glm-5.4',
     kbIds: [],
     toolIds: ['t-video', 't-asr', 't-ocr'],
     skills: [
@@ -132,7 +132,7 @@ export const AGENTS_BASE: Agent[] = [
     version: 'v1.5',
     versions: [
       { version: 'V1.0', date: '2026-04-25', changes: '图片与音频基础理解', successRate: 85.0 },
-      { version: 'V1.5', date: '2026-08-06', changes: '升级 GLM-5.3V，新增音视频联合分析', successRate: 94.2 },
+      { version: 'V1.5', date: '2026-08-06', changes: '升级 GLM-5.4，新增音视频联合分析', successRate: 94.2 },
     ],
   },
   {
@@ -144,7 +144,7 @@ export const AGENTS_BASE: Agent[] = [
     duties: ['视频关键帧提取', '事件时间线生成', '区域事件识别', '人群事件分析', '目标事件跟踪', '多视频时间线对齐', '视频摘要'],
     category: 'multimodal',
     status: 'online',
-    modelId: 'glm-5.3v',
+    modelId: 'glm-5.4',
     kbIds: [],
     toolIds: ['t-video', 't-gis'],
     skills: [

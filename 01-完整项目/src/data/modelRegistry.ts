@@ -3,7 +3,7 @@ import type { ModelRole } from '../types';
 /**
  * 天权助手模型组预设（Provider: 智谱AI zhipu）
  * —— 提前定义模型与角色，用户只负责在模型与工具中心配置一次 API Key。
- * defaultModelId 为 null 表示继承系统默认（演示环境为 GLM-5.3 / GLM-5.3V）。
+ * defaultModelId 为 null 表示继承系统默认（演示环境为 GLM-5.3 / GLM-5.4）。
  */
 export interface ModelPresetDef {
   role: ModelRole;
@@ -63,7 +63,7 @@ export const TIANQUAN_MODEL_GROUP: ModelPresetDef[] = [
     ability: 'Multimodal · 图 / 视频 / 文档',
     bindTarget: '多模态 Agent / 视频 Agent',
     defaultEnabled: true,
-    note: '默认绑定系统多模态模型（GLM-5.3V）',
+    note: '默认绑定系统多模态模型（GLM-5.4）',
   },
   {
     role: 'realtime_voice',
@@ -80,4 +80,4 @@ export const TIANQUAN_MODEL_GROUP: ModelPresetDef[] = [
 /** 系统默认模型（GLM-5.3 主力 / GLM-5.3-Flash 高速） */
 export const SYSTEM_DEFAULT_LLM = { modelId: 'glm-5.3', displayName: 'GLM-5.3' };
 export const SYSTEM_FAST_LLM = { modelId: 'glm-5.3-flash', displayName: 'GLM-5.3-Flash' };
-export const SYSTEM_DEFAULT_VISION = { modelId: 'glm-5.3v', displayName: 'GLM-5.3V' };
+export const SYSTEM_DEFAULT_VISION = { modelId: 'glm-5.4', displayName: 'GLM-5.4' };

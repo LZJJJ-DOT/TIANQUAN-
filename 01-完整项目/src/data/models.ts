@@ -24,8 +24,8 @@ export const MODELS: ModelInfo[] = [
     trend: [12, 16, 15, 22, 28, 26, 34, 40, 38, 46, 52, 60],
   },
   {
-    id: 'glm-5.3v',
-    name: 'GLM-5.3V',
+    id: 'glm-5.4',
+    name: 'GLM-5.4',
     type: '多模态大模型',
     desc: '图文音视频多模态理解模型，支撑多模态研判与视频事件分析',
     contextLen: '64K',

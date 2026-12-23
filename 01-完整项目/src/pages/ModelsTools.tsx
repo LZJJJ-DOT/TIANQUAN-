@@ -8,11 +8,27 @@ import { testZhipu, ZHIPU_CHAT_MODELS } from '../llm/zhipuClient';
 import { MicRecorder } from '../llm/speechClient';
 import { QwenAsrRealtimeAdapter, QwenTtsRealtimeAdapter, qwenWsHandshake, validateSpeechConfig, friendlySpeechError, PcmAudioPlayer, type DashScopeCfg } from '../llm/qwenRealtime';
 import { TIANQUAN_MODEL_GROUP } from '../data/modelRegistry';
-import type { ModelRole } from '../types';
+import type { ModelRole, Tool } from '../types';
 
 const LLM_ROLES: ModelRole[] = ['orchestrator', 'agent_default', 'multimodal'];
 /** 可真实调用的角色：LLM（智谱）+ 语音五卡（千问/百炼） */
 const REAL_ROLES: ModelRole[] = [...LLM_ROLES, 'speech_recognition_realtime', 'speech_synthesis_realtime', 'realtime_voice'];
+
+/** 12 个演示案例的调用回放（mock；真实调用仍实时写入 modelLogs 并置顶） */
+const MOCK_LOGS = [
+  { id: 'req-7f21a0', time: '09:41', model: 'GLM-5.3', module: '海淀某警情综合分析', status: '成功', durationMs: 8420, tokens: 12840, note: '总控拆解 + 时间线生成' },
+  { id: 'req-7f19c3', time: '09:36', model: 'GLM-5.4', module: '视频事件分析', status: '成功', durationMs: 15620, tokens: 18930, note: '视频抽帧 + 事件检测' },
+  { id: 'req-7f188e', time: '09:32', model: 'GLM-5.4', module: '多模态材料联合分析', status: '成功', durationMs: 13870, tokens: 14020, note: '图/音/视联合研判' },
+  { id: 'req-7f1742', time: '09:27', model: 'GLM-5.3', module: '开发警情统计接口', status: '成功', durationMs: 10420, tokens: 15330, note: 'vibe-coding + 单测 8/8' },
+  { id: 'req-7f16b8', time: '09:22', model: 'GLM-5.3', module: '开发新的公安智能体', status: '成功', durationMs: 11240, tokens: 16420, note: 'agent.yaml 起草 + 审核' },
+  { id: 'req-7f15d1', time: '09:18', model: 'GLM-5.3-Flash', module: '跨数据库信息查询', status: '成功', durationMs: 1980, tokens: 4210, note: '四库联查 SQL×8' },
+  { id: 'req-7f14a6', time: '09:12', model: 'GLM-5.4', module: '某盗窃案材料梳理', status: '成功', durationMs: 9310, tokens: 11240, note: '18 份材料 OCR + 关系抽取' },
+  { id: 'req-7f1392', time: '09:07', model: 'GLM-5.3-Flash', module: '某辖区重复来电研判', status: '成功', durationMs: 1210, tokens: 3640, note: '警情簇聚合' },
+  { id: 'req-7f12fd', time: '09:02', model: 'GLM-5.3', module: '案件综合报告生成', status: '成功', durationMs: 7480, tokens: 10960, note: '文书渲染 + 引用校验' },
+  { id: 'req-7f11c0', time: '08:56', model: 'GLM-5.3-Flash', module: '知识库智能问答', status: '成功', durationMs: 640, tokens: 2380, note: '条文对库校验' },
+  { id: 'req-7f10ab', time: '08:49', model: 'GLM-5.3-Flash', module: '近30天警情趋势分析', status: '成功', durationMs: 2310, tokens: 5320, note: '趋势 + 异常波动' },
+  { id: 'req-7f0f3e', time: '08:43', model: 'GLM-5.3-Flash', module: '执法规范查询', status: '成功', durationMs: 520, tokens: 1980, note: '规范条目命中' },
+] as const;
 
 export default function ModelsTools() {
   const {
@@ -27,6 +43,7 @@ export default function ModelsTools() {
   const asrRecRef = useRef<MicRecorder | null>(null);
   const asrRoleRef = useRef<ModelRole | null>(null);
   const [dsDraft, setDsDraft] = useState({ apiKey: dashscopeConfig.apiKey, workspaceId: dashscopeConfig.workspaceId, region: dashscopeConfig.region, enabled: dashscopeConfig.enabled });
+  const [toolSel, setToolSel] = useState<Tool | null>(null);
 
   /** 千问语音统一配置读取（含前端校验，避免浪费 API 调用） */
   const dsCfg = (): DashScopeCfg | null => {
@@ -412,13 +429,13 @@ export default function ModelsTools() {
                     </button>
                     {isLLM && (
                       <select
-                        value={ZHIPU_CHAT_MODELS.includes(m.modelId) || m.modelId === 'glm-5.3v' ? m.modelId : ''}
+                        value={ZHIPU_CHAT_MODELS.includes(m.modelId) || m.modelId === 'glm-5.4' ? m.modelId : ''}
                         onChange={(e) => e.target.value && setRoleBinding(preset.role, { modelId: e.target.value, displayName: e.target.value })}
                         className="rounded-md border border-slate-200 bg-white px-1.5 py-1 font-mono text-[10px] text-primary-700 outline-none"
                         title="更换绑定模型"
                       >
                         <option value="">{m.modelId}</option>
-                        {(preset.role === 'multimodal' ? [...ZHIPU_CHAT_MODELS, 'glm-5.3v'] : ZHIPU_CHAT_MODELS).map((id) => (
+                        {(preset.role === 'multimodal' ? [...ZHIPU_CHAT_MODELS, 'glm-5.4'] : ZHIPU_CHAT_MODELS).map((id) => (
                           <option key={id} value={id}>{id}</option>
                         ))}
                       </select>
@@ -492,49 +509,56 @@ export default function ModelsTools() {
               </span>
               <div>
                 <h2 className="text-[15px] font-bold text-slate-800">模型调用日志</h2>
-                <p className="text-[11.5px] text-slate-400">真实调用与测试记录 · 不保存 API Key / 鉴权 / 敏感数据（最多保留 60 条）</p>
+                <p className="text-[11.5px] text-slate-400">真实调用留痕置顶 + 12 个演示案例回放 · 不保存 API Key / 鉴权 / 敏感数据</p>
               </div>
             </div>
             {modelLogs.length > 0 && (
-              <button onClick={clearModelLogs} className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-500 hover:bg-slate-50">清空</button>
+              <button onClick={clearModelLogs} className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-500 hover:bg-slate-50">清空真实日志</button>
             )}
           </div>
-          {modelLogs.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-6 text-center text-[12px] text-slate-400">
-              暂无调用记录——配置 API 并关闭演示开关后，天权助手 / 知识库的真实调用将在此留痕
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-[12px]">
-                <thead>
-                  <tr className="border-b border-slate-100 text-[11px] text-slate-400">
-                    <th className="pb-2 pr-3 font-medium">时间</th>
-                    <th className="pb-2 pr-3 font-medium">模型</th>
-                    <th className="pb-2 pr-3 font-medium">业务模块</th>
-                    <th className="pb-2 pr-3 font-medium">请求 ID</th>
-                    <th className="pb-2 pr-3 font-medium">状态</th>
-                    <th className="pb-2 pr-3 font-medium">耗时</th>
-                    <th className="pb-2 font-medium">Token / 备注</th>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-[12px]">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] text-slate-400">
+                  <th className="pb-2 pr-3 font-medium">时间</th>
+                  <th className="pb-2 pr-3 font-medium">模型</th>
+                  <th className="pb-2 pr-3 font-medium">业务模块</th>
+                  <th className="pb-2 pr-3 font-medium">请求 ID</th>
+                  <th className="pb-2 pr-3 font-medium">状态</th>
+                  <th className="pb-2 pr-3 font-medium">耗时</th>
+                  <th className="pb-2 font-medium">Token / 备注</th>
+                </tr>
+              </thead>
+              <tbody>
+                {modelLogs.slice(0, 12).map((l) => (
+                  <tr key={l.id} className="border-b border-slate-50">
+                    <td className="py-1.5 pr-3 font-mono text-slate-400">{l.time}</td>
+                    <td className="py-1.5 pr-3 font-medium text-slate-700">{l.model}</td>
+                    <td className="py-1.5 pr-3 text-slate-500">{l.module}</td>
+                    <td className="py-1.5 pr-3 font-mono text-slate-400">{l.id}</td>
+                    <td className="py-1.5 pr-3">
+                      <StatusBadge tone={l.status === '成功' ? 'green' : 'red'}>{l.status}</StatusBadge>
+                    </td>
+                    <td className="py-1.5 pr-3 tabular-nums text-slate-500">{l.durationMs}ms</td>
+                    <td className="py-1.5 text-slate-400">{l.tokens ? `${l.tokens} tokens` : l.note ?? '—'}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {modelLogs.slice(0, 12).map((l) => (
-                    <tr key={l.id} className="border-b border-slate-50">
-                      <td className="py-1.5 pr-3 font-mono text-slate-400">{l.time}</td>
-                      <td className="py-1.5 pr-3 font-medium text-slate-700">{l.model}</td>
-                      <td className="py-1.5 pr-3 text-slate-500">{l.module}</td>
-                      <td className="py-1.5 pr-3 font-mono text-slate-400">{l.id}</td>
-                      <td className="py-1.5 pr-3">
-                        <StatusBadge tone={l.status === '成功' ? 'green' : 'red'}>{l.status}</StatusBadge>
-                      </td>
-                      <td className="py-1.5 pr-3 tabular-nums text-slate-500">{l.durationMs}ms</td>
-                      <td className="py-1.5 text-slate-400">{l.tokens ? `${l.tokens} tokens` : l.note ?? '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                ))}
+                {MOCK_LOGS.map((l) => (
+                  <tr key={l.id} className="border-b border-slate-50 bg-slate-50/40">
+                    <td className="py-1.5 pr-3 font-mono text-slate-400">回放 {l.time}</td>
+                    <td className="py-1.5 pr-3 font-medium text-slate-700">{l.model}</td>
+                    <td className="py-1.5 pr-3 text-slate-500">{l.module}</td>
+                    <td className="py-1.5 pr-3 font-mono text-slate-400">{l.id}</td>
+                    <td className="py-1.5 pr-3">
+                      <StatusBadge tone="green">{l.status}</StatusBadge>
+                    </td>
+                    <td className="py-1.5 pr-3 tabular-nums text-slate-500">{l.durationMs}ms</td>
+                    <td className="py-1.5 text-slate-400">{l.tokens} tokens · {l.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* 模型 */}
@@ -609,7 +633,7 @@ export default function ModelsTools() {
                   }}
                   className="shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[11.5px] font-medium text-primary-700 outline-none"
                 >
-                  {MODELS.filter((m) => ['glm-5.3', 'glm-5.3-flash', 'glm-5.3v'].includes(m.id)).map((m) => (
+                  {MODELS.filter((m) => ['glm-5.3', 'glm-5.3-flash', 'glm-5.4'].includes(m.id)).map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
                   ))}
                 </select>
@@ -627,7 +651,7 @@ export default function ModelsTools() {
               </span>
               <div>
                 <h2 className="text-[15px] font-bold text-slate-800">工具中心</h2>
-                <p className="text-[11.5px] text-slate-400">{TOOLS.length} 个预置工具 · 状态全部 Connected（模拟）</p>
+                <p className="text-[11.5px] text-slate-400">{TOOLS.length} 个预置工具 · 与智能体广场装配同源 · 点击卡片查看定义（Schema + 程序 + 描述）</p>
               </div>
             </div>
             <button
@@ -639,7 +663,12 @@ export default function ModelsTools() {
           </div>
           <div className="grid grid-cols-5 gap-3">
             {TOOLS.map((t) => (
-              <div key={t.id} className="card card-hover border-slate-200 p-3.5">
+              <div
+                key={t.id}
+                className="card card-hover cursor-pointer border-slate-200 p-3.5 hover:ring-1 hover:ring-emerald-200"
+                onClick={() => setToolSel(t)}
+                title="查看工具定义（描述 / Schema / 程序）"
+              >
                 <div className="flex items-start justify-between">
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                     <Wrench size={16} />
@@ -662,6 +691,60 @@ export default function ModelsTools() {
             ))}
           </div>
         </div>
+
+        {/* 工具定义详情抽屉（Schema + 程序 + 描述） */}
+        {toolSel && toolSel.def && (
+          <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-[2px]" onClick={() => setToolSel(null)}>
+            <aside
+              className="absolute bottom-0 right-0 top-0 flex w-[560px] max-w-[92vw] animate-page-in flex-col bg-white shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><Wrench size={18} /></span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[15px] font-bold text-slate-800">{toolSel.name}</span>
+                    <StatusBadge tone="green" dot>Connected</StatusBadge>
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10.5px] text-slate-400">
+                    {toolSel.id} · {toolSel.def.kind === 'bash' ? 'Bash 工具（沙箱脚本）' : 'Schema + 程序 + 描述'}
+                  </div>
+                </div>
+                <button onClick={() => setToolSel(null)} className="rounded-lg border border-slate-200 px-2 py-1 text-[12px] text-slate-500 hover:bg-slate-50">✕</button>
+              </div>
+              <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+                <section>
+                  <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400">描述 · DESCRIPTION</div>
+                  <p className="rounded-xl bg-slate-50 p-3 text-[12px] leading-5 text-slate-600">{toolSel.def.description}</p>
+                </section>
+                {toolSel.def.schema && (
+                  <section>
+                    <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400">SCHEMA · JSON SCHEMA</div>
+                    <pre className="overflow-auto rounded-xl bg-slate-900 p-3 font-mono text-[10.5px] leading-5 text-slate-100">{toolSel.def.schema}</pre>
+                  </section>
+                )}
+                <section>
+                  <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400">PROGRAM · {toolSel.def.kind === 'bash' ? 'BASH' : 'PYTHON'}</div>
+                  <pre className="overflow-auto rounded-xl bg-slate-900 p-3 font-mono text-[10.5px] leading-5 text-slate-100">{toolSel.def.program}</pre>
+                </section>
+                <section className="grid grid-cols-3 gap-2 pb-2">
+                  <div className="rounded-xl border border-slate-100 p-3 text-center">
+                    <div className="text-[16px] font-bold tabular-nums text-slate-800">{toolSel.calls.toLocaleString()}</div>
+                    <div className="mt-0.5 text-[10.5px] text-slate-400">累计调用</div>
+                  </div>
+                  <div className="rounded-xl border border-slate-100 p-3 text-center">
+                    <div className="text-[16px] font-bold tabular-nums text-slate-800">{toolSel.boundSkillCount}</div>
+                    <div className="mt-0.5 text-[10.5px] text-slate-400">绑定 Skill</div>
+                  </div>
+                  <div className="rounded-xl border border-slate-100 p-3 text-center">
+                    <div className="text-[16px] font-bold tabular-nums text-slate-800">{agents.filter((a) => a.toolIds.includes(toolSel.id)).length}</div>
+                    <div className="mt-0.5 text-[10.5px] text-slate-400">装配智能体</div>
+                  </div>
+                </section>
+              </div>
+            </aside>
+          </div>
+        )}
       </div>
     </div>
   );

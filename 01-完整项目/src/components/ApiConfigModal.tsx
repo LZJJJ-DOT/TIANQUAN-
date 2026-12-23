@@ -185,7 +185,7 @@ export default function ApiConfigModal() {
                 <input
                   value={draft.chatModel}
                   onChange={(e) => setDraft((d) => ({ ...d, chatModel: e.target.value }))}
-                  placeholder="模型 ID，如 glm-5.3v"
+                  placeholder="模型 ID，如 glm-5.4"
                   className="inp w-44 py-1.5 font-mono text-[11.5px]"
                 />
               )}

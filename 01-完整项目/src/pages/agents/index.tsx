@@ -117,7 +117,7 @@ function pickSkillsFor(req: string): Skill[] {
   return (hit.length >= 2 ? hit : [...hit, ...SKILLS.filter((s) => !hit.includes(s))]).slice(0, 2);
 }
 
-interface AiSpec { name: string; role: string; cat: AgentCategory; duties: string[]; skills: Skill[]; kbIds: string[]; }
+interface AiSpec { name: string; role: string; cat: AgentCategory; duties: string[]; skills: Skill[]; kbIds: string[]; toolIds: string[]; }
 function buildAiSpec(req: string): AiSpec {
   const r = req.trim();
   const cat: AgentCategory = /视频|图像|照片|录音|话术/.test(r) ? 'multimodal'
@@ -129,6 +129,11 @@ function buildAiSpec(req: string): AiSpec {
     : /趋势|统计/.test(r) ? '警情趋势分析智能体'
     : /诈骗|电诈/.test(r) ? '电诈预警研判智能体'
     : ((r.split(/[，,。；;、]/)[0] || '').slice(0, 8) || '业务专项') + '智能体';
+  /* 工具白名单：按类目从工具中心预置 TOOLS 授权（yaml 的 tools 与工具中心同源） */
+  const toolIds = cat === 'data' ? ['t-db-query']
+    : cat === 'knowledge' ? ['t-kb']
+    : cat === 'multimodal' ? ['t-video', 't-ocr']
+    : ['t-report-gen'];
   return {
     name,
     role: r.slice(0, 20) || '按需求起草的业务智能体',
@@ -140,6 +145,7 @@ function buildAiSpec(req: string): AiSpec {
     ],
     skills: pickSkillsFor(r),
     kbIds: cat === 'knowledge' ? ['kb-law'] : [],
+    toolIds,
   };
 }
 
@@ -160,7 +166,8 @@ function aiFiles(sp: AiSpec): { path: string; code: string }[] {
     ...sp.duties.map((d) => `    - "${d}"`),
     '  skills:',
     ...sp.skills.map((s, i) => `    - id: ${s.id}\n      enabled: true\n      priority: ${i + 1}`),
-    '  tools: []',
+    '  tools:  # 工具白名单（与工具中心 TOOLS 同源，仅授权列出的工具）',
+    ...sp.toolIds.map((id) => `    - ${id}`),
     `  knowledgeBases: [${sp.kbIds.join(', ')}]`,
     '  guardrails:',
     '    requireHumanConfirm: true   # 关键动作必须人工确认',
@@ -176,6 +183,7 @@ function aiFiles(sp: AiSpec): { path: string; code: string }[] {
     '',
     '# 可用能力',
     `- 技能（${sp.skills.length}）：${sp.skills.map((s) => s.name).join('、') || '无'}`,
+    `- 工具白名单（${sp.toolIds.length}）：${sp.toolIds.map((id) => TOOLS.find((t) => t.id === id)?.name ?? id).join('、') || '无'}`,
     `- 知识库（${sp.kbIds.length}）：${sp.kbIds.join('、') || '无'}`,
     '',
     '# 工作规范',
@@ -233,6 +241,7 @@ export default function AgentSquarePage() {
   const [tab, setTab] = useState<TabKey>('overview');
   const [addOpen, setAddOpen] = useState(false);
   const [addQ, setAddQ] = useState('');
+  const [toolAddOpen, setToolAddOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [extraAgents, setExtraAgents] = useState<Agent[]>([]);
   const [form, setForm] = useState({ name: '', cat: 'business' as AgentCategory, model: 'glm-5.3', desc: '' });
@@ -261,7 +270,7 @@ export default function AgentSquarePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sel, createOpen]);
 
-  const closeDrawer = () => { setSel(null); setAddOpen(false); setAddQ(''); if (detailAgentId) setDetailAgentId(null); };
+  const closeDrawer = () => { setSel(null); setAddOpen(false); setAddQ(''); setToolAddOpen(false); if (detailAgentId) setDetailAgentId(null); };
   const closeCreate = () => { setCreateOpen(false); setTplSel(null); setAiPhase('input'); setAiStep(0); };
 
   /* AI 研发：生成步骤逐条推进（620ms/步），走完进入人工审核 */
@@ -281,6 +290,8 @@ export default function AgentSquarePage() {
   }, [agents, extraAgents, cat, q]);
 
   const selAgent = sel ? [...extraAgents, ...agents].find((a) => a.id === sel) : null;
+  /* 内置智能体（平台注册）工具白名单只读；本地创建的自定义智能体可增删授权 */
+  const isCustomAgent = !!selAgent && !agents.some((a) => a.id === selAgent.id);
   const selData = useMemo(() => {
     if (!selAgent) return null;
     const tools = TOOLS.filter((t) => selAgent.toolIds.includes(t.id));
@@ -320,6 +331,22 @@ export default function AgentSquarePage() {
       && (!kw || s.name.toLowerCase().includes(kw) || s.id.includes(kw)));
   }, [selAgent, addQ]);
 
+  /* 工具白名单编辑：仅自定义智能体可增删（内置白名单由平台统一管理） */
+  const removeTool = (id: string) => {
+    if (!selAgent) return;
+    patchAgent(selAgent.id, { toolIds: selAgent.toolIds.filter((t) => t !== id) });
+    toast(`已移出白名单：「${TOOLS.find((t) => t.id === id)?.name ?? id}」（演示环境）`, 'info');
+  };
+  const addTool = (t: (typeof TOOLS)[number]) => {
+    if (!selAgent) return;
+    patchAgent(selAgent.id, { toolIds: [...selAgent.toolIds, t.id] });
+    toast(`「${selAgent.name}」已授权「${t.name}」（白名单即时生效）`, 'success');
+  };
+  const remainTools = useMemo(
+    () => (selAgent ? TOOLS.filter((t) => !selAgent.toolIds.includes(t.id)) : []),
+    [selAgent],
+  );
+
   /* 快速登记 / 模板复制共用：模板档会继承职责 / 工具 / Skill / 知识库配置 */
   const createAgent = () => {
     const name = form.name.trim() || '未命名智能体';
@@ -354,7 +381,7 @@ export default function AgentSquarePage() {
       name: sp.name, short: sp.name.slice(0, 4), role: sp.role,
       intro: `由「AI 研发」模式按需求起草（agent.yaml + 系统提示词 + ${sp.skills.length} 个 Skill 装配 + 6 项自检用例），经民警人工审核后发布。需求：「${aiReq.trim().slice(0, 30) || '—'}」`,
       duties: sp.duties, category: sp.cat, status: 'idle', modelId: 'glm-5.3',
-      kbIds: sp.kbIds, toolIds: [], skills: sp.skills.map((s, i) => ({ skillId: s.id, enabled: true, priority: i + 1 })),
+      kbIds: sp.kbIds, toolIds: sp.toolIds, skills: sp.skills.map((s, i) => ({ skillId: s.id, enabled: true, priority: i + 1 })),
       todayTasks: 0, totalTasks: 0, successRate: 0, avgDuration: '—', lastUsed: '—',
       icon: Bot, gradient: '', published: false, version: 'v1.0',
       versions: [{ version: 'v1.0', date: '2026-09-23', changes: 'AI 研发模式起草 · 人工审核发布', successRate: 0 }],
@@ -543,15 +570,43 @@ export default function AgentSquarePage() {
             )}
 
             {tab === 'tools' && (
-              <div className="agq-rows">
-                {selData.tools.length ? selData.tools.map((t) => (
-                  <div key={t.id} className="agq-row">
-                    <b>{t.name}</b>
-                    <p>{t.desc}</p>
-                    <i>累计调用 {(t.calls / 1000).toFixed(1)}k</i>
+              <>
+                <div className="agq-skill-head">
+                  <h6>工具白名单（{selAgent.toolIds.length}）</h6>
+                  {isCustomAgent ? (
+                    <button className="agq-addbtn" onClick={() => setToolAddOpen((v) => !v)}>
+                      <Plus size={11} />{toolAddOpen ? '收起' : '添加工具'}
+                    </button>
+                  ) : (
+                    <span className="agq-ro">内置智能体白名单由平台统一管理 · 只读</span>
+                  )}
+                </div>
+                <div className="agq-rows">
+                  {selData.tools.length ? selData.tools.map((t) => (
+                    <div key={t.id} className="agq-row">
+                      <b>{t.name}<i className="pri">{t.id}</i></b>
+                      <p>{t.desc}</p>
+                      <i>累计调用 {(t.calls / 1000).toFixed(1)}k</i>
+                      {isCustomAgent && (
+                        <button className="del" title="移出白名单" onClick={() => removeTool(t.id)}><X size={11} /></button>
+                      )}
+                    </div>
+                  )) : <span className="none">{isCustomAgent ? '白名单为空——点击右上「添加工具」授权' : '未绑定工具'}</span>}
+                </div>
+                {isCustomAgent && toolAddOpen && (
+                  <div className="agq-picker">
+                    <div className="agq-picker-list">
+                      {remainTools.map((t) => (
+                        <button key={t.id} className="agq-pick" onClick={() => addTool(t)}>
+                          <b>{t.name}<i>{t.id} · {(t.calls / 1000).toFixed(1)}k 调用</i></b>
+                          <p>{t.desc}</p>
+                        </button>
+                      ))}
+                      {remainTools.length === 0 && <div className="agq-pick-none">工具中心没有可再授权的工具</div>}
+                    </div>
                   </div>
-                )) : <span className="none">未绑定工具</span>}
-              </div>
+                )}
+              </>
             )}
 
             {tab === 'skills' && (
