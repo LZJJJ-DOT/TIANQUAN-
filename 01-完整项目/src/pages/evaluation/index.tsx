@@ -122,6 +122,14 @@ const KIND_META: Record<GoldenSample['kind'], { label: string; cls: string }> = 
 };
 
 const TYPE_ICON: Record<Proposal['type'], typeof Lightbulb> = { skill: Workflow, prompt: FileCheck2, kb: Library };
+
+/* DFE 漂移生成的重映射提案（dfe.drift.v1='1' 时置顶呈现；批准后置 '2' → DFE 红点消失） */
+const DRIFT_PROPOSAL: Proposal = {
+  id: 'PR-0088', reportId: 'EV-0230', type: 'skill',
+  title: 'DFE 重映射：bjlx → bjlx_big ∥ bjlx_small',
+  detail: '110 警情库 schema 变更（报警类型字段拆分为大类/小类），DFE 已起草联映射规则并冻结受影响管道；本提案通过后解冻，黄金样本回归通过后发布新契约版本',
+  impact: '影响 ods.alarm · 语义「报警类型」 · 警情趋势统计 Skill', status: '待审批',
+};
 const TYPE_LABEL: Record<Proposal['type'], string> = { skill: 'Skill 装配', prompt: '提示词', kb: '知识库' };
 
 export default function EvaluationPage() {
@@ -131,7 +139,8 @@ export default function EvaluationPage() {
 
   const [sel, setSel] = useState<EvalReport | null>(null);
   const [tab, setTab] = useState<'detail' | 'proposals' | 'samples'>('detail');
-  const [proposals, setProposals] = useState<Proposal[]>(PROPOSALS);
+  const [proposals, setProposals] = useState<Proposal[]>(() =>
+    localStorage.getItem('dfe.drift.v1') === '1' ? [DRIFT_PROPOSAL, ...PROPOSALS] : [...PROPOSALS]);
   const [samples, setSamples] = useState<GoldenSample[]>(SAMPLES);
   const [samp, setSamp] = useState<GoldenSample | null>(null);
   const [sampTab, setSampTab] = useState<'all' | GoldenSample['kind'] | 'retired'>('all');
@@ -150,6 +159,8 @@ export default function EvaluationPage() {
     setProposals((ps) => ps.map((x) => (x.id === p.id
       ? { ...x, status: ok ? '已生效' : '已驳回', ...(ok ? { version: 'v1.1' } : {}) }
       : x)));
+    /* DFE 漂移提案：批准 → 契约升版并解冻（DFE 页红点消失）；驳回 → 回到待处理 */
+    if (p.id === 'PR-0088') localStorage.setItem('dfe.drift.v1', ok ? '2' : '1');
     toast(ok ? `提案 ${p.id} 已审批生效：${p.title}（回归通过后发布）` : `提案 ${p.id} 已驳回（留痕）`, ok ? 'success' : 'info');
   };
   const gotoSkills = () => { window.location.hash = '#/skills'; setPage('skills'); };

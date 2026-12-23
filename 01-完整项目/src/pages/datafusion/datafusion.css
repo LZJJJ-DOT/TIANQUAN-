@@ -133,7 +133,116 @@
 .dfe-flow-step b{flex:none;font-size:11.5px;font-weight:650;color:var(--txt)}
 .dfe-flow-step p{flex:1;font-size:10.5px;color:var(--sub);margin:0}
 .dfe-flow-step span{flex:none;font:9.5px var(--mono);color:var(--cTool)}
+/* ═══ 一键融合执行态（B 版） ═══ */
+.dfe-cta.fuse{box-shadow:0 0 0 3px var(--brandSoft)}
+.dfe-cta.fuse.running{opacity:.75;cursor:default}
+.dfe-cta.fuse.rerun{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
+.dfe-cta.ghost{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
+.dfe-cta.ghost:hover{color:var(--brand);border-color:var(--brandLn);filter:none}
+/* 指标带 */
+.dfe-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.dfe-metric{display:flex;flex-direction:column;gap:5px;background:var(--panelBg);border:1px solid var(--panelLine);
+ border-radius:12px;box-shadow:var(--shadow);padding:13px 16px 11px}
+.dfe-metric i{font:9.5px var(--mono);font-style:normal;color:var(--dim);letter-spacing:.08em}
+.dfe-metric b{font-size:21px;font-weight:700;color:var(--txt);line-height:1;font-variant-numeric:tabular-nums}
+.dfe-metric span{font-size:10px;color:var(--dim)}
+/* 管线执行态节点 */
+.dfe-pipe.exec .dfe-pipe-node{animation:none;opacity:1}
+.dfe-pipe-node.stall{opacity:.42;border-color:var(--embedLn)}
+.dfe-pipe-node.fused{border-color:var(--okLn);box-shadow:0 0 0 3px var(--okSoft)}
+.dfe-pipe-node.fused .np-ic{color:var(--ok);border-color:var(--okLn);background:var(--okSoft)}
+.dfe-pipe-node.fusing{border-color:var(--brandLn);box-shadow:0 0 0 3px var(--brandSoft)}
+.dfe-pipe-cap em{font:9.5px var(--mono);font-style:normal;margin-left:10px;padding:1.5px 8px;border-radius:6px;border:1px solid}
+.dfe-pipe-cap em.run{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
+.dfe-pipe-cap em.ok{color:var(--ok);border-color:var(--okLn);background:var(--okSoft)}
+/* 执行记录 */
+.dfe-fsteps{display:flex;flex-direction:column;gap:5px;margin-top:11px;border-top:1px dashed var(--embedLn);padding-top:10px}
+.dfe-fstep{display:flex;align-items:baseline;gap:9px;font-size:11px}
+.dfe-fstep i{flex:none;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+ align-self:center;font:600 9px var(--mono);font-style:normal;color:var(--ok);border:1px solid var(--okLn);background:var(--okSoft)}
+.dfe-fstep b{flex:none;font-weight:650;color:var(--txt)}
+.dfe-fstep span{color:var(--sub);font-variant-numeric:tabular-nums}
+/* 融合报告 */
+.dfe-report{margin-top:16px;border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);
+ box-shadow:var(--shadow);padding:13px 16px 12px}
+.dfe-rp-cap{display:flex;align-items:baseline;gap:10px;font-size:12px;font-weight:650;color:var(--txt)}
+.dfe-rp-cap span{font:9.5px var(--mono);font-weight:400;color:var(--dim)}
+.dfe-rp-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:11px 0 10px}
+.dfe-rp-stats > div{display:flex;flex-direction:column;gap:2px;background:var(--embedBg);border:1px solid var(--embedLn);
+ border-radius:9px;padding:8px 10px;text-align:center}
+.dfe-rp-stats b{font-size:15px;font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums}
+.dfe-rp-stats span{font-size:9.5px;color:var(--dim)}
+.dfe-rp-ops{display:flex;align-items:center;gap:11px}
+.dfe-rp-ops .note{font-size:10px;color:var(--dim)}
+/* 融合产物三卡 */
+.dfe-prodgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.dfe-prod{display:flex;flex-direction:column;gap:8px;background:var(--panelBg);border:1px solid var(--panelLine);
+ border-radius:12px;box-shadow:var(--shadow);padding:12px 14px 11px}
+.dfe-prod .cap{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:650;color:var(--txt)}
+.dfe-prod .cap svg{color:var(--brand)}
+.dfe-prod .cap .n{margin-left:auto;font:9.5px var(--mono);font-weight:400;color:var(--cTool);
+ border:1px solid var(--embedLn);border-radius:6px;padding:1.5px 7px}
+.dfe-ent .row,.dfe-rel .row,.dfe-space .row{display:flex;align-items:center;gap:8px;background:var(--embedBg);
+ border:1px solid var(--embedLn);border-radius:8px;padding:6px 10px;font-size:11px}
+.dfe-ent .row i,.dfe-space .row i{flex:none;font-style:normal;font-size:9.5px;color:var(--cTool);
+ border:1px solid var(--embedLn);border-radius:5px;padding:1px 6px}
+.dfe-ent .row b{color:var(--txt);font-weight:600}
+.dfe-ent .row em{margin-left:auto;font-style:normal;font:9.5px var(--mono);color:var(--dim)}
+.dfe-ent .uni{font-size:10.5px;color:var(--sub);padding:2px 2px 0}
+.dfe-ent .uni b{color:var(--brand);font-family:var(--mono);font-weight:600}
+.dfe-ent .rev{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600;
+ border-radius:8px;padding:7px 0;cursor:pointer;border:1px solid;margin-top:2px;transition:.18s}
+.dfe-ent .rev.warn{color:var(--warm);border-color:var(--warmLn);background:var(--warmSoft)}
+.dfe-ent .rev.ok{color:var(--ok);border-color:var(--okLn);background:var(--okSoft);cursor:default}
+.dfe-rel .row b{flex:none;font:10px var(--mono);color:var(--brand)}
+.dfe-rel .row span{flex:none;font-size:10px;color:var(--dim)}
+.dfe-rel .row i{font-style:normal;font-size:10.5px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dfe-prod .hint{font-size:9.5px;color:var(--dim);line-height:1.5}
+.dfe-prod .lnk{align-self:flex-start;background:none;border:none;font-size:10.5px;color:var(--brand);
+ cursor:pointer;padding:0;margin-top:auto}
+.dfe-prod .lnk:hover{text-decoration:underline}
+.dfe-space .row b{color:var(--txt);font-variant-numeric:tabular-nums}
+.dfe-space .row span{margin-left:auto;font-size:9.5px;color:var(--dim)}
+/* 融合历史 */
+.dfe-hist{margin-top:14px;border:1px solid var(--panelLine);border-radius:12px;background:var(--panelBg);
+ box-shadow:var(--shadow);padding:11px 16px 9px}
+.dfe-hist .cap{font-size:11px;font-weight:650;color:var(--txt);margin-bottom:7px}
+.dfe-hist .row{display:flex;align-items:center;gap:12px;font-size:10.5px;padding:4px 0;border-top:1px solid var(--headLn)}
+.dfe-hist .row b{flex:none;font-weight:600;color:var(--txt)}
+.dfe-hist .row span{flex:none;font:9.5px var(--mono);color:var(--dim)}
+.dfe-hist .row i{font-style:normal;color:var(--sub)}
+/* 源卡：接入方式徽标 + 漂移红点 */
+.dfe-c-name b .dfe-am{display:inline-block;font:9px var(--mono);font-style:normal;color:var(--cTool);
+ border:1px solid var(--embedLn);border-radius:5px;padding:0 5px;margin-left:7px;vertical-align:1.5px}
+.dfe-drift{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;color:var(--danger);
+ border:1px solid var(--dangerLn);background:var(--dangerSoft);border-radius:6px;padding:1.5px 7px;cursor:pointer;
+ animation:dfe-drift-blink 1.6s ease-in-out infinite}
+.dfe-drift.amber{color:var(--warm);border-color:var(--warmLn);background:var(--warmSoft);animation:none}
+@keyframes dfe-drift-blink{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,.25)}50%{box-shadow:0 0 0 3px rgba(255,107,107,.18)}}
+/* 映射契约 YAML */
+.dfe-yaml{margin:0;background:var(--embedBg);border:1px solid var(--embedLn);border-radius:11px;padding:13px 15px;
+ font:10.5px/1.7 var(--mono);color:var(--txt);white-space:pre;overflow:auto}
+/* 漂移弹窗 */
+.dfe-driftbox{width:min(560px,92vw)}
+.dfe-diff{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.dfe-diff > div{display:flex;align-items:center;gap:9px;font-size:12px;border-radius:9px;border:1px solid;padding:8px 12px}
+.dfe-diff code{font-family:var(--mono);font-size:11.5px}
+.dfe-diff i{flex:none;width:17px;height:17px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;
+ font-style:normal;font-size:11px}
+.dfe-diff > div span{margin-left:auto;font-size:10px;opacity:.85}
+.dfe-diff .dl{color:var(--danger);border-color:var(--dangerLn);background:var(--dangerSoft)}
+.dfe-diff .dl i{background:rgba(255,107,107,.15)}
+.dfe-diff .ins{color:var(--ok);border-color:var(--okLn);background:var(--okSoft)}
+.dfe-diff .ins i{background:rgba(95,191,155,.15)}
+.dfe-diff .wr{color:var(--warm);border-color:var(--warmLn);background:var(--warmSoft)}
+.dfe-diff .wr i{background:rgba(206,200,187,.12)}
+.dfe-aff{font-size:10.5px;color:var(--sub);background:var(--embedBg);border:1px solid var(--embedLn);
+ border-radius:8px;padding:7px 11px;line-height:1.6}
+.dfe-aff code{font-family:var(--mono);font-size:10px;color:var(--cTool)}
 /* 响应式收窄（网格固定 4 列） */
 @media (max-width:1100px){
   .dfe-drawer{width:92vw}
+  .dfe-metrics{grid-template-columns:repeat(2,1fr)}
+  .dfe-prodgrid{grid-template-columns:1fr}
+  .dfe-rp-stats{grid-template-columns:repeat(3,1fr)}
 }

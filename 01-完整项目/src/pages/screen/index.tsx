@@ -186,7 +186,7 @@ export default function ScreenPage() {
             <button className="scr-btn" onClick={() => gotoTianquan(TASKS_BASE.find((t) => t.id === 'task-demo1'))}>
               今日警情综合研判<Play size={11} />
             </button>
-            <button className="scr-btn ghost" onClick={() => gotoTianquan(TASKS_BASE.find((t) => t.id === 'task-demo4'))}>DFE 一键融合</button>
+            <button className="scr-btn ghost" onClick={() => { window.location.hash = '#/datafusion?fuse=1'; setPage('datafusion'); }}>DFE 一键融合</button>
           </span>
         </div>
         <div className="scr-pgd">早 08:00 以来全市警情平稳。点击地图区可聚焦联动（语音「天权，聚焦海淀区」等效）。</div>

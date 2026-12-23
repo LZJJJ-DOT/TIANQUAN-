@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library,
   FlaskConical, Cpu, Settings, X, Database, Table2, Braces, Play,
-  Plug, Sparkles, Boxes, Share2,
+  Plug, Sparkles, Boxes, Share2, AlertTriangle, UserCheck,
 } from 'lucide-react';
 import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
@@ -44,9 +44,10 @@ const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof La
   },
 ];
 
-type TabKey = 'tables' | 'pipeline';
+type TabKey = 'tables' | 'pipeline' | 'mapping';
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'tables', label: '库表与语义' },
+  { key: 'mapping', label: '映射契约' },
   { key: 'pipeline', label: 'DFE 处理管线' },
 ];
 
@@ -54,6 +55,68 @@ const TABS: { key: TabKey; label: string }[] = [
 const PIPE_ICON: Record<string, typeof Plug> = {
   connect: Plug, schema: Braces, semantic: Sparkles, entity: Boxes, relation: Share2, space: Layers,
 };
+
+/* ═══ 一键融合（执行态）：六步推进 + 每步结果摘要（全 mock） ═══ */
+const DRIFT_KEY = 'dfe.drift.v1';
+const DRIFT_SRC = 'db-alert';
+const FUSE_STEPS: { key: string; label: string; result: string }[] = [
+  { key: 'connect', label: '连接源', result: '10/10 源在线 · CDC 2 · 直连 5 · 数仓 3 · 检出 2 项 schema 变更' },
+  { key: 'schema', label: 'schema 归一', result: '比对 87 张表 · 3 条映射契约受变更影响，已冻结待重映射' },
+  { key: 'semantic', label: '语义映射', result: '412 字段映射 · 业务语义覆盖率 96%' },
+  { key: 'entity', label: '实体对齐', result: '合并 37 组跨库实体 · 统一实体 1,204 个 · 1 组待人工复核' },
+  { key: 'relation', label: '关系构建', result: '构建关联 56,218 条边（人-案-车-址）' },
+  { key: 'space', label: '入空间', result: '非结构化 2,318 篇向量化（文书 1,412 · 音频 596 · 视频 310）' },
+];
+const DFE_METRICS = [
+  { label: '源在线', value: '10/10', trend: 'CDC 2 · 直连 5 · 数仓 3' },
+  { label: '语义覆盖率', value: '96%', trend: '412 字段映射' },
+  { label: '已对齐实体', value: '1,204', trend: '跨库合并 37 组' },
+  { label: '今日查询', value: '2,846', trend: '全部经语义视图' },
+];
+
+/* 接入方式徽标（核心库 CDC 准实时，其余按建设形态 mock） */
+const ACCESS_MODE: Record<string, string> = {
+  'db-population': '直连 · 每日', 'db-vehicle': '直连 · 每日', 'db-alert': 'CDC · 准实时',
+  'db-case': 'CDC · 准实时', 'db-person': '直连 · 每日',
+};
+
+type DbSource = (typeof DB_SOURCES)[number];
+/** 源抽屉「映射契约」Tab：声明式 YAML（警情库用漂移案例完整版，其余按首表字段生成） */
+function mappingYaml(db: DbSource): string {
+  if (db.id === DRIFT_SRC) {
+    return [
+      '# 映射契约（声明式 · 平台解析 · 版本化可回滚 · 变更走提案审批）',
+      'source: db-alert.dispatch_record      # 110 警情库 · 接处警记录',
+      'target: ods.alarm',
+      'fields:',
+      '  - { from: bjlx,   to: alarm_type_raw, type: string }   # ⚠ 受变更影响：bjlx 已拆分',
+      '  - from: bjsj',
+      '    to: alarm_time',
+      '    type: timestamp',
+      "    transform: parse_datetime($v, 'YYYY-MM-DD HH24:MI:SS')",
+      '  - from: xzqh_dm',
+      '    to: district',
+      '    transform: dict(admin_div_2026)      # 行政区划码 → 标准区划',
+      'dicts:',
+      '  alarm_type: { "01": 纠纷, "02": 盗窃, "03": 扰序 }',
+      'quality:',
+      '  - row_count_reconcile: daily           # 每日行数对账，不平即熔断',
+      '  - not_null: [alarm_time, district]',
+    ].join('\n');
+  }
+  const t = db.tables[0];
+  const flds = t.fields.slice(0, 4).map((f) => `  - { from: ${f.name}, to: ${f.name}, type: ${String(f.type).toLowerCase()} }  # ${f.semantic}`);
+  return [
+    '# 映射契约（声明式 · 平台解析 · 版本化可回滚 · 变更走提案审批）',
+    `source: ${db.id}.${t.name}`,
+    `target: ods.${t.name.split('_')[0]}`,
+    'fields:',
+    ...flds,
+    'quality:',
+    '  - row_count_reconcile: daily',
+    `  - not_null: [${t.fields[0].name}]`,
+  ].join('\n');
+}
 
 export default function DataFusionPage() {
   const { page, setPage, toast } = useApp();
@@ -63,6 +126,25 @@ export default function DataFusionPage() {
   const [sel, setSel] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>('tables');
   const [curTable, setCurTable] = useState<string>('');
+  /* 一键融合执行态 + 漂移拦截链 */
+  const [fuse, setFuse] = useState<'idle' | 'running' | 'done'>('idle');
+  const [fuseStep, setFuseStep] = useState(0);
+  const [alignOk, setAlignOk] = useState(false);
+  const [driftOpen, setDriftOpen] = useState(false);
+  /* 漂移状态：无标记=2 项变更待处理（红）；'1'=提案审批中（黄）；'2'=已解决（无徽标） */
+  const [driftState, setDriftState] = useState<string | null>(() => localStorage.getItem(DRIFT_KEY));
+
+  const startFuse = () => { setFuse('running'); setFuseStep(0); };
+  useEffect(() => {
+    /* 大屏「DFE 一键融合」深链：#/datafusion?fuse=1 即执行 */
+    if (/[?&]fuse=1/.test(window.location.hash)) startFuse();
+  }, []);
+  useEffect(() => {
+    if (fuse !== 'running') return;
+    if (fuseStep >= FUSE_STEPS.length) { setFuse('done'); return; }
+    const t = setTimeout(() => setFuseStep((s) => s + 1), 850);
+    return () => clearTimeout(t);
+  }, [fuse, fuseStep]);
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && sel) { setSel(null); setCurTable(''); } };
@@ -78,6 +160,16 @@ export default function DataFusionPage() {
     setPage('tianquan');
   };
 
+  /* 漂移 → 生成重映射提案 → 去评测页审批（PR-0088 由评测页读同一标记呈现） */
+  const makeDriftProposal = () => {
+    localStorage.setItem(DRIFT_KEY, '1');
+    setDriftState('1');
+    setDriftOpen(false);
+    toast('已生成重映射提案 PR-0088（bjlx = bjlx_big ∥ bjlx_small），前往评测与进化审批', 'success');
+    window.location.hash = '#/evaluation';
+    setPage('evaluation');
+  };
+
   return (
     <div className="tqa-root dfe-root" data-theme={theme}>
       {/* ═══ 顶栏 ═══ */}
@@ -91,7 +183,16 @@ export default function DataFusionPage() {
         </button>
         <span style={{ flex: 1 }} />
         <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>
-        <button className="dfe-cta" onClick={() => gotoTianquan('task-demo4')}>
+        <button
+          className={`dfe-cta fuse${fuse === 'running' ? ' running' : fuse === 'done' ? ' rerun' : ''}`}
+          onClick={() => fuse !== 'running' && startFuse()}
+          disabled={fuse === 'running'}
+        >
+          <Play size={12} />
+          {fuse === 'running' ? `融合中 ${Math.min(99, Math.round((fuseStep / FUSE_STEPS.length) * 100))}%`
+            : fuse === 'done' ? '重新融合' : '一键融合'}
+        </button>
+        <button className="dfe-cta ghost" onClick={() => gotoTianquan('task-demo4')}>
           <Play size={12} />四库联查演示
         </button>
       </div>
@@ -121,13 +222,24 @@ export default function DataFusionPage() {
           <span className="cnt">10 数据源 · {DB_SOURCES.reduce((a, d) => a + d.tables.length, 0)} 张表 · 全部已连接</span>
         </div>
 
+        {/* 指标带 */}
+        <div className="dfe-metrics">
+          {DFE_METRICS.map((m) => (
+            <div key={m.label} className="dfe-metric">
+              <i>{m.label}</i>
+              <b>{m.value}</b>
+              <span>{m.trend}</span>
+            </div>
+          ))}
+        </div>
+
         <div className="dfe-grid">
           {DB_SOURCES.map((d) => (
             <button key={d.id} className="dfe-card" onClick={() => { setSel(d.id); setTab('tables'); setCurTable(''); }}>
               <div className="dfe-c-top">
                 <span className={`dfe-c-ic ${d.kind}`}><Database size={16} strokeWidth={1.9} /></span>
                 <span className="dfe-c-name">
-                  <b>{d.name}</b>
+                  <b>{d.name}{ACCESS_MODE[d.id] && <i className="dfe-am">{ACCESS_MODE[d.id]}</i>}</b>
                   <i>{d.id} · {d.rowsLabel}</i>
                 </span>
                 <span className={`dfe-bdg ${d.kind === 'structured' ? 'st' : 'un'}`}>{d.kind === 'structured' ? '结构化' : '非结构化'}</span>
@@ -137,19 +249,35 @@ export default function DataFusionPage() {
                 <span>表 {d.tables.length}</span>
                 <span>字段 {d.tables.reduce((a, t) => a + t.fields.length, 0)}</span>
                 <span className="ok"><i className="dfe-dot" />已连接</span>
+                {d.id === DRIFT_SRC && driftState !== '2' && (
+                  <span
+                    className={`dfe-drift${driftState === '1' ? ' amber' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (driftState === '1') { window.location.hash = '#/evaluation'; setPage('evaluation'); }
+                      else setDriftOpen(true);
+                    }}
+                  >
+                    <AlertTriangle size={10} />{driftState === '1' ? '提案审批中' : '2 项变更'}
+                  </span>
+                )}
               </div>
             </button>
           ))}
         </div>
 
-        {/* DFE 管线横条 */}
-        {/* DFE 管线：编排图式单行动态流程（节点波次点亮 + 连线数据脉冲，首尾端点书签） */}
-        <div className="dfe-pipe">
-          <div className="dfe-pipe-cap">DFE 处理管线 · 异构数据 → 统一语义空间</div>
+        {/* DFE 管线横条：idle=循环观赏动画；running/done=六步执行态推进 */}
+        <div className={`dfe-pipe${fuse !== 'idle' ? ' exec' : ''}`}>
+          <div className="dfe-pipe-cap">
+            DFE 处理管线 · 异构数据 → 统一语义空间
+            {fuse === 'running' && <em className="run">{FUSE_STEPS[Math.min(fuseStep, FUSE_STEPS.length - 1)].label} · {Math.min(fuseStep + 1)}/{FUSE_STEPS.length}</em>}
+            {fuse === 'done' && <em className="ok">融合完成 · 统一语义空间已更新</em>}
+          </div>
           <div className="dfe-pipe-flow">
             <span className="dfe-pipe-endpoint src" style={{ animationDelay: '0ms' }}>异构数据源</span>
             {DFE_PIPELINE.map((p, i) => {
               const I = PIPE_ICON[p.key] ?? Braces;
+              const st = fuse === 'idle' ? '' : i < fuseStep ? ' fused' : i === fuseStep ? ' fusing' : ' stall';
               return (
                 <Fragment key={p.key}>
                   {i > 0 && (
@@ -158,9 +286,9 @@ export default function DataFusionPage() {
                     </span>
                   )}
                   <div
-                    className="dfe-pipe-node"
+                    className={`dfe-pipe-node${st}`}
                     title={p.desc}
-                    style={{ animationDelay: `${i * 90}ms, ${360 + i * 400}ms` }}
+                    style={fuse === 'idle' ? { animationDelay: `${i * 90}ms, ${360 + i * 400}ms` } : undefined}
                   >
                     <span className="np-ic"><I size={13} /></span>
                     <b>{p.name}</b>
@@ -174,8 +302,93 @@ export default function DataFusionPage() {
             </span>
             <span className="dfe-pipe-endpoint dst" style={{ animationDelay: `${DFE_PIPELINE.length * 90 + 120}ms` }}>统一语义空间</span>
           </div>
-          <div className="dfe-pipe-note">脉冲自左向右流动：每经过一个节点即点亮该处理阶段（连接器 → Schema 解析 → 语义理解 → 实体抽象 → 关系图谱 → 统一空间）</div>
+          <div className="dfe-pipe-note">
+            {fuse === 'idle'
+              ? '脉冲自左向右流动：每经过一个节点即点亮该处理阶段（连接器 → Schema 解析 → 语义理解 → 实体抽象 → 关系图谱 → 统一空间）'
+              : '执行态：六步逐步推进，每步产出确定性结果摘要（见下方执行记录）；schema 变更在第 2 步被拦截冻结'}
+          </div>
+          {fuse !== 'idle' && (
+            <div className="dfe-fsteps">
+              {FUSE_STEPS.slice(0, fuse === 'done' ? FUSE_STEPS.length : fuseStep).map((s, i) => (
+                <div key={s.key} className="dfe-fstep">
+                  <i>{i + 1}</i>
+                  <b>{s.label}</b>
+                  <span>{s.result}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
+
+        {/* 融合报告 + 融合产物（执行完成后出现） */}
+        {fuse === 'done' && (
+          <>
+            <div className="dfe-report">
+              <div className="dfe-rp-cap">
+                融合报告 · 第 128 期
+                <span>2026-09-23 13:12 · 用时 5.1s · 演示环境（本地模拟）</span>
+              </div>
+              <div className="dfe-rp-stats">
+                {[
+                  ['87', '归一表'], ['412', '字段映射'], ['1,204', '统一实体'],
+                  ['56,218', '关系边'], ['2,318', '向量条目'], ['2', 'schema 变更'],
+                ].map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}
+              </div>
+              <div className="dfe-rp-ops">
+                <button className="dfe-cta" onClick={() => gotoTianquan('task-demo4')}>
+                  <Play size={12} />在天权中验证查询
+                </button>
+                <span className="note">四库联查将基于本次融合的统一语义视图执行（深链即开演）</span>
+              </div>
+            </div>
+
+            <div className="dfe-prodgrid">
+              <div className="dfe-prod">
+                <div className="cap"><Boxes size={12} />实体对齐<span className="n">合并 37 组</span></div>
+                <div className="dfe-ent">
+                  <div className="row"><i>警情库</i><b>张三</b><em>无证件号</em></div>
+                  <div className="row"><i>案件库</i><b>张三</b><em>证件号尾号异常</em></div>
+                  <div className="row"><i>人员库</i><b>张三</b><em>基准记录</em></div>
+                  <div className="uni">→ 统一实体 <b>ENT_P_001204</b> · 置信度 0.83</div>
+                  <button className={alignOk ? 'rev ok' : 'rev warn'} onClick={() => { setAlignOk(true); toast('实体合并 ENT_P_001204 已人工复核确认（数据侧 · 人在环路）', 'success'); }}>
+                    <UserCheck size={11} />{alignOk ? '已人工复核' : '待人工复核 · 点击确认'}
+                  </button>
+                </div>
+              </div>
+              <div className="dfe-prod">
+                <div className="cap"><Share2 size={12} />关系构建<span className="n">56,218 条边</span></div>
+                <div className="dfe-rel">
+                  <div className="row"><b>ENT_P_001204</b><span>—报案人→</span><i>警情 A110108-0912</i></div>
+                  <div className="row"><b>ENT_P_001204</b><span>—嫌疑人→</span><i>案件 A110105-0917</i></div>
+                  <div className="row"><b>ENT_P_001204</b><span>—车主→</span><i>车辆 京A8····</i></div>
+                  <div className="row"><b>ENT_P_001204</b><span>—同案人→</span><i>ENT_P_001187</i></div>
+                </div>
+                <span className="hint">四库联查即在此关联图上检索路径（跨库 join 由平台翻译）</span>
+              </div>
+              <div className="dfe-prod">
+                <div className="cap"><Layers size={12} />入空间 · 非结构化<span className="n">2,318 篇</span></div>
+                <div className="dfe-space">
+                  <div className="row"><i>文书</i><b>1,412</b><span>已解析+向量化</span></div>
+                  <div className="row"><i>音频</i><b>596</b><span>ASR 转写后向量化</span></div>
+                  <div className="row"><i>视频</i><b>310</b><span>抽帧+事件向量化</span></div>
+                </div>
+                <span className="hint">只有非结构化进向量库；结构化留在语义视图供 SQL 精确查询</span>
+                <button className="lnk" onClick={() => { window.location.hash = '#/multimodal'; setPage('multimodal'); }}>前往多模态中心 →</button>
+              </div>
+            </div>
+
+            <div className="dfe-hist">
+              <div className="cap">融合历史</div>
+              {[
+                ['第 127 期', '09-22 02:00', '例行 · 无变更 · 5.0s'],
+                ['第 126 期', '09-21 02:00', '例行 · 吸收 1 项兼容性变更（加字段）'],
+                ['第 125 期', '09-20 02:00', '例行 · 实体新增 12 组'],
+              ].map(([a, b, c]) => (
+                <div key={a} className="row"><b>{a}</b><span>{b}</span><i>{c}</i></div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {/* ═══ 详情抽屉（表清单 × 字段语义 双栏） ═══ */}
@@ -228,6 +441,14 @@ export default function DataFusionPage() {
                 </div>
               </div>
             </div>
+          ) : tab === 'mapping' ? (
+            <div className="dfe-d-bd">
+              <p className="dfe-intro">
+                映射契约（声明式 YAML · 平台运行时解析）：上游改字段只改一行映射，上层智能体零改动；
+                破坏性变更自动冻结并生成重映射提案，人工审批 + 黄金样本回归后发布。
+              </p>
+              <pre className="dfe-yaml">{mappingYaml(selDb)}</pre>
+            </div>
           ) : (
             <div className="dfe-d-bd">
               <p className="dfe-intro">
@@ -245,6 +466,28 @@ export default function DataFusionPage() {
             </div>
           )}
         </aside>
+      )}
+
+      {/* ═══ Schema 变更拦截弹窗（漂移 → diff → 重映射提案 → 评测页审批） ═══ */}
+      {driftOpen && (
+        <div className="tqa-modal" onClick={() => setDriftOpen(false)}>
+          <div className="tqa-mbox dfe-driftbox" onClick={(e) => e.stopPropagation()}>
+            <h3>Schema 变更 · 110 警情库</h3>
+            <div className="ms">元数据巡检（与注册表快照比对）发现 2 项变更 · 破坏性判定 → 受影响管道已冻结，错误不会流向下游</div>
+            <div className="dfe-diff">
+              <div className="dl"><i>−</i><code>bjlx</code> 字段下线<span>3 条映射契约受影响</span></div>
+              <div className="ins"><i>＋</i><code>bjlx_big</code> / <code>bjlx_small</code> 新增<span>报警类型（大类 / 小类）</span></div>
+              <div className="wr"><i>～</i><code>cdsj</code> → <code>dtime</code> 改名<span>接警时间 · 兼容性变更可自动吸收</span></div>
+            </div>
+            <div className="dfe-aff">
+              受影响契约：<code>ods.alarm.alarm_type_raw</code> · 语义「报警类型」 · 警情趋势统计 Skill
+            </div>
+            <div className="tqa-mrow">
+              <button className="tqa-mcancel" onClick={() => setDriftOpen(false)}>稍后处理</button>
+              <button className="tqa-mok" onClick={makeDriftProposal}>生成重映射提案（bjlx = bjlx_big ∥ bjlx_small）</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
