@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library,
   FlaskConical, Cpu, Settings, X, Database, Table2, Braces, Play,
@@ -134,7 +134,31 @@ export default function DataFusionPage() {
   /* 漂移状态：无标记=2 项变更待处理（红）；'1'=提案审批中（黄）；'2'=已解决（无徽标） */
   const [driftState, setDriftState] = useState<string | null>(() => localStorage.getItem(DRIFT_KEY));
 
-  const startFuse = () => { setFuse('running'); setFuseStep(0); };
+  /* 单点跟踪脉冲：绿点 left 由 850ms 步进驱动（transition linear 同速），与节点点亮严格同步 */
+  const flowRef = useRef<HTMLDivElement>(null);
+  const centersRef = useRef<number[]>([]);
+  const [dotX, setDotX] = useState<number | null>(null);
+  const measureCenters = () => {
+    const flow = flowRef.current;
+    if (!flow) return;
+    const fr = flow.getBoundingClientRect();
+    centersRef.current = Array.from(flow.querySelectorAll<HTMLElement>(':scope > .dfe-pipe-node')).map((n) => {
+      const r = n.getBoundingClientRect();
+      return r.left - fr.left + r.width / 2;
+    });
+  };
+  useEffect(() => {
+    measureCenters();
+    window.addEventListener('resize', measureCenters);
+    return () => window.removeEventListener('resize', measureCenters);
+  }, []);
+
+  const startFuse = () => {
+    measureCenters();
+    setFuse('running');
+    setFuseStep(0);
+    setDotX(0); /* 从左缘出发，滑向节点 1 */
+  };
   useEffect(() => {
     /* 大屏「DFE 一键融合」深链：#/datafusion?fuse=1 即执行（含同页仅换 hash 的场景） */
     const tryFuse = () => { if (/[?&]fuse=1/.test(window.location.hash)) startFuse(); };
@@ -147,6 +171,11 @@ export default function DataFusionPage() {
     if (fuseStep >= FUSE_STEPS.length) { setFuse('done'); return; }
     const t = setTimeout(() => setFuseStep((s) => s + 1), 850);
     return () => clearTimeout(t);
+  }, [fuse, fuseStep]);
+  useEffect(() => {
+    if (fuse !== 'running') return;
+    const c = centersRef.current;
+    if (c.length) setDotX(c[Math.min(fuseStep, c.length - 1)]);
   }, [fuse, fuseStep]);
 
   useEffect(() => {
@@ -276,17 +305,15 @@ export default function DataFusionPage() {
             {fuse === 'running' && <em className="run">{FUSE_STEPS[Math.min(fuseStep, FUSE_STEPS.length - 1)].label} · {Math.min(fuseStep + 1)}/{FUSE_STEPS.length}</em>}
             {fuse === 'done' && <em className="ok">融合完成 · 统一语义空间已更新</em>}
           </div>
-          <div className="dfe-pipe-flow">
-            <span className="dfe-pipe-endpoint src" style={{ animationDelay: '0ms' }}>异构数据源</span>
+          <div className="dfe-pipe-flow" ref={flowRef}>
+            <span className="dfe-pipe-endpoint src">异构数据源</span>
             {DFE_PIPELINE.map((p, i) => {
               const I = PIPE_ICON[p.key] ?? Braces;
               const st = fuse === 'idle' ? '' : i < fuseStep ? ' fused' : i === fuseStep ? ' fusing' : ' stall';
               return (
                 <Fragment key={p.key}>
                   {i > 0 && (
-                    <span className={`dfe-pipe-link${fuse === 'idle' ? '' : i <= fuseStep ? ' on' : ' off'}`}>
-                      <i className="pl" style={{ animationDelay: `${i * 0.4}s` }} />
-                    </span>
+                    <span className={`dfe-pipe-link${fuse === 'idle' ? '' : i <= fuseStep ? ' on' : ' off'}`} />
                   )}
                   <div
                     className={`dfe-pipe-node${st}`}
@@ -299,15 +326,14 @@ export default function DataFusionPage() {
                 </Fragment>
               );
             })}
-            <span className={`dfe-pipe-link${fuse === 'idle' ? '' : fuse === 'done' ? ' on' : ' off'}`}>
-              <i className="pl" style={{ animationDelay: `${DFE_PIPELINE.length * 0.4}s` }} />
-            </span>
+            <span className={`dfe-pipe-link${fuse === 'idle' ? '' : fuse === 'done' ? ' on' : ' off'}`} />
             <span className={`dfe-pipe-endpoint dst${fuse === 'done' ? ' reached' : ''}`}>统一语义空间</span>
+            {fuse === 'running' && dotX != null && <span className="dfe-pulse-dot" style={{ left: dotX }} />}
           </div>
           <div className="dfe-pipe-note">
             {fuse === 'idle'
               ? '点击「一键融合」开始执行：六步逐步推进（连接 → Schema 归一 → 语义映射 → 实体对齐 → 关系构建 → 入空间），每步产出确定性结果摘要'
-              : '执行态：绿色脉冲匀速掠过已推进段（线性自左向右，不超前于当前步骤）；schema 变更在第 2 步被拦截冻结'}
+              : '执行态：绿色脉冲随步进匀速滑向当前节点，与节点点亮严格同步；schema 变更在第 2 步被拦截冻结'}
           </div>
           {fuse !== 'idle' && (
             <div className="dfe-fsteps">

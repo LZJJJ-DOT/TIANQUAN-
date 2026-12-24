@@ -156,20 +156,13 @@
 .dfe-pipe.exec .dfe-pipe-node{animation:none;opacity:1}
 .dfe-pipe.exec .dfe-pipe-endpoint{animation:none;opacity:1;box-shadow:none}
 .dfe-pipe.exec .dfe-pipe-link{transform:none;animation:none}
-/* 绿色线性脉冲（克制版）：仅融合进行中、已推进段上——5px 绿点匀速自左向右掠过；
-   待命/完成态无脉冲，未到达段压暗无脉冲；连线随进度转绿 */
-.dfe-root .dfe-pipe .dfe-pipe-link .pl{display:none}
+/* 进度脉冲（单点跟踪）：5px 绿点由步进时钟驱动、匀速滑向当前节点（transition left .85s linear 与步进同速），与节点点亮严格同步；待命/完成态无点 */
+.dfe-pipe-flow{position:relative}
+.dfe-pulse-dot{position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;
+ background:var(--ok);box-shadow:0 0 5px var(--ok);z-index:2;pointer-events:none;
+ transition:left .85s linear}
 .dfe-pipe.exec .dfe-pipe-link.off{opacity:.35}
 .dfe-pipe.exec .dfe-pipe-link.on{background:linear-gradient(90deg,var(--embedLn),var(--okLn))}
-.dfe-root .dfe-pipe.exec.running .dfe-pipe-link.on .pl{display:block;
- width:5px;height:5px;margin-top:-2.5px;border-radius:50%;
- background:var(--ok);box-shadow:0 0 5px var(--ok);
- opacity:0;animation:dfe-pulse-lin 2.2s linear infinite}
-@keyframes dfe-pulse-lin{
- 0%{left:0;opacity:0}
- 10%{opacity:.85}
- 90%{opacity:.85}
- 100%{left:calc(100% - 5px);opacity:0}}
 .dfe-pipe.exec .dfe-pipe-endpoint.dst.reached{box-shadow:0 0 0 3px var(--brandSoft)}
 .dfe-pipe-node.stall{opacity:.42;border-color:var(--embedLn)}
 .dfe-pipe-node.fused{border-color:var(--okLn);box-shadow:0 0 0 3px var(--okSoft)}
