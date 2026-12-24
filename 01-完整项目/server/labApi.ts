@@ -88,6 +88,16 @@ function json(res: import('node:http').ServerResponse, code: number, data: unkno
   res.end(JSON.stringify(data));
 }
 
+/** 语义视图清单（中文名与用途，供前端表浏览条渲染；行数由 schema 端点动态 COUNT） */
+const TABLE_META: { name: string; cn: string; desc: string }[] = [
+  { name: 'alarm_view', cn: '警情视图', desc: '110 接处警' },
+  { name: 'person_view', cn: '人员视图', desc: '统一实体档案' },
+  { name: 'case_view', cn: '案件视图', desc: '警综案件' },
+  { name: 'case_person_rel', cn: '案件-人员关系', desc: '角色关联' },
+  { name: 'vehicle_view', cn: '车辆视图', desc: '机动车登记' },
+  { name: 'vehicle_pass', cn: '过车记录', desc: '卡口轨迹' },
+];
+
 export function labApiPlugin(): Plugin {
   return {
     name: 'tianquan-lab-api',
@@ -96,7 +106,11 @@ export function labApiPlugin(): Plugin {
         const url = (req.url ?? '').split('?')[0];
         if (req.method === 'GET' && url === '/schema') {
           ensureDb();
-          return json(res, 200, { ddl: DDL_TEXT, tables: 6 });
+          const tables = TABLE_META.map((t) => ({
+            ...t,
+            rows: (db().prepare(`SELECT COUNT(*) AS n FROM ${t.name}`).get() as { n: number }).n,
+          }));
+          return json(res, 200, { ddl: DDL_TEXT, tables });
         }
         if (req.method === 'GET' && url === '/audit') return json(res, 200, { log: audit.slice(0, 20) });
         if (req.method === 'POST' && url === '/reseed') {

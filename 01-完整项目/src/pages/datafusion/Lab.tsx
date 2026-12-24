@@ -18,9 +18,10 @@ type Turn =
   | { k: 'user'; q: string }
   | GenTurn
   | { k: 'busy'; text: string }
-  | { k: 'res'; cols: string[]; rows: unknown[][]; ms: number; reqId: string; limitInjected: boolean; truncated: boolean; summary: string }
+  | { k: 'res'; cols: string[]; rows: unknown[][]; ms: number; reqId: string; limitInjected: boolean; truncated: boolean; summary: string; browse?: { table: string; cn: string; total: number } }
   | { k: 'final-fail'; err: string }
-  | { k: 'error'; text: string };
+  | { k: 'error'; text: string }
+  | { k: 'audit'; log: { reqId: string; at: string; sql: string; ms: number; rows: number; ok: boolean }[] };
 
 const CHIPS = [
   '海淀区近30天纠纷类警情有多少？',
@@ -32,15 +33,17 @@ const CHIPS = [
   '哪些点位近30天重复报警3次以上？',
 ];
 
-let ddlCache = '';
-async function loadDdl(): Promise<string> {
-  if (ddlCache) return ddlCache;
+export interface LabTable { name: string; cn: string; desc: string; rows: number }
+
+let schemaCache: { ddl: string; tables: LabTable[] } | null = null;
+async function loadSchema(): Promise<{ ddl: string; tables: LabTable[] }> {
+  if (schemaCache) return schemaCache;
   try {
     const r = await fetch('/api/lab/schema');
-    const j = (await r.json()) as { ddl: string };
-    ddlCache = j.ddl ?? '';
-  } catch { ddlCache = ''; }
-  return ddlCache;
+    const j = (await r.json()) as { ddl: string; tables?: LabTable[] };
+    schemaCache = { ddl: j.ddl ?? '', tables: j.tables ?? [] };
+  } catch { schemaCache = { ddl: '', tables: [] }; }
+  return schemaCache;
 }
 
 const SYS = (ddl: string) => `你是天权平台的 NL2SQL 引擎，把警务问数需求翻译成一条 SQLite 查询。
@@ -112,9 +115,10 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [ddl, setDdl] = useState('');
+  const [tables, setTables] = useState<LabTable[]>([]);
   const bodyRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { if (open) void loadDdl().then(setDdl); }, [open]);
+  useEffect(() => { if (open) void loadSchema().then((s) => { setDdl(s.ddl); setTables(s.tables); }); }, [open]);
   useEffect(() => { const el = bodyRef.current; if (el) el.scrollTop = el.scrollHeight; }, [turns, busy]);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && open) onClose(); };
@@ -142,12 +146,47 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
   /** 截断错误文案（GLM-5.3 始终思考、思考 token 计入 max_tokens，预算不足时 SQL 被咬断） */
   const TRUNC_ERR = '模型输出被 max_tokens 截断（GLM 思考消耗过大），SQL 不完整——请简化问法后重试';
 
+  /* 表浏览 = 一次真实沙箱查询（点表名翻数据，证明库里真有东西而非回放） */
+  const browseTable = useCallback(async (tb: LabTable) => {
+    if (busy) return;
+    setBusy(true);
+    setTurns((t) => [...t, { k: 'busy', text: `沙箱正在执行 SELECT * FROM ${tb.name} LIMIT 10 …` }]);
+    try {
+      const out = await runSql(`SELECT * FROM ${tb.name} LIMIT 10`);
+      const cols = out.cols ?? [];
+      const rows = (out.rows ?? []).map((r) => (Array.isArray(r) ? r : cols.map((c) => (r as Record<string, unknown>)?.[c] ?? null)));
+      setTurns((t) => [
+        ...t.filter((x) => x.k !== 'busy'),
+        out.ok && cols.length
+          ? {
+            k: 'res', cols, rows, ms: out.ms ?? 0, reqId: out.reqId ?? '', limitInjected: !!out.limitInjected,
+            truncated: false, summary: `表浏览 · ${tb.cn}（${tb.desc}）`, browse: { table: tb.name, cn: tb.cn, total: tb.rows },
+          }
+          : { k: 'error', text: `表浏览失败：${out.error ?? '空结果'}` },
+      ]);
+    } catch (e) {
+      setTurns((t) => [...t.filter((x) => x.k !== 'busy'), { k: 'error', text: `表浏览失败：${e instanceof Error ? e.message : String(e)}` }]);
+    }
+    setBusy(false);
+  }, [busy]);
+
+  /* 审计日志卡（谁在何时查了什么——留痕可翻给观众看） */
+  const showAudit = useCallback(async () => {
+    try {
+      const r = await fetch('/api/lab/audit');
+      const j = (await r.json()) as { log: { reqId: string; at: string; sql: string; ms: number; rows: number; ok: boolean }[] };
+      setTurns((t) => [...t, { k: 'audit', log: j.log ?? [] }]);
+    } catch {
+      setTurns((t) => [...t, { k: 'error', text: '审计日志读取失败' }]);
+    }
+  }, []);
+
   const ask = useCallback(async (q: string) => {
     const question = q.trim();
     if (!question || busy || !apiReady || !apiConfig) return;
     setBusy(true);
     setInput('');
-    const d = await loadDdl();
+    const d = (await loadSchema()).ddl;
     setTurns((t) => [...t, { k: 'user', q: question }, { k: 'busy', text: 'GLM 正在生成 SQL…' }]);
 
     const gen = async (extra: { role: 'user' | 'assistant'; content: string }[], attempt: 1 | 2): Promise<{ sql: string; genMs: number; truncated: boolean }> => {
@@ -232,9 +271,23 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
         {/* 语境条：携带融合参数 */}
         <div className="dfe-lab-ctx">
           <Database size={11} />
-          正在查询：<b>统一语义空间</b> · alarm_view 等 6 张语义视图
+          正在查询：<b>统一语义空间</b> · {tables.length || 6} 张语义视图
           <span className="sep">｜</span><b>412</b> 字段映射 · 覆盖率 96%
           <span className="sep">｜</span>融合第 <b>128</b> 期
+          <button className="audit-btn" onClick={() => void showAudit()} title="查看服务端审计留痕（每次查询的时间/SQL/行数/耗时）">
+            <ShieldCheck size={10} />审计日志
+          </button>
+        </div>
+
+        {/* 语义视图浏览条：点表名 = 真实沙箱查询翻数据 */}
+        <div className="dfe-lab-tables">
+          <span className="cap">浏览语义视图</span>
+          {tables.map((tb) => (
+            <button key={tb.name} disabled={busy} onClick={() => void browseTable(tb)} title={`${tb.cn}（${tb.desc}）· 点击真实执行 SELECT * LIMIT 10`}>
+              <b>{tb.name}</b><i>{tb.cn}</i><em>{tb.rows.toLocaleString()} 行</em>
+            </button>
+          ))}
+          {!tables.length && <span className="hint">语义视图清单加载中…</span>}
         </div>
 
         {/* 消息流 */}
@@ -287,10 +340,14 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
               </div>
             );
             if (t.k === 'res') return (
-              <div key={i} className="dfe-lab-card res">
+              <div key={i} className={`dfe-lab-card res${t.browse ? ' browse' : ''}`}>
                 <div className="chead">
-                  <span className="cname">查询结果</span>
-                  <span className="tag src">来源：语义视图（统一数据空间）</span>
+                  <span className="cname">{t.browse ? `表浏览 · ${t.browse.cn}` : '查询结果'}</span>
+                  <span className="tag src">
+                    {t.browse
+                      ? <>SELECT * FROM <b>{t.browse.table}</b> · 共 {t.browse.total.toLocaleString()} 行 · 展示前 {t.rows.length} 行</>
+                      : '来源：语义视图（统一数据空间）'}
+                  </span>
                   <span className="cage">{t.rows.length} 行 · {t.ms}ms · SQLite 只读</span>
                 </div>
                 {t.rows.length === 0 ? (
@@ -299,14 +356,14 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
                   <table>
                     <thead><tr>{t.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
                     <tbody>
-                      {t.rows.slice(0, 8).map((r, ri2) => (
+                      {t.rows.slice(0, t.browse ? 10 : 8).map((r, ri2) => (
                         <tr key={ri2}>{r.map((v, ci) => <td key={ci} className={typeof v === 'number' ? 'num' : ''}>{fmtCell(v)}</td>)}</tr>
                       ))}
                     </tbody>
                   </table>
                 )}
-                {(t.rows.length > 8 || t.truncated) && (
-                  <div className="more">…{t.rows.length - Math.min(8, t.rows.length)} 行未展示{t.truncated ? ' · 已达 LIMIT 500' : ''}</div>
+                {(t.rows.length > (t.browse ? 10 : 8) || t.truncated) && (
+                  <div className="more">…{t.rows.length - Math.min(t.browse ? 10 : 8, t.rows.length)} 行未展示{t.truncated ? ' · 已达 LIMIT 500' : ''}</div>
                 )}
                 <div className="rpfoot">
                   <span><ShieldCheck size={10} /> 审计留痕 {t.reqId}</span>
@@ -320,6 +377,29 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
                 <b>两次生成均执行失败</b>
                 <span>{t.err}</span>
                 <p>可换个问法重试，或检查该问法是否超出语义视图覆盖范围。</p>
+              </div>
+            );
+            if (t.k === 'audit') return (
+              <div key={i} className="dfe-lab-card audit">
+                <div className="chead">
+                  <span className="cname"><ShieldCheck size={11} />审计日志 · 服务端留痕</span>
+                  <span className="cage">最近 {t.log.length} 条 · 会话内</span>
+                </div>
+                {t.log.length === 0 ? (
+                  <div className="empty">暂无查询记录——发起一次问数或表浏览后，这里会出现完整留痕</div>
+                ) : (
+                  <div className="audit-rows">
+                    {t.log.map((a) => (
+                      <div key={a.reqId} className={`arow${a.ok ? '' : ' bad'}`}>
+                        <b>{a.reqId}</b>
+                        <i>{new Date(a.at).toLocaleTimeString('zh-CN', { hour12: false })}</i>
+                        <code>{a.sql.replace(/\s+/g, ' ').slice(0, 72)}{a.sql.length > 72 ? '…' : ''}</code>
+                        <em>{a.ok ? `${a.rows} 行 · ${a.ms}ms` : '失败'}</em>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="rpfoot"><span className="sum">每次沙箱执行均留痕：时间 · SQL · 行数 · 耗时</span></div>
               </div>
             );
             return <div key={i} className="dfe-lab-err"><AlertTriangle size={11} />{t.text}</div>;
@@ -349,7 +429,7 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
             </button>
           </div>
           <div className="tip">
-            {ddl ? '语义视图 DDL 已就绪 · ' : ''}GLM 真实生成 · 服务端沙箱（仅 SELECT · LIMIT · 权限）· SQLite 只读执行 · 数据本地模拟
+            {ddl ? '语义视图 DDL 已就绪 · ' : ''}点上方表名可直接翻库内数据 · GLM 真实生成 · 服务端沙箱（仅 SELECT · LIMIT · 权限）· SQLite 只读执行 · 数据本地模拟
           </div>
         </footer>
       </aside>
