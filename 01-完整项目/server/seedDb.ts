@@ -257,7 +257,7 @@ export function ensureDb(): void {
     const rep = rnd() < 0.55 ? null : pick(persons);
     aRows.push([null, at(daysAgo), district, street, loc ?? makeLocation(district, street), type, subtype,
       wpick(LEVELS), wpick(STATUSES), rep ? rep.name : personName(), rep ? rep.eid : null,
-      rnd() < 0.85 ? 'dispatch_record,alert_call_log' : 'dispatch_record']);
+      rnd() < 0.85 ? 'police_event,dispatch_record,alert_call_log' : 'police_event,dispatch_record']);
   };
   for (let i = 0; i < 1120; i++) {
     const district = wpick(DISTRICTS);
