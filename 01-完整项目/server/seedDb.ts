@@ -24,7 +24,8 @@ CREATE TABLE alarm_view (              -- 警情视图（110 接处警）
   level TEXT,                          -- 等级：一般/较大/重大
   status TEXT,                         -- 状态：已办结/办理中/已归档
   reporter_name TEXT,                  -- 报警人姓名
-  reporter_entity_id TEXT              -- 报警人统一实体ID（NULL=尚未实体对齐）
+  reporter_entity_id TEXT,             -- 报警人统一实体ID（NULL=尚未实体对齐）
+  sources TEXT                         -- 记录级血缘：dispatch_record+alert_call_log（巡逻发现无通话则仅 dispatch_record）
 );
 CREATE TABLE person_view (             -- 人员视图（统一实体档案）
   entity_id TEXT PRIMARY KEY,          -- 统一实体ID，如 'ENT_P_001204'
@@ -47,23 +48,27 @@ CREATE TABLE case_view (               -- 案件视图（警综）
   occurred_at TEXT,                    -- 案发时间
   district TEXT,
   street TEXT,
-  location TEXT
+  location TEXT,
+  sources TEXT                         -- 记录级血缘：case_info+case_progress（新立案进度未回填则仅 case_info）
 );
 CREATE TABLE case_person_rel (         -- 案件-人员关系（角色）
   case_no TEXT,
   entity_id TEXT,
-  role TEXT                            -- 嫌疑人/报案人/受害人/证人/同案人
+  role TEXT,                           -- 嫌疑人/报案人/受害人/证人/同案人
+  sources TEXT                         -- 记录级血缘：本条关系来自哪张物理表
 );
 CREATE TABLE vehicle_view (            -- 车辆视图
   plate TEXT PRIMARY KEY,              -- 车牌，如 '京N8F2Q6'
   owner_entity_id TEXT,                -- 车主统一实体ID
   model TEXT,
-  color TEXT
+  color TEXT,
+  sources TEXT                         -- 记录级血缘：vehicle_info（机动车登记单源）
 );
 CREATE TABLE vehicle_pass (            -- 过车记录（卡口）
   plate TEXT,
-  checkpoint TEXT,                     -- 卡口点位
-  pass_time TEXT                       -- 过车时间
+  checkpoint TEXT,                     -- 卡口点位（checkpoint_info 基础表丰富名称）
+  pass_time TEXT,                      -- 过车时间
+  sources TEXT                         -- 记录级血缘：vehicle_pass_record+checkpoint_info
 );`;
 
 /* ═════════ 确定性随机（mulberry32） ═════════ */
@@ -193,8 +198,8 @@ export function ensureDb(): void {
   persons.push({ eid: 'ENT_P_001187', name: '李四' });
 
   /* ── case_view + case_person_rel ── */
-  const insC = db.prepare('INSERT INTO case_view VALUES (?,?,?,?,?,?,?,?,?)');
-  const insR = db.prepare('INSERT INTO case_person_rel VALUES (?,?,?)');
+  const insC = db.prepare('INSERT INTO case_view VALUES (?,?,?,?,?,?,?,?,?,?)');
+  const insR = db.prepare('INSERT INTO case_person_rel VALUES (?,?,?,?)');
   const relRows: [string, string, string][] = [];
   const CASE_TYPES: [string, string[], number][] = [
     ['盗窃', ['入室盗窃', '电动自行车盗窃', '扒窃'], 0.3], ['诈骗', ['电信网络诈骗', '接触性诈骗'], 0.22],
@@ -202,9 +207,9 @@ export function ensureDb(): void {
   ];
   // 叙事锚：朝阳入室盗窃案（demo1 / DFE 关系边口径），张三=嫌疑人、李四=同案人
   insC.run('A110105-0917', '朝阳区某小区入室盗窃案', '盗窃', '一般', '侦办中', at(96).slice(0, 10) + ' 02:30:00',
-    '朝阳区', '望京街道', '朝阳区望京街道·阜通东大街68号院3号楼');
-  relRows.push(['A110105-0917', 'ENT_P_001204', '嫌疑人'], ['A110105-0917', 'ENT_P_001187', '同案人'],
-    ['A110105-0917', 'ENT_P_001033', '报案人'], ['A110105-0917', 'ENT_P_001042', '受害人']);
+    '朝阳区', '望京街道', '朝阳区望京街道·阜通东大街68号院3号楼', 'case_info,case_progress');
+  relRows.push(['A110105-0917', 'ENT_P_001204', '嫌疑人', 'case_person_rel'], ['A110105-0917', 'ENT_P_001187', '同案人', 'case_person_rel'],
+    ['A110105-0917', 'ENT_P_001033', '报案人', 'case_person_rel'], ['A110105-0917', 'ENT_P_001042', '受害人', 'case_person_rel']);
   const roles = ['嫌疑人', '报案人', '受害人', '证人'];
   for (let i = 1; i <= 48; i++) {
     const district = wpick(DISTRICTS);
@@ -213,44 +218,46 @@ export function ensureDb(): void {
     const caseNo = `A1101${pad(ri(1, 8))}-${pad(ri(10, 28))}${pad(i)}`;
     insC.run(caseNo, `${district.replace('区', '')}某${pick(['小区', '商圈', '路段', '写字楼'])}${pick(subs)}案`,
       type, wpick(LEVELS), wpick([['侦办中', 0.4], ['已破案', 0.4], ['已移送', 0.2]]),
-      at(ri(3, 88)), district, street, makeLocation(district, street));
+      at(ri(3, 88)), district, street, makeLocation(district, street),
+      rnd() < 0.82 ? 'case_info,case_progress' : 'case_info');
     const n = ri(1, 3);
-    for (let k = 0; k < n; k++) relRows.push([caseNo, pick(persons.filter((x) => x.eid !== 'ENT_P_001204')).eid, roles[k % roles.length]]);
+    for (let k = 0; k < n; k++) relRows.push([caseNo, pick(persons.filter((x) => x.eid !== 'ENT_P_001204')).eid, roles[k % roles.length], 'case_person_rel']);
   }
   db.transaction(() => relRows.forEach((r) => insR.run(...r)))();
 
   /* ── vehicle_view：张三的车 + 41 辆随机 ── */
-  const insV = db.prepare('INSERT INTO vehicle_view VALUES (?,?,?,?)');
+  const insV = db.prepare('INSERT INTO vehicle_view VALUES (?,?,?,?,?)');
   const PLATE_L = ['A', 'B', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'Y'];
   const plate = () => `京${pick(PLATE_L)}${pick('0123456789')}${pick(PLATE_L)}${pick('0123456789')}${pick('ABCDEFGHJKLMN')}${pick('0123456789')}`;
-  insV.run('京N8F2Q6', 'ENT_P_001204', '白色大众帕萨特', '白');
+  insV.run('京N8F2Q6', 'ENT_P_001204', '白色大众帕萨特', '白', 'vehicle_info');
   const plates = ['京N8F2Q6'];
   for (let i = 0; i < 41; i++) {
     let p = plate();
     while (plates.includes(p)) p = plate();
     plates.push(p);
-    insV.run(p, pick(persons).eid, pick(['黑色奥迪A6L', '白色丰田卡罗拉', '银色本田雅阁', '蓝色比亚迪秦', '灰色五菱宏光', '红色马自达3', '黑色别克GL8']), pick(['黑', '白', '银', '灰', '蓝', '红']));
+    insV.run(p, pick(persons).eid, pick(['黑色奥迪A6L', '白色丰田卡罗拉', '银色本田雅阁', '蓝色比亚迪秦', '灰色五菱宏光', '红色马自达3', '黑色别克GL8']), pick(['黑', '白', '银', '灰', '蓝', '红']), 'vehicle_info');
   }
 
   /* ── vehicle_pass：600 条（含张三的车 8 条轨迹） ── */
-  const insVp = db.prepare('INSERT INTO vehicle_pass VALUES (?,?,?)');
+  const insVp = db.prepare('INSERT INTO vehicle_pass VALUES (?,?,?,?)');
   const vpRows: [string, string, string][] = [];
-  for (let i = 0; i < 8; i++) vpRows.push(['京N8F2Q6', CHECKPOINTS[i % CHECKPOINTS.length], at(ri(0, 21))]);
+  for (let i = 0; i < 8; i++) vpRows.push(['京N8F2Q6', CHECKPOINTS[i % CHECKPOINTS.length], at(ri(0, 21)), 'vehicle_pass_record,checkpoint_info']);
   for (let i = 0; i < 592; i++) {
     const local = rnd() < 0.8;
     const p = local ? pick(plates) : `${pick(['冀', '津', '鲁', '豫'])}${pick(PLATE_L)}${ri(10000, 99999)}`;
-    vpRows.push([p, pick(CHECKPOINTS), at(ri(0, 29))]);
+    vpRows.push([p, pick(CHECKPOINTS), at(ri(0, 29)), 'vehicle_pass_record,checkpoint_info']);
   }
   db.transaction(() => vpRows.forEach((r) => insVp.run(...r)))();
 
   /* ── alarm_view：背景 1120 条（排除"海淀×纠纷"组合，该桶由精确块供给）+ 精确块 ── */
-  const insA = db.prepare('INSERT INTO alarm_view VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+  const insA = db.prepare('INSERT INTO alarm_view VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
   const aRows: (string | number | null)[][] = [];
   const pushAlarm = (district: string, daysAgo: number, type: string, subtype: string, loc?: string) => {
     const street = loc ? loc.split('·')[0].replace(district, '') : pick(STREETS[district]);
     const rep = rnd() < 0.55 ? null : pick(persons);
     aRows.push([null, at(daysAgo), district, street, loc ?? makeLocation(district, street), type, subtype,
-      wpick(LEVELS), wpick(STATUSES), rep ? rep.name : personName(), rep ? rep.eid : null]);
+      wpick(LEVELS), wpick(STATUSES), rep ? rep.name : personName(), rep ? rep.eid : null,
+      rnd() < 0.85 ? 'dispatch_record,alert_call_log' : 'dispatch_record']);
   };
   for (let i = 0; i < 1120; i++) {
     const district = wpick(DISTRICTS);
