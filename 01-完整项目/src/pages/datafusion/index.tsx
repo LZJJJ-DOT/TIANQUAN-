@@ -136,8 +136,11 @@ export default function DataFusionPage() {
 
   const startFuse = () => { setFuse('running'); setFuseStep(0); };
   useEffect(() => {
-    /* 大屏「DFE 一键融合」深链：#/datafusion?fuse=1 即执行 */
-    if (/[?&]fuse=1/.test(window.location.hash)) startFuse();
+    /* 大屏「DFE 一键融合」深链：#/datafusion?fuse=1 即执行（含同页仅换 hash 的场景） */
+    const tryFuse = () => { if (/[?&]fuse=1/.test(window.location.hash)) startFuse(); };
+    tryFuse();
+    window.addEventListener('hashchange', tryFuse);
+    return () => window.removeEventListener('hashchange', tryFuse);
   }, []);
   useEffect(() => {
     if (fuse !== 'running') return;
@@ -351,7 +354,7 @@ export default function DataFusionPage() {
                   <div className="row"><i>人员库</i><b>张三</b><em>基准记录</em></div>
                   <div className="uni">→ 统一实体 <b>ENT_P_001204</b> · 置信度 0.83</div>
                   <button className={alignOk ? 'rev ok' : 'rev warn'} onClick={() => { setAlignOk(true); toast('实体合并 ENT_P_001204 已人工复核确认（数据侧 · 人在环路）', 'success'); }}>
-                    <UserCheck size={11} />{alignOk ? '已人工复核' : '待人工复核 · 点击确认'}
+                    <UserCheck size={12} />{alignOk ? '已复核' : '待人工复核 · 点击确认'}
                   </button>
                 </div>
               </div>

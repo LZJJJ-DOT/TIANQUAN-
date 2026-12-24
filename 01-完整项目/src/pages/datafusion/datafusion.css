@@ -190,8 +190,8 @@
 .dfe-ent .row em{margin-left:auto;font-style:normal;font:9.5px var(--mono);color:var(--dim)}
 .dfe-ent .uni{font-size:10.5px;color:var(--sub);padding:2px 2px 0}
 .dfe-ent .uni b{color:var(--brand);font-family:var(--mono);font-weight:600}
-.dfe-ent .rev{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600;
- border-radius:8px;padding:7px 0;cursor:pointer;border:1px solid;margin-top:2px;transition:.18s}
+.dfe-ent .rev{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;
+ border-radius:9px;padding:6px 12px;cursor:pointer;border:1px solid;margin-top:2px;transition:.18s}
 .dfe-ent .rev.warn{color:var(--warm);border-color:var(--warmLn);background:var(--warmSoft)}
 .dfe-ent .rev.ok{color:var(--ok);border-color:var(--okLn);background:var(--okSoft);cursor:default}
 .dfe-rel .row b{flex:none;font:10px var(--mono);color:var(--brand)}
