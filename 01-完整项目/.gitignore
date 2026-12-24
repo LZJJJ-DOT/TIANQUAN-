@@ -6,3 +6,6 @@ dist
 *.local
 scrape
 *.tsbuildinfo
+
+# 取数实验室 · 本地语义层数据库（种子生成器在 server/seedDb.ts，可随时重建）
+.demo-data/

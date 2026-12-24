@@ -1,0 +1,143 @@
+/* ═══════════ 取数实验室 · 860px 抽屉（真实链路 NL2SQL） ═══════════ */
+.dfe-lab-mask{position:fixed;inset:0;background:rgba(4,7,14,.5);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:80}
+.dfe-lab-mask.on{opacity:1;pointer-events:auto}
+.dfe-lab{position:fixed;top:0;right:0;bottom:0;width:860px;max-width:100vw;z-index:81;
+  display:flex;flex-direction:column;
+  background:var(--bg);border-left:1px solid var(--panelLine);
+  box-shadow:-18px 0 50px rgba(0,0,0,.32);
+  transform:translateX(103%);transition:transform .34s cubic-bezier(.22,.8,.24,1)}
+.dfe-lab.open{transform:none}
+
+/* 头部 */
+.dfe-lab-hd{display:flex;align-items:center;gap:11px;padding:15px 20px;
+  border-bottom:1px solid var(--panelLine);flex:none}
+.dfe-lab-hd .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;
+  color:var(--ok);background:var(--okSoft);border:1px solid var(--okLn)}
+.dfe-lab-hd .tt b{font-size:14.5px;font-weight:650;display:block;line-height:1.25}
+.dfe-lab-hd .tt i{font:10px var(--mono);color:var(--dim);font-style:normal;letter-spacing:.04em}
+.dfe-lab-hd .mode{display:flex;align-items:center;gap:7px;margin-left:auto;
+  font:11px var(--mono);color:var(--ok);border:1px solid var(--okLn);background:var(--okSoft);
+  border-radius:999px;padding:5px 13px}
+.dfe-lab-hd .mode .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.dfe-lab-hd .mode.off{color:var(--warm);border-color:var(--warmLn);background:var(--warmSoft)}
+.dfe-lab-hd .mode.off .dot{background:var(--warm);box-shadow:none}
+
+/* 语境条（携带融合参数） */
+.dfe-lab-ctx{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;flex:none;
+  padding:9px 20px;font:11px var(--mono);color:var(--sub);
+  border-bottom:1px solid var(--headLn);background:var(--embedBg)}
+.dfe-lab-ctx svg{color:var(--brand);flex:none}
+.dfe-lab-ctx b{color:var(--brand);font-weight:600}
+.dfe-lab-ctx .sep{color:var(--dim);margin:0 2px}
+
+/* 消息流 */
+.dfe-lab-msgs{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:13px}
+.dfe-lab-intro{align-self:center;max-width:94%;font-size:11.5px;line-height:1.75;color:var(--dim);
+  border:1px dashed var(--okLn);background:var(--okSoft);border-radius:11px;padding:9px 15px}
+.dfe-lab-intro b{color:var(--ok);font-weight:650}
+.dfe-lab-intro em{color:var(--sub);font-style:normal;font-weight:600}
+
+.dfe-lab-u{align-self:flex-end;max-width:76%;background:var(--brand);color:#fff;
+  border-radius:13px 13px 4px 13px;padding:10px 14px;font-size:13.5px;line-height:1.6;
+  box-shadow:0 4px 14px rgba(77,107,254,.25)}
+[data-theme='t3'] .dfe-lab-u{box-shadow:0 4px 14px rgba(29,95,214,.2)}
+
+.dfe-lab-busy{align-self:flex-start;display:flex;align-items:center;gap:8px;
+  font:11px var(--mono);color:var(--dim);padding:2px 6px}
+.spin{animation:dfe-lab-spin 1.1s linear infinite}
+@keyframes dfe-lab-spin{to{transform:rotate(360deg)}}
+
+/* 卡片族 */
+.dfe-lab-card{align-self:flex-start;width:88%;background:var(--panelBg);
+  border:1px solid var(--panelLine);border-radius:13px;padding:13px 15px;
+  box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.dfe-lab-card .chead{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.dfe-lab-card .cname{font-size:12.5px;font-weight:650}
+.dfe-lab-card .cage{font:9.5px var(--mono);color:var(--dim);margin-left:auto}
+.dfe-lab-card .tag{display:inline-flex;align-items:center;gap:5px;font:9.5px var(--mono);
+  border-radius:6px;padding:1.5px 8px;border:1px solid}
+.dfe-lab-card .tag.ok{color:var(--ok);border-color:var(--okLn);background:var(--okSoft)}
+.dfe-lab-card .tag.err{color:var(--danger);border-color:var(--dangerLn);background:var(--dangerSoft)}
+.dfe-lab-card .tag.src{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft);margin-left:0}
+
+.dfe-lab-sqlbox{background:var(--embedBg);border:1px solid var(--embedLn);border-radius:10px;
+  padding:11px 13px;font:11.5px/1.75 var(--mono);color:var(--txt);
+  white-space:pre;overflow-x:auto;margin:0}
+.dfe-lab-sqlbox .kw{color:var(--brand);font-weight:600}
+[data-theme='t3'] .dfe-lab-sqlbox .kw{color:#1D5FD6}
+.dfe-lab-sqlbox .str{color:var(--ok)}
+.dfe-lab-sqlbox .cmt{color:var(--dim)}
+
+.dfe-lab-card .checkline{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:9px;font:10px var(--mono)}
+.dfe-lab-card .checkline span{display:inline-flex;align-items:center;gap:5px;color:var(--sub)}
+.dfe-lab-card .checkline .ok{color:var(--ok)}
+.dfe-lab-card .checkline.run{color:var(--dim)}
+.dfe-lab-card .errmsg{margin-top:8px;font:10.5px var(--mono);color:var(--danger);
+  background:var(--dangerSoft);border:1px solid var(--dangerLn);border-radius:7px;padding:5px 9px;word-break:break-all}
+.dfe-lab-card .retrynote{font-size:10.5px;color:var(--sub);margin-top:8px;line-height:1.65;
+  border-top:1px dashed var(--panelLine);padding-top:7px}
+.dfe-lab-card .retrynote b{color:var(--warm);font-weight:650}
+.dfe-lab-card.sql.fail{border-color:var(--dangerLn)}
+.dfe-lab-card.sql.retry{border-style:dashed}
+
+/* 结果表 */
+.dfe-lab-card.res table{width:100%;border-collapse:collapse;font-size:12px;margin-top:2px}
+.dfe-lab-card.res th{text-align:left;font:10px var(--mono);color:var(--dim);font-weight:500;
+  padding:5px 10px;border-bottom:1px solid var(--headLn);letter-spacing:.05em;white-space:nowrap}
+.dfe-lab-card.res td{padding:7px 10px;border-bottom:1px solid var(--headLn);color:var(--txt);
+  font-variant-numeric:tabular-nums;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dfe-lab-card.res tr:last-child td{border-bottom:none}
+.dfe-lab-card.res td.num{font-family:var(--mono);color:var(--sub);text-align:right}
+.dfe-lab-card.res th:nth-child(n+2){text-align:right}
+.dfe-lab-card.res .empty{font:11px var(--mono);color:var(--dim);padding:12px 4px}
+.dfe-lab-card.res .more{font:10px var(--mono);color:var(--dim);padding:7px 4px 0}
+.dfe-lab-card.res .rpfoot{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;
+  margin-top:10px;font:10px var(--mono);color:var(--dim)}
+.dfe-lab-card.res .rpfoot span{display:inline-flex;align-items:center;gap:4px}
+.dfe-lab-card.res .rpfoot .sum{color:var(--ok);margin-left:auto}
+
+.dfe-lab-finalfail{align-self:flex-start;width:88%;border:1px solid var(--dangerLn);background:var(--dangerSoft);
+  border-radius:12px;padding:12px 15px;display:flex;flex-direction:column;gap:5px}
+.dfe-lab-finalfail b{font-size:12.5px;color:var(--danger)}
+.dfe-lab-finalfail span{font:10.5px var(--mono);color:var(--danger);word-break:break-all}
+.dfe-lab-finalfail p{font-size:11px;color:var(--sub);line-height:1.6}
+
+.dfe-lab-err{align-self:flex-start;max-width:88%;display:flex;align-items:center;gap:8px;
+  font-size:11.5px;color:var(--warm);border:1px solid var(--warmLn);background:var(--warmSoft);
+  border-radius:11px;padding:9px 13px;line-height:1.6}
+
+/* gate 引导卡（无 Key · 不做模板回退） */
+.dfe-lab-gate{align-self:flex-start;width:88%;border:1px dashed var(--warmLn);background:var(--warmSoft);
+  border-radius:13px;padding:14px 16px}
+.dfe-lab-gate .cap{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:650;color:var(--warm);margin-bottom:8px}
+.dfe-lab-gate p{font-size:12px;color:var(--sub);line-height:1.75;margin:0 0 10px}
+.dfe-lab-gate p b{color:var(--txt);font-weight:650}
+.dfe-lab-gate button{font-size:12px;font-weight:600;color:var(--warm);background:transparent;
+  border:1px solid var(--warmLn);border-radius:9px;padding:7px 14px;cursor:pointer;transition:.25s}
+.dfe-lab-gate button:hover{background:var(--warm);color:#fff}
+
+/* chips */
+.dfe-lab-chips{display:flex;flex-wrap:wrap;gap:7px;padding:11px 20px 4px;flex:none}
+.dfe-lab-chips button{font-size:11.5px;color:var(--sub);background:var(--embedBg);
+  border:1px solid var(--embedLn);border-radius:999px;padding:5.5px 13px;cursor:pointer;transition:.22s}
+.dfe-lab-chips button:hover:not(:disabled){color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
+.dfe-lab-chips button:disabled{opacity:.4;cursor:not-allowed}
+
+/* dock */
+.dfe-lab-dock{flex:none;padding:12px 20px 14px;border-top:1px solid var(--panelLine);background:var(--embedBg)}
+.dfe-lab-dock .row{display:flex;align-items:center;gap:9px}
+.dfe-lab-dock .labtag{display:inline-flex;align-items:center;gap:5px;flex:none;
+  font:10px var(--mono);color:var(--ok);border:1px solid var(--okLn);background:var(--okSoft);
+  border-radius:7px;padding:4px 8px}
+.dfe-lab-dock input{flex:1;background:var(--panelBg);border:1px solid var(--embedLn);border-radius:11px;
+  padding:10px 14px;font-size:13px;color:var(--txt);outline:none;transition:border-color .25s;font-family:inherit}
+.dfe-lab-dock input:focus{border-color:var(--brandLn)}
+.dfe-lab-dock input:disabled{opacity:.55}
+.dfe-lab-dock input::placeholder{color:var(--dim)}
+.dfe-lab-dock .send{display:inline-flex;align-items:center;gap:6px;flex:none;
+  background:var(--brand);color:#fff;border:none;border-radius:10px;padding:10px 16px;
+  font-size:12.5px;font-weight:600;cursor:pointer;transition:.25s}
+.dfe-lab-dock .send:hover:not(:disabled){filter:brightness(1.12)}
+.dfe-lab-dock .send:disabled{opacity:.4;cursor:not-allowed}
+.dfe-lab-dock .tip{font:9.5px var(--mono);color:var(--dim);text-align:center;margin-top:9px;letter-spacing:.02em}

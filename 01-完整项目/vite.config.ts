@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import type { ProxyOptions } from 'vite';
+import { labApiPlugin } from './server/labApi';
 
 /**
  * 百炼 WebSocket 最小本地代理（浏览器 WS 无法携带 Authorization Header 的标准解法）
@@ -84,7 +85,7 @@ const dashscopeHttpProxy: ProxyOptions = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), labApiPlugin()],
   server: {
     host: true,
     port: 5173,

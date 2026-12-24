@@ -139,6 +139,12 @@
 .dfe-cta.fuse.rerun{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
 .dfe-cta.ghost{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
 .dfe-cta.ghost:hover{color:var(--brand);border-color:var(--brandLn);filter:none}
+/* 取数实验室入口（真实链路 · ok 语言；未接入弱化为 warm 虚线提示态） */
+.dfe-cta.lab{background:var(--okSoft);color:var(--ok);border-color:var(--okLn)}
+.dfe-cta.lab:hover{filter:none;border-color:var(--ok);box-shadow:0 0 0 3px var(--okSoft)}
+.dfe-cta.lab.off{background:transparent;color:var(--warm);border-color:var(--warmLn);border-style:dashed}
+.dfe-cta.warn{background:var(--warmSoft);color:var(--warm);border-color:var(--warmLn)}
+.dfe-cta.warn:hover{filter:none}
 /* 指标带 */
 .dfe-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .dfe-metric{display:flex;flex-direction:column;gap:5px;background:var(--panelBg);border:1px solid var(--panelLine);

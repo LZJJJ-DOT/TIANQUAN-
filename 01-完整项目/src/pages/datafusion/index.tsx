@@ -8,8 +8,10 @@ import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
 import { DB_SOURCES, DFE_PIPELINE } from '../../data/databases';
 import { TASKS_BASE } from '../../data/misc';
+import LabDrawer from './Lab';
 import '../tianquan/tianquan.css';
 import './datafusion.css';
+import './lab.css';
 
 /* ═══ 数据融合中心 DFE（沉浸式 · theme-lab 双主题）═══
  * 数据源卡片网格（同广场/Skill 范式）+ 详情抽屉「表清单 × 字段语义标注」双栏；
@@ -119,7 +121,7 @@ function mappingYaml(db: DbSource): string {
 }
 
 export default function DataFusionPage() {
-  const { page, setPage, toast } = useApp();
+  const { page, setPage, toast, apiReady } = useApp();
   const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
   useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
 
@@ -192,6 +194,13 @@ export default function DataFusionPage() {
     setPage('tianquan');
   };
 
+  /* 取数实验室：真模型生成 SQL → 服务端沙箱 → SQLite 只读执行（apiReady 门控，无模板回退） */
+  const [labOpen, setLabOpen] = useState(false);
+  const openLab = () => {
+    if (!apiReady) toast('实验室需要真实链路：请先在「模型与工具 → 平台接入」配置 API Key（不做模板回退）', 'info');
+    setLabOpen(true);
+  };
+
   /* 漂移 → 生成重映射提案 → 去评测页审批（PR-0088 由评测页读同一标记呈现） */
   const makeDriftProposal = () => {
     localStorage.setItem(DRIFT_KEY, '1');
@@ -223,6 +232,13 @@ export default function DataFusionPage() {
           <Play size={12} />
           {fuse === 'running' ? `融合中 ${Math.min(99, Math.round((fuseStep / FUSE_STEPS.length) * 100))}%`
             : fuse === 'done' ? '重新融合' : '一键融合'}
+        </button>
+        <button
+          className={`dfe-cta lab${apiReady ? '' : ' off'}`}
+          onClick={openLab}
+          title={apiReady ? '真实链路：GLM 生成 SQL → 服务端沙箱校验 → SQLite 只读执行' : '未配置 API Key——实验室不做模板回退，先在模型与工具接入'}
+        >
+          <FlaskConical size={12} />取数实验室{apiReady ? '' : ' · 未接入'}
         </button>
         <button className="dfe-cta ghost" onClick={() => gotoTianquan('task-demo4')}>
           <Play size={12} />四库联查演示
@@ -363,10 +379,10 @@ export default function DataFusionPage() {
                 ].map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}
               </div>
               <div className="dfe-rp-ops">
-                <button className="dfe-cta" onClick={() => gotoTianquan('task-demo4')}>
-                  <Play size={12} />在天权中验证查询
+                <button className={`dfe-cta${apiReady ? '' : ' warn'}`} onClick={openLab}>
+                  <FlaskConical size={12} />在实验室验证查询
                 </button>
-                <span className="note">四库联查将基于本次融合的统一语义视图执行（深链即开演）</span>
+                <span className="note">基于本次融合的统一语义视图真实生成并执行 SQL（实验室模式 · {apiReady ? '已接入真实链路' : '未配置 API Key'}）</span>
               </div>
             </div>
 
@@ -517,6 +533,9 @@ export default function DataFusionPage() {
           </div>
         </div>
       )}
+
+      {/* ═══ 取数实验室 · 860px 抽屉（真实链路 NL2SQL） ═══ */}
+      <LabDrawer open={labOpen} onClose={() => setLabOpen(false)} />
     </div>
   );
 }

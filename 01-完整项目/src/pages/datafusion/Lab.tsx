@@ -1,0 +1,343 @@
+/**
+ * 取数实验室 · 860px 抽屉（真实链路：GLM 生成 SQL → 服务端沙箱 → SQLite 只读执行）
+ * - 入口门控：未配置 API Key（apiReady=false）不做模板回退，只显示引导卡
+ * - 失败-修正：沙箱试执行错误回喂模型自动重试一次（真实 NL2SQL 工程样貌，不隐藏）
+ * - 治理徽章：仅 SELECT / LIMIT 注入 / 行级权限 注入 + 审计留痕 req-xxxx
+ */
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { FlaskConical, X, ShieldCheck, SendHorizonal, AlertTriangle, RefreshCw, Database } from 'lucide-react';
+import { useApp } from '../../store/AppContext';
+import { zhipuChat } from '../../llm/zhipuClient';
+
+type GenTurn = {
+  k: 'gen'; sql: string; genMs: number;
+  state: 'run' | 'ok' | 'fail' | 'retry-ok' | 'retry-fail';
+  err?: string; attempt: 1 | 2;
+};
+type Turn =
+  | { k: 'user'; q: string }
+  | GenTurn
+  | { k: 'busy'; text: string }
+  | { k: 'res'; cols: string[]; rows: unknown[][]; ms: number; reqId: string; limitInjected: boolean; truncated: boolean; summary: string }
+  | { k: 'final-fail'; err: string }
+  | { k: 'error'; text: string };
+
+const CHIPS = [
+  '海淀区近30天纠纷类警情有多少？',
+  '全市各区近7天警情量排名',
+  '查一下重点人员张三的档案',
+  '张三涉及哪些案件？',
+  '京N8F2Q6 近期过车轨迹',
+  '上个月每周盗窃警情趋势',
+  '哪些点位近30天重复报警3次以上？',
+];
+
+let ddlCache = '';
+async function loadDdl(): Promise<string> {
+  if (ddlCache) return ddlCache;
+  try {
+    const r = await fetch('/api/lab/schema');
+    const j = (await r.json()) as { ddl: string };
+    ddlCache = j.ddl ?? '';
+  } catch { ddlCache = ''; }
+  return ddlCache;
+}
+
+const SYS = (ddl: string) => `你是天权平台的 NL2SQL 引擎，把警务问数需求翻译成一条 SQLite 查询。
+数据库是统一语义空间（语义视图），DDL 如下：
+${ddl}
+
+规则：
+1. 只输出一条 SQL（以 SELECT 或 WITH 开头），不要任何解释，不要 markdown 代码块标记。
+2. 只能使用上述表和字段；禁止发明字段（如"周"须用 strftime('%W', time) 现算）。
+3. 时间范围用 date('now','-30 day')、date('now','-7 day') 等 SQLite 原生写法。
+4. 结果列用 AS 起中文别名（如 AS 警情量）。
+5. 找人 / 轨迹类查询按时间倒序并加 LIMIT 20；统计聚合类不用 LIMIT。
+
+示例：
+问：海淀区近30天纠纷类警情有多少？
+SQL：SELECT COUNT(*) AS 警情量 FROM alarm_view WHERE district = '海淀区' AND type = '纠纷' AND time >= date('now','-30 day')
+问：上个月每周的盗窃警情趋势
+SQL：SELECT strftime('%W', time) AS 周, COUNT(*) AS 警情量 FROM alarm_view WHERE type = '盗窃' AND time >= date('now','-30 day') GROUP BY 周 ORDER BY 周`;
+
+function extractSql(text: string): string {
+  let t = text.trim();
+  const fence = t.match(/```(?:sql)?\s*([\s\S]*?)```/i);
+  if (fence) t = fence[1].trim();
+  const m = t.match(/((?:SELECT|WITH)\b[\s\S]*)/i);
+  if (m) t = m[1];
+  return t.replace(/;+\s*$/, '').trim();
+}
+
+async function runSql(sql: string): Promise<{ ok: boolean; error?: string; cols?: string[]; rows?: unknown[][]; ms?: number; reqId?: string; limitInjected?: boolean }> {
+  const r = await fetch('/api/lab/query', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql }),
+  });
+  return r.json();
+}
+
+/* SQL 着色：字符串 / 注释 / 关键字 */
+function hlSql(sql: string): ReactNode[] {
+  const re = /('[^']*')|(--[^\n]*)|\b(SELECT|FROM|WHERE|GROUP BY|ORDER BY|LIMIT|JOIN|LEFT JOIN|INNER JOIN|ON|AS|AND|OR|NOT|NULL|LIKE|IN|BETWEEN|DISTINCT|HAVING|WITH|COUNT|SUM|AVG|MAX|MIN|DESC|ASC|date|strftime)\b/gi;
+  const parts: ReactNode[] = [];
+  let last = 0, m: RegExpExecArray | null, i = 0;
+  while ((m = re.exec(sql))) {
+    if (m.index > last) parts.push(sql.slice(last, m.index));
+    parts.push(<span key={i++} className={m[1] ? 'str' : m[2] ? 'cmt' : 'kw'}>{m[0]}</span>);
+    last = re.lastIndex;
+  }
+  if (last < sql.length) parts.push(sql.slice(last));
+  return parts;
+}
+
+const fmtCell = (v: unknown): string => {
+  if (v === null || v === undefined) return '—';
+  if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(2);
+  return String(v);
+};
+
+const badge = (n: number) => (n === 1 ? '首次生成' : `修正重试 · ${n - 1}/1`);
+
+export default function LabDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { apiConfig, apiReady, toast, setPage } = useApp();
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [ddl, setDdl] = useState('');
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { if (open) void loadDdl().then(setDdl); }, [open]);
+  useEffect(() => { const el = bodyRef.current; if (el) el.scrollTop = el.scrollHeight; }, [turns, busy]);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && open) onClose(); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [open, onClose]);
+
+  /* 多轮：带最近 2 轮问答做上下文 */
+  const history = (): { role: 'user' | 'assistant'; content: string }[] => {
+    const out: { role: 'user' | 'assistant'; content: string }[] = [];
+    let n = 0;
+    for (let i = turns.length - 1; i >= 0 && n < 2; i--) {
+      const t = turns[i];
+      if (t.k === 'user') { out.unshift({ role: 'user', content: t.q }); n++; }
+      else if ((t.k === 'gen') && (t.state === 'ok' || t.state === 'retry-ok')) {
+        out.unshift({ role: 'assistant', content: t.sql });
+      }
+    }
+    return out;
+  };
+
+  const ask = useCallback(async (q: string) => {
+    const question = q.trim();
+    if (!question || busy || !apiReady || !apiConfig) return;
+    setBusy(true);
+    setInput('');
+    const d = await loadDdl();
+    setTurns((t) => [...t, { k: 'user', q: question }, { k: 'busy', text: 'GLM 正在生成 SQL…' }]);
+
+    const gen = async (extra: { role: 'user' | 'assistant'; content: string }[], attempt: 1 | 2): Promise<{ sql: string; genMs: number }> => {
+      const t0 = performance.now();
+      const r = await zhipuChat(apiConfig, {
+        messages: [{ role: 'system', content: SYS(d) }, ...history(), ...extra],
+        temperature: 0.1,
+        maxTokens: 700,
+      });
+      return { sql: extractSql(r.content), genMs: Math.round(performance.now() - t0) };
+    };
+
+    try {
+      /* 第一次生成 */
+      const g1 = await gen([{ role: 'user', content: question }], 1);
+      setTurns((t) => [...t.filter((x) => x.k !== 'busy'), { k: 'gen', sql: g1.sql, genMs: g1.genMs, state: 'run', attempt: 1 }]);
+      const out1 = await runSql(g1.sql);
+      if (out1.ok) {
+        setTurns((t) => t.map((x) => (x.k === 'gen' && x.attempt === 1 && x.state === 'run' ? { ...x, state: 'ok' as const } : x)));
+        pushResult(out1);
+        setBusy(false);
+        return;
+      }
+      /* 失败 → 错误回喂自动修正重试一次 */
+      setTurns((t) => [
+        ...t.map((x) => (x.k === 'gen' && x.attempt === 1 && x.state === 'run' ? { ...x, state: 'fail' as const, err: out1.error } : x)),
+        { k: 'busy', text: '沙箱捕获执行错误，回喂模型自动修正…' },
+      ]);
+      const g2 = await gen([
+        { role: 'user', content: question },
+        { role: 'assistant', content: g1.sql },
+        { role: 'user', content: `刚才的 SQL 执行失败，错误信息：${out1.error}。请修正后重新输出一条 SQL（只输出 SQL 本身）。` },
+      ], 2);
+      setTurns((t) => [...t.filter((x) => x.k !== 'busy'), { k: 'gen', sql: g2.sql, genMs: g2.genMs, state: 'run', attempt: 2 }]);
+      const out2 = await runSql(g2.sql);
+      if (out2.ok) {
+        setTurns((t) => t.map((x) => (x.k === 'gen' && x.attempt === 2 && x.state === 'run' ? { ...x, state: 'retry-ok' as const } : x)));
+        pushResult(out2);
+      } else {
+        setTurns((t) => [...t.map((x) => (x.k === 'gen' && x.attempt === 2 && x.state === 'run' ? { ...x, state: 'retry-fail' as const, err: out2.error } : x)),
+          { k: 'final-fail', err: out2.error ?? '执行失败' }]);
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setTurns((t) => [...t.filter((x) => x.k !== 'busy'), { k: 'error', text: `模型调用失败：${msg}` }]);
+    }
+    setBusy(false);
+
+    function pushResult(out: { cols?: string[]; rows?: unknown[][]; ms?: number; reqId?: string; limitInjected?: boolean }) {
+      const cols = out.cols ?? [];
+      const rows = out.rows ?? [];
+      const single = rows.length === 1 && cols.length === 1;
+      const summary = single
+        ? `共 ${fmtCell(rows[0][0])} 条记录`
+        : rows.length > 1 && cols.length === 2 && /count|量|数|n$/i.test(cols[1] ?? '')
+          ? `${rows.length} 组聚合结果，峰值 ${fmtCell(rows.slice().sort((a, b) => Number(b[1]) - Number(a[1]))[0][0])}`
+          : `返回 ${rows.length} 行结果`;
+      setTurns((t) => [...t, {
+        k: 'res', cols, rows, ms: out.ms ?? 0, reqId: out.reqId ?? '',
+        limitInjected: !!out.limitInjected, truncated: rows.length >= 500, summary,
+      }]);
+    }
+  }, [apiConfig, apiReady, busy]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <>
+      <div className={`dfe-lab-mask${open ? ' on' : ''}`} onClick={onClose} />
+      <aside className={`dfe-lab${open ? ' open' : ''}`} aria-hidden={!open}>
+        {/* 头部 */}
+        <header className="dfe-lab-hd">
+          <span className="ic"><FlaskConical size={17} strokeWidth={2} /></span>
+          <div className="tt"><b>取数实验室</b><i>NL2SQL · 真实链路验证</i></div>
+          <span className={`mode${apiReady ? '' : ' off'}`}>
+            <i className="dot" />{apiReady ? '实验室模式 · 已接入' : '未接入真实链路'}
+          </span>
+          <button className="dfe-x" onClick={onClose}><X size={15} /></button>
+        </header>
+
+        {/* 语境条：携带融合参数 */}
+        <div className="dfe-lab-ctx">
+          <Database size={11} />
+          正在查询：<b>统一语义空间</b> · alarm_view 等 6 张语义视图
+          <span className="sep">｜</span><b>412</b> 字段映射 · 覆盖率 96%
+          <span className="sep">｜</span>融合第 <b>128</b> 期
+        </div>
+
+        {/* 消息流 */}
+        <div className="dfe-lab-msgs" ref={bodyRef}>
+          <div className="dfe-lab-intro">
+            <b>实验室模式</b> = 为平台配置真实智谱 API Key 后的取数能力。自然语言 →{' '}
+            <em>GLM 真实生成 SQL</em> → 服务端沙箱校验 → SQLite 只读执行 → 脱敏返回；
+            失败自动回喂错误并重试一次。数据为本地模拟的语义视图（6 表 · 约 2,500 行），
+            <em>无模板回退</em>——降级会污染可信度。
+          </div>
+
+          {!apiReady && (
+            <div className="dfe-lab-gate">
+              <div className="cap"><AlertTriangle size={12} />需要真实链路</div>
+              <p>当前未接入真实模型。请前往「模型与工具 → 平台接入」配置智谱 API Key 并切换为真实模式，
+                此入口即恢复真实生成与执行（不提供模板匹配回退）。</p>
+              <button onClick={() => { onClose(); window.location.hash = '#/models'; setPage('models'); toast('在「平台接入」配置智谱 API Key 后返回实验室', 'info'); }}>
+                前往配置 API 接入 →
+              </button>
+            </div>
+          )}
+
+          {turns.map((t, i) => {
+            if (t.k === 'user') return <div key={i} className="dfe-lab-u">{t.q}</div>;
+            if (t.k === 'busy') return (
+              <div key={i} className="dfe-lab-busy"><RefreshCw size={11} className="spin" />{t.text}</div>
+            );
+            if (t.k === 'gen') return (
+              <div key={i} className={`dfe-lab-card sql${t.state.includes('fail') ? ' fail' : ''}${t.attempt === 2 ? ' retry' : ''}`}>
+                <div className="chead">
+                  <span className="cname">NL2SQL · {badge(t.attempt)}</span>
+                  {t.state === 'fail' && <span className="tag err">✗ 执行失败</span>}
+                  {t.state === 'retry-ok' && <span className="tag ok">✓ 重试成功</span>}
+                  {t.state === 'retry-fail' && <span className="tag err">✗ 重试仍失败</span>}
+                  <span className="cage">GLM · {(t.genMs / 1000).toFixed(1)}s</span>
+                </div>
+                <pre className="dfe-lab-sqlbox">{hlSql(t.sql)}</pre>
+                {t.err && <div className="errmsg">✗ {t.err}</div>}
+                {t.state === 'run' && <div className="checkline run"><RefreshCw size={10} className="spin" />服务端沙箱执行中…</div>}
+                {(t.state === 'ok' || t.state === 'retry-ok') && (
+                  <div className="checkline">
+                    <span className="ok">✓ 仅 SELECT · 白名单通过</span>
+                    <span className="ok">✓ LIMIT 500 已注入</span>
+                    <span className="ok">✓ 行级权限注入（演示：全量）</span>
+                  </div>
+                )}
+                {t.state === 'fail' && (
+                  <div className="retrynote">沙箱试执行捕获错误 → 错误信息回喂模型 <b>自动修正重试（1/1）</b>——失败-修正是 NL2SQL 工程的真实样貌，不隐藏。</div>
+                )}
+              </div>
+            );
+            if (t.k === 'res') return (
+              <div key={i} className="dfe-lab-card res">
+                <div className="chead">
+                  <span className="cname">查询结果</span>
+                  <span className="tag src">来源：语义视图（统一数据空间）</span>
+                  <span className="cage">{t.rows.length} 行 · {t.ms}ms · SQLite 只读</span>
+                </div>
+                {t.rows.length === 0 ? (
+                  <div className="empty">0 行（条件过严或数据窗口外）</div>
+                ) : (
+                  <table>
+                    <thead><tr>{t.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+                    <tbody>
+                      {t.rows.slice(0, 8).map((r, ri2) => (
+                        <tr key={ri2}>{r.map((v, ci) => <td key={ci} className={typeof v === 'number' ? 'num' : ''}>{fmtCell(v)}</td>)}</tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+                {(t.rows.length > 8 || t.truncated) && (
+                  <div className="more">…{t.rows.length - Math.min(8, t.rows.length)} 行未展示{t.truncated ? ' · 已达 LIMIT 500' : ''}</div>
+                )}
+                <div className="rpfoot">
+                  <span><ShieldCheck size={10} /> 审计留痕 {t.reqId}</span>
+                  <span>{t.limitInjected ? 'LIMIT 由沙箱自动注入' : 'LIMIT 已由模型给出'}</span>
+                  <span className="sum">{t.summary}</span>
+                </div>
+              </div>
+            );
+            if (t.k === 'final-fail') return (
+              <div key={i} className="dfe-lab-finalfail">
+                <b>两次生成均执行失败</b>
+                <span>{t.err}</span>
+                <p>可换个问法重试，或检查该问法是否超出语义视图覆盖范围。</p>
+              </div>
+            );
+            return <div key={i} className="dfe-lab-err"><AlertTriangle size={11} />{t.text}</div>;
+          })}
+        </div>
+
+        {/* 快捷问法 */}
+        <div className="dfe-lab-chips">
+          {CHIPS.map((c) => (
+            <button key={c} disabled={!apiReady || busy} onClick={() => void ask(c)}>{c}</button>
+          ))}
+        </div>
+
+        {/* 底部输入 */}
+        <footer className="dfe-lab-dock">
+          <div className="row">
+            <span className="labtag"><FlaskConical size={10} />实验室</span>
+            <input
+              value={input}
+              placeholder={apiReady ? '输入问数需求，将真实生成并执行 SQL…' : '未接入真实链路——配置 API Key 后可用'}
+              disabled={!apiReady}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') void ask(input); }}
+            />
+            <button className="send" disabled={!apiReady || busy || !input.trim()} onClick={() => void ask(input)}>
+              <SendHorizonal size={13} />发送
+            </button>
+          </div>
+          <div className="tip">
+            {ddl ? '语义视图 DDL 已就绪 · ' : ''}GLM 真实生成 · 服务端沙箱（仅 SELECT · LIMIT · 权限）· SQLite 只读执行 · 数据本地模拟
+          </div>
+        </footer>
+      </aside>
+    </>
+  );
+}
