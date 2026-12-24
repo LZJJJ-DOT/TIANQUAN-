@@ -69,11 +69,8 @@ function handleQuery(rawSql: string) {
     return { ok: false as const, error: e instanceof Error ? e.message : String(e), reqId };
   }
   const cols = rows.length ? Object.keys(rows[0]) : (db().prepare(limited).columns().map((c) => c.name) ?? []);
-  const masked = rows.map((r) => {
-    const o: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(r)) o[k] = maskValue(k, v);
-    return o;
-  });
+  /* 行转为与 cols 对齐的数组（前端表格直接渲染；对象键序在不同查询下不稳定） */
+  const masked = rows.map((r) => cols.map((c) => maskValue(c, (r as Record<string, unknown>)[c])));
   const ms = Date.now() - t0;
   audit.unshift({ reqId, at: new Date().toISOString(), sql: clean.slice(0, 200), ms, rows: masked.length, ok: true });
   return { ok: true as const, cols, rows: masked, ms, reqId, limitInjected: limited !== clean, permission: 'full' };

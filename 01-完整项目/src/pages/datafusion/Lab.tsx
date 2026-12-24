@@ -186,7 +186,10 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
 
     function pushResult(out: { cols?: string[]; rows?: unknown[][]; ms?: number; reqId?: string; limitInjected?: boolean }) {
       const cols = out.cols ?? [];
-      const rows = out.rows ?? [];
+      /* 兜底：对象行（旧形状）→ 与 cols 对齐的数组行，防 r.map 非函数白屏 */
+      const rows = (out.rows ?? []).map((r) =>
+        Array.isArray(r) ? r : cols.map((c) => (r as Record<string, unknown>)?.[c] ?? null),
+      );
       const single = rows.length === 1 && cols.length === 1;
       const summary = single
         ? `共 ${fmtCell(rows[0][0])} 条记录`
