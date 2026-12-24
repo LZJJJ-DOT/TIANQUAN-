@@ -37,7 +37,7 @@ export const DB_SOURCES: DbSource[] = [
     kind: 'structured',
     rowsLabel: '862 万条',
     status: 'connected',
-    views: [{ name: 'person_view', from: 'person_info' }],
+    views: [{ name: 'person_view', from: 'person_info + household + population_flow（库内聚合）' }],
     tables: [
       {
         id: 'tb-person',
