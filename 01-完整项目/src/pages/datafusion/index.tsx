@@ -12,6 +12,8 @@ import LabDrawer, { loadSchema, type LabTable } from './Lab';
 import ConnectWizard from './ConnectWizard';
 import MappingWorkbench from './MappingWorkbench';
 import EntityQueue from './EntityQueue';
+import GraphQuery from './GraphQuery';
+import IngestStudio from './IngestStudio';
 import '../tianquan/tianquan.css';
 import './datafusion.css';
 import './lab.css';
@@ -320,6 +322,9 @@ export default function DataFusionPage() {
   /* ═══ C1-④ 实体复核队列（融合产物区入口） ═══ */
   const [queueOpen, setQueueOpen] = useState(false);
 
+  /* ═══ C2-⑥ 多模态入库台 ═══ */
+  const [ingestOpen, setIngestOpen] = useState(false);
+
   /* ═══ C1-① 接入向导 + 管线节点可点 ═══ */
   const [wizardOpen, setWizardOpen] = useState(false);
   const [localSources, setLocalSources] = useState<{ src: DbSource; badge: string }[]>([]);
@@ -333,7 +338,11 @@ export default function DataFusionPage() {
       prodRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    if (key === 'relation') return toast('关系构建为自动步骤（离线建图）——图谱查询卡将在 C2 上线', 'info');
+    if (key === 'relation') {
+      if (fuse !== 'done') return toast('先执行「一键融合」——图谱查询卡在融合产物区', 'info');
+      prodRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     if (key === 'ontology') { setSel('db-alert'); setTab('views'); return; }
     if (key === 'space') return openLab();
   };
@@ -509,6 +518,8 @@ export default function DataFusionPage() {
         {/* 融合报告 + 融合产物（执行完成后出现） */}
         {fuse === 'done' && (
           <div ref={prodRef}>
+            {/* C2-⑤ 图谱查询卡（关系构建的消费端 · 真查图遍历） */}
+            <GraphQuery onNotice={(m) => toast(m, 'info')} />
             <div className="dfe-report">
               <div className="dfe-rp-cap">
                 融合报告 · 第 128 期
@@ -559,6 +570,7 @@ export default function DataFusionPage() {
                   <div className="row"><i>视频</i><b>310</b><span>抽帧+事件向量化</span></div>
                 </div>
                 <span className="hint">只有非结构化进向量库；结构化留在语义视图供 SQL 精确查询</span>
+                <button className="lnk" onClick={() => setIngestOpen(true)}>配置入库管线（入库台） →</button>
                 <button className="lnk" onClick={() => { window.location.hash = '#/multimodal'; setPage('multimodal'); }}>前往多模态中心 →</button>
               </div>
             </div>
@@ -680,6 +692,9 @@ export default function DataFusionPage() {
 
       {/* ═══ 取数实验室 · 860px 抽屉（真实链路 NL2SQL） ═══ */}
       <LabDrawer open={labOpen} onClose={() => setLabOpen(false)} />
+
+      {/* ═══ C2-⑥ 多模态入库台 ═══ */}
+      <IngestStudio open={ingestOpen} onClose={() => setIngestOpen(false)} onDone={(m) => toast(m, 'success')} />
 
       {/* ═══ C1-④ 实体复核队列 · 概率匹配 + 人在环路 ═══ */}
       <EntityQueue
