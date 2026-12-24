@@ -37,6 +37,7 @@ export const DB_SOURCES: DbSource[] = [
     kind: 'structured',
     rowsLabel: '862 万条',
     status: 'connected',
+    views: ['person_view'],
     tables: [
       {
         id: 'tb-person',
@@ -88,6 +89,7 @@ export const DB_SOURCES: DbSource[] = [
     kind: 'structured',
     rowsLabel: '1,240 万条',
     status: 'connected',
+    views: ['vehicle_view', 'vehicle_pass'],
     tables: [
       {
         id: 'tb-vehicle',
@@ -141,6 +143,7 @@ export const DB_SOURCES: DbSource[] = [
     kind: 'structured',
     rowsLabel: '15.2 万条',
     status: 'connected',
+    views: ['alarm_view'],
     tables: [policeEvent, {
       id: 'tb-dispatch',
       name: 'dispatch_record',
@@ -175,6 +178,7 @@ export const DB_SOURCES: DbSource[] = [
     kind: 'structured',
     rowsLabel: '5.1 万条',
     status: 'connected',
+    views: ['case_view', 'case_person_rel'],
     tables: [
       {
         id: 'tb-case',
@@ -225,6 +229,7 @@ export const DB_SOURCES: DbSource[] = [
     kind: 'structured',
     rowsLabel: '8.6 万条',
     status: 'connected',
+    views: ['person_view'],
     tables: [
       {
         id: 'tb-focus-person',

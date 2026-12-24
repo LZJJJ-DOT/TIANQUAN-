@@ -35,20 +35,6 @@
   border-radius:7px;padding:3px 9px;cursor:pointer;transition:.22s}
 .dfe-lab-ctx .audit-btn:hover{color:var(--ok);border-color:var(--okLn);background:var(--okSoft)}
 
-/* 语义视图浏览条（点表名=真实沙箱查询翻数据） */
-.dfe-lab-tables{display:flex;align-items:center;flex-wrap:wrap;gap:6px;flex:none;
-  padding:9px 20px 3px;border-bottom:1px solid var(--headLn)}
-.dfe-lab-tables .cap{font:10px var(--mono);color:var(--dim);flex:none;letter-spacing:.04em}
-.dfe-lab-tables .hint{font:10.5px var(--mono);color:var(--dim)}
-.dfe-lab-tables button{display:inline-flex;align-items:center;gap:6px;
-  background:var(--embedBg);border:1px solid var(--embedLn);border-radius:8px;
-  padding:4.5px 10px;cursor:pointer;transition:.22s;font-family:var(--mono)}
-.dfe-lab-tables button:hover:not(:disabled){border-color:var(--brandLn);background:var(--brandSoft);transform:translateY(-1px)}
-.dfe-lab-tables button:disabled{opacity:.45;cursor:not-allowed}
-.dfe-lab-tables button b{font:10.5px var(--mono);font-weight:600;color:var(--txt)}
-.dfe-lab-tables button i{font:10px var(--mono);font-style:normal;color:var(--sub)}
-.dfe-lab-tables button em{font:9.5px var(--mono);font-style:normal;color:var(--dim)}
-
 /* 消息流 */
 .dfe-lab-msgs{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:13px}
 .dfe-lab-intro{align-self:center;max-width:94%;font-size:11.5px;line-height:1.75;color:var(--dim);

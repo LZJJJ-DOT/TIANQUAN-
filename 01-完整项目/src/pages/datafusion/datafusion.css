@@ -145,6 +145,35 @@
 .dfe-cta.lab.off{background:transparent;color:var(--warm);border-color:var(--warmLn);border-style:dashed}
 .dfe-cta.warn{background:var(--warmSoft);color:var(--warm);border-color:var(--warmLn)}
 .dfe-cta.warn:hover{filter:none}
+
+/* ═══ 源抽屉「语义视图」Tab（融合产物真实预览） ═══ */
+.dfe-views{display:flex;flex-direction:column;gap:11px}
+.dfe-views .dfe-intro code{font:10.5px var(--mono);color:var(--brand);background:var(--brandSoft);
+  border-radius:5px;padding:1px 6px}
+.dfe-views-none{font:11px var(--mono);color:var(--dim);border:1px dashed var(--embedLn);
+  border-radius:10px;padding:12px 14px;line-height:1.7}
+.dfe-view-card{background:var(--panelBg);border:1px solid var(--panelLine);border-radius:12px;padding:12px 14px}
+.dfe-view-card .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dfe-view-card .nm{display:inline-flex;align-items:center;gap:6px;font:11.5px var(--mono);
+  font-weight:600;color:var(--txt)}
+.dfe-view-card .nm svg{color:var(--brand)}
+.dfe-view-card .cn{font-size:11.5px;color:var(--sub)}
+.dfe-view-card .ct{font:10px var(--mono);color:var(--dim);margin-left:auto}
+.dfe-view-card .pv{font:10.5px var(--mono);color:var(--ok);background:var(--okSoft);
+  border:1px solid var(--okLn);border-radius:7px;padding:4.5px 12px;cursor:pointer;transition:.22s}
+.dfe-view-card .pv:hover:not(:disabled){border-color:var(--ok)}
+.dfe-view-card .pv:disabled{opacity:.55;cursor:wait}
+.dfe-view-card .pverr{margin-top:9px;font:10.5px var(--mono);color:var(--danger);
+  background:var(--dangerSoft);border:1px solid var(--dangerLn);border-radius:7px;padding:5px 9px}
+.dfe-view-card .pvmeta{margin-top:10px;font:10px var(--mono);color:var(--dim);letter-spacing:.02em}
+.dfe-view-card .pvtbl-wrap{margin-top:7px;overflow-x:auto;border:1px solid var(--embedLn);border-radius:9px}
+.dfe-view-card .pvtbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.dfe-view-card .pvtbl th{text-align:left;font:9.5px var(--mono);color:var(--dim);font-weight:500;
+  padding:6px 10px;border-bottom:1px solid var(--headLn);white-space:nowrap;background:var(--embedBg)}
+.dfe-view-card .pvtbl td{padding:6.5px 10px;border-bottom:1px solid var(--headLn);color:var(--txt);
+  font-variant-numeric:tabular-nums;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.dfe-view-card .pvtbl tr:last-child td{border-bottom:none}
+.dfe-view-card .pvtbl td.num{font-family:var(--mono);color:var(--sub)}
 /* 指标带 */
 .dfe-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .dfe-metric{display:flex;flex-direction:column;gap:5px;background:var(--panelBg);border:1px solid var(--panelLine);

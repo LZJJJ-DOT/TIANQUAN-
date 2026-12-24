@@ -8,7 +8,7 @@ import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
 import { DB_SOURCES, DFE_PIPELINE } from '../../data/databases';
 import { TASKS_BASE } from '../../data/misc';
-import LabDrawer from './Lab';
+import LabDrawer, { loadSchema, type LabTable } from './Lab';
 import '../tianquan/tianquan.css';
 import './datafusion.css';
 import './lab.css';
@@ -46,9 +46,10 @@ const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof La
   },
 ];
 
-type TabKey = 'tables' | 'pipeline' | 'mapping';
+type TabKey = 'tables' | 'views' | 'mapping' | 'pipeline';
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'tables', label: '库表与语义' },
+  { key: 'views', label: '语义视图' },
   { key: 'mapping', label: '映射契约' },
   { key: 'pipeline', label: 'DFE 处理管线' },
 ];
@@ -118,6 +119,90 @@ function mappingYaml(db: DbSource): string {
     '  - row_count_reconcile: daily',
     `  - not_null: [${t.fields[0].name}]`,
   ].join('\n');
+}
+
+/* ═══ 源抽屉「语义视图」Tab：融合产物真实预览 ═══
+ * 天权动不了原始库（只读旁路观察者）——这里展示的是该源融合进统一语义空间后的视图；
+ * 点「预览数据」经 /api/lab/query 真实执行 SELECT * LIMIT 10（LIMIT 注入/脱敏/审计全生效），
+ * 与「库表与语义」Tab 的物理字段表构成"融合前后"对照。 */
+function SourceViews({ src }: { src: DbSource }) {
+  const { setPage } = useApp();
+  const [all, setAll] = useState<LabTable[]>([]);
+  const [pv, setPv] = useState<Record<string, { loading: boolean; cols?: string[]; rows?: unknown[][]; ms?: number; reqId?: string; err?: string }>>({});
+  useEffect(() => { void loadSchema().then((s) => setAll(s.tables)); }, []);
+  const views = (src.views ?? []).map((n) => all.find((t) => t.name === n)).filter(Boolean) as LabTable[];
+
+  const preview = async (name: string) => {
+    if (pv[name]?.loading) return;
+    setPv((p) => ({ ...p, [name]: { loading: true } }));
+    try {
+      const r = await fetch('/api/lab/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql: `SELECT * FROM ${name} LIMIT 10` }),
+      });
+      const j = (await r.json()) as { ok: boolean; error?: string; cols?: string[]; rows?: unknown[][]; ms?: number; reqId?: string };
+      if (!j.ok) throw new Error(j.error ?? '执行失败');
+      setPv((p) => ({ ...p, [name]: { loading: false, cols: j.cols, rows: j.rows, ms: j.ms, reqId: j.reqId } }));
+    } catch (e) {
+      setPv((p) => ({ ...p, [name]: { loading: false, err: e instanceof Error ? e.message : String(e) } }));
+    }
+  };
+
+  if (src.kind === 'unstructured') {
+    return (
+      <div className="dfe-d-bd">
+        <p className="dfe-intro">
+          该源为非结构化库——融合产物不进入语义视图，而是经解析、切块后进入<b>向量空间</b>
+          （文书/音频/视频 → embedding，检索走 RAG 混合检索）。结构化查询请前往结构化源或取数实验室。
+        </p>
+        <button className="dfe-cta wide" onClick={() => { window.location.hash = '#/multimodal'; setPage('multimodal'); }}>
+          前往多模态中心 →
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="dfe-d-bd dfe-views">
+      <p className="dfe-intro">
+        该源融合进统一语义空间后的视图（<b>展示的是天权侧的表，非原始库</b>——平台对源库只读旁路）。
+        点「预览数据」真实执行 <code>SELECT * LIMIT 10</code>，与「库表与语义」Tab 对照即融合前后。
+      </p>
+      {views.length === 0 ? (
+        <div className="dfe-views-none">该源的结构化视图未纳入实验室演示子集（当前子集 6 张视图覆盖警情/案件/人员/车辆四库）</div>
+      ) : views.map((v) => {
+        const p = pv[v.name];
+        return (
+          <div key={v.name} className={`dfe-view-card${p?.cols ? ' open' : ''}`}>
+            <div className="hd">
+              <span className="nm"><Table2 size={12} />{v.name}</span>
+              <span className="cn">{v.cn} · {v.desc}</span>
+              <span className="ct">{v.rows.toLocaleString()} 行</span>
+              <button className="pv" disabled={p?.loading} onClick={() => void preview(v.name)}>
+                {p?.loading ? '执行中…' : p?.cols ? '刷新' : '预览数据'}
+              </button>
+            </div>
+            {p?.err && <div className="pverr">✗ {p.err}</div>}
+            {p?.cols && (
+              <>
+                <div className="pvmeta">{p.rows?.length ?? 0} 行 · {p.ms}ms · SQLite 只读 · 审计 {p.reqId}{(p.rows?.length ?? 0) >= 10 ? ' · 展示前 10 行' : ''}</div>
+                <div className="pvtbl-wrap">
+                  <table className="pvtbl">
+                    <thead><tr>{p.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+                    <tbody>
+                      {(p.rows ?? []).map((r, i) => (
+                        <tr key={i}>{r.map((v2, j) => <td key={j} className={typeof v2 === 'number' ? 'num' : ''}>{v2 === null || v2 === undefined ? '—' : typeof v2 === 'number' ? v2 : String(v2)}</td>)}</tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function DataFusionPage() {
@@ -485,6 +570,8 @@ export default function DataFusionPage() {
                 </div>
               </div>
             </div>
+          ) : tab === 'views' ? (
+            <SourceViews src={selDb} />
           ) : tab === 'mapping' ? (
             <div className="dfe-d-bd">
               <p className="dfe-intro">

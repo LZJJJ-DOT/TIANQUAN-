@@ -152,6 +152,8 @@ export interface DbSource {
   rowsLabel: string;
   status: 'connected';
   tables: DbTable[];
+  /** 融合产物：该源映射到的语义视图（缺省=非结构化进向量空间 / 演示子集未含），详情抽屉「语义视图」Tab 真实预览 */
+  views?: string[];
 }
 
 /* ================= 知识库 ================= */
