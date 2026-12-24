@@ -18,6 +18,16 @@ export interface LlmMessage {
 export const DEFAULT_BASE_URL = 'https://open.bigmodel.cn/api/paas/v4';
 export const ZHIPU_CHAT_MODELS = ['glm-5.3', 'glm-5.3-flash'];
 
+/**
+ * 浏览器直连 open.bigmodel.cn 存在 CORS 限制：凡指向官方域名的 Base URL，
+ * dev 下一律改走本地同源代理（vite.config 的 /zhipu-proxy → open.bigmodel.cn/api/paas/v4），
+ * 用户已保存的官方地址无需改动；自建反向代理地址原样直用。
+ */
+export function resolveBaseUrl(raw: string): string {
+  const b = (raw || DEFAULT_BASE_URL).trim().replace(/\/+$/, '');
+  return /open\.bigmodel\.cn/i.test(b) ? '/zhipu-proxy' : b;
+}
+
 export function webSearchTools(): unknown[] {
   return [{ type: 'web_search', web_search: { enable: true, search_result: true } }];
 }
@@ -40,7 +50,7 @@ export interface ChatResult {
 }
 
 export async function zhipuChat(cfg: ApiConfig, opts: ChatOpts): Promise<ChatResult> {
-  const url = `${cfg.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  const url = `${resolveBaseUrl(cfg.baseUrl)}/chat/completions`;
   /* GLM-5.3 等模型「始终思考、不支持关闭」，仅接受 low/high/max —— 默认 low 取最小思考开销 */
   let thinkingSpec: { type: string } | null = opts.thinkingLevel && opts.thinkingLevel !== 'off' ? { type: opts.thinkingLevel } : { type: 'low' };
   const buildBody = (spec: { type: string } | null): Record<string, unknown> => {

@@ -49,6 +49,13 @@ const dashscopeWsProxy: ProxyOptions = {
   },
 };
 
+/** 智谱开放平台本地反向代理：浏览器直连 open.bigmodel.cn 会被 CORS 拦截，dev 下同源转发（Authorization 由前端随请求携带） */
+const zhipuProxy: ProxyOptions = {
+  target: 'https://open.bigmodel.cn',
+  changeOrigin: true,
+  rewrite: (path) => path.replace(/^\/zhipu-proxy/, '/api/paas/v4'),
+};
+
 /** 百炼 HTTP 最小本地代理：解决浏览器直连 CORS，并注入 Authorization / Workspace Header */
 const dashscopeHttpProxy: ProxyOptions = {
   target: 'https://dashscope.aliyuncs.com',
@@ -92,6 +99,7 @@ export default defineConfig({
     proxy: {
       '/dashscope-ws': dashscopeWsProxy,
       '/dashscope-http': dashscopeHttpProxy,
+      '/zhipu-proxy': zhipuProxy,
     },
   },
 });
