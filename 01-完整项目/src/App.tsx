@@ -84,11 +84,12 @@ function Shell() {
   const { page, setApiOpen } = useApp();
   useHashRoute();
 
-  /* 侧栏钉住：指针在左侧 216px 展开区时给 body 挂 sbar-pin（类在 body 上跨页面存活，
-   * 修复页面切换重挂载侧栏后静止鼠标 :hover 不重算导致的“先收起再展开”闪烁） */
+  /* 侧栏钉住：仅当指针真正处于收起态条带内（x<56）才挂 sbar-pin（类在 body 上跨页面存活，
+   * 修复页面切换重挂载侧栏后静止鼠标 :hover 不重算导致的“先收起再展开”闪烁）。
+   * 注意不能放宽到展开宽度 216——那会把内容区第一列（按钮密集区）全部变成误触命中区。 */
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
-      document.body.classList.toggle('sbar-pin', e.clientX < 216);
+      document.body.classList.toggle('sbar-pin', e.clientX < 56);
     };
     window.addEventListener('pointermove', onMove);
     return () => window.removeEventListener('pointermove', onMove);

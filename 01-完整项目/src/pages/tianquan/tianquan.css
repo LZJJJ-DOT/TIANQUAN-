@@ -93,8 +93,12 @@
 /* ═══ 动态侧栏（56 ↔ 216） ═══ */
 .tqa-sbar{position:absolute;top:54px;bottom:0;left:0;z-index:30;width:56px;
  background:color-mix(in srgb,var(--panelBg) 88%,transparent);backdrop-filter:blur(10px);
- border-right:1px solid var(--panelLine);overflow:hidden;transition:width .28s ease,opacity .6s ease;cursor:default}
-.tqa-sbar:hover,.tqa-sbar:focus-within{width:216px;background:var(--sbSolid)}
+ border-right:1px solid var(--panelLine);overflow:hidden;cursor:default;
+ /* 收起：快且无延迟（立即让位）；展开延迟写在 :hover 态 = 驻留 240ms 才动，
+    防止划过条带时"正在变宽的侧栏"追着鼠标跑、误触推挤内容 */
+ transition:width .18s ease,opacity .6s ease}
+.tqa-sbar:hover,.tqa-sbar:focus-within{width:216px;background:var(--sbSolid);
+ transition:width .26s cubic-bezier(.22,.8,.24,1) .24s}
 .tqa-root.theater .tqa-sbar{opacity:.22;pointer-events:none}
 .tqa-sb-logo{width:32px;height:32px;border-radius:9px;margin:12px 12px 10px;background:linear-gradient(135deg,#174BAA,#1D5FD6);
  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
@@ -115,8 +119,10 @@
  border-top:1px solid var(--panelLine);white-space:nowrap;opacity:0;transition:opacity .2s;line-height:1.7}
 .tqa-sbar:hover .tqa-sb-ft{opacity:1}
 /* ═══ 侧栏钉住（跨页面存活）：页面切换会重挂载侧栏，静止鼠标的 :hover 不重算 → 先消失再展开。
- * App 全局 pointermove 维护 body.sbar-pin（指针 x<216 展开区即钉住），挂载首帧即展开态 ═══ */
-body.sbar-pin .tqa-sbar{width:216px;background:var(--sbSolid)}
+ * App 全局 pointermove 维护 body.sbar-pin（指针在收起态条带 x<56 内即钉住），挂载首帧即展开态；
+ * 展开同样吃 240ms 驻留延迟——快速划过条带时 pin 已移除，不产生闪烁 ═══ */
+body.sbar-pin .tqa-sbar{width:216px;background:var(--sbSolid);
+ transition:width .26s cubic-bezier(.22,.8,.24,1) .24s}
 body.sbar-pin .tqa-sbar .tqa-sb-logo{margin-left:14px}
 body.sbar-pin .tqa-sbar .tqa-sb-g,
 body.sbar-pin .tqa-sbar .tqa-sb-i .st,
