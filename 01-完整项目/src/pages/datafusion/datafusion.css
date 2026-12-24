@@ -68,9 +68,10 @@
 .dfe-wiz-mask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;
   background:rgba(4,7,14,.55);backdrop-filter:blur(4px)}
 .dfe-wiz{width:640px;max-width:94vw;max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;
-  background:var(--bg);border:1px solid var(--panelLine);border-radius:16px;
+  background:var(--panelBg);border:1px solid var(--panelLine);border-radius:16px;
   box-shadow:0 24px 70px rgba(0,0,0,.4)}
 .tqa-root[data-theme='t1'] .dfe-wiz{background:rgba(18,25,36,.96)}
+.tqa-root[data-theme='t3'] .dfe-wiz{background:rgba(255,255,255,.97)}
 .dfe-wiz-hd{display:flex;align-items:center;gap:11px;padding:15px 20px;border-bottom:1px solid var(--headLn)}
 .dfe-wiz-hd .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
   color:var(--brand);background:var(--brandSoft);border:1px solid var(--brandLn)}
