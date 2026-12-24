@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library,
   FlaskConical, Cpu, Settings, X, Database, Table2, Braces, Play,
-  Plug, Sparkles, Boxes, Share2, AlertTriangle, UserCheck,
+  Plug, Sparkles, Boxes, Share2, AlertTriangle, UserCheck, Plus,
 } from 'lucide-react';
 import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
@@ -449,11 +449,9 @@ export default function DataFusionPage() {
               </div>
             </button>
           ))}
-          {/* C1-①：接入新源入口（虚线卡 → 三步向导） */}
-          <button className="dfe-card add" onClick={() => setWizardOpen(true)}>
-            <span className="plus" />
-            <b>接入新数据源</b>
-            <i>三步向导 · 直连 / CDC / API / 数仓</i>
+          {/* C1-①：接入新源入口（多模态「创建卷宗」同款虚线空卡 · 仅居中加号） */}
+          <button className="dfe-card add" title="接入新数据源" onClick={() => setWizardOpen(true)}>
+            <Plus size={28} strokeWidth={1.6} />
           </button>
         </div>
 

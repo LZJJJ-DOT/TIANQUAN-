@@ -51,18 +51,11 @@
 .dfe-pipe-node{cursor:pointer;transition:transform .2s,border-color .2s}
 .dfe-pipe-node:hover{transform:translateY(-2px);border-color:var(--brandLn)}
 
-/* ═══ C1-① 接入新源入口卡 ═══ */
-.dfe-card.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
-  background:transparent;border:2.6px dashed var(--dim);opacity:.75;cursor:pointer;transition:.25s}
-.dfe-card.add:hover{opacity:1;border-color:var(--brand);background:var(--brandSoft)}
-.dfe-card.add .plus{position:relative;width:16px;height:16px}
-.dfe-card.add .plus::before,.dfe-card.add .plus::after{content:'';position:absolute;left:50%;top:50%;
-  transform:translate(-50%,-50%);background:var(--dim);border-radius:2px;transition:background .25s}
-.dfe-card.add .plus::before{width:16px;height:2.2px}
-.dfe-card.add .plus::after{width:2.2px;height:16px}
-.dfe-card.add:hover .plus::before,.dfe-card.add:hover .plus::after{background:var(--brand)}
-.dfe-card.add b{font-size:12.5px;font-weight:600;color:var(--sub)}
-.dfe-card.add i{font:10px var(--mono);font-style:normal;color:var(--dim)}
+/* ═══ C1-① 接入新源入口卡（多模态「创建卷宗」同款：虚线空卡 · 仅居中加号） ═══ */
+.dfe-card.add{display:flex;align-items:center;justify-content:center;
+  border:2.6px dashed var(--embedLn);box-shadow:none;background:transparent;
+  color:var(--dim);cursor:pointer;transition:.18s}
+.dfe-card.add:hover{border-color:var(--brandLn);color:var(--brand);background:var(--brandSoft)}
 
 /* ═══ C1-① 接入向导弹窗 ═══ */
 .dfe-wiz-mask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;
