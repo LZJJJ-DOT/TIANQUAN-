@@ -146,8 +146,21 @@
 .dfe-metric i{font:9.5px var(--mono);font-style:normal;color:var(--dim);letter-spacing:.08em}
 .dfe-metric b{font-size:21px;font-weight:700;color:var(--txt);line-height:1;font-variant-numeric:tabular-nums}
 .dfe-metric span{font-size:10px;color:var(--dim)}
+/* 管线待命态：纯静态示意（零动画、无脉冲）——仅作用本页；评测页进化闭环保留常驻动画 */
+.dfe-root .dfe-pipe:not(.exec) .dfe-pipe-node{animation:none;opacity:1}
+.dfe-root .dfe-pipe:not(.exec) .dfe-pipe-endpoint{animation:none;opacity:1}
+.dfe-root .dfe-pipe:not(.exec) .dfe-pipe-endpoint.dst{box-shadow:none}
+.dfe-root .dfe-pipe:not(.exec) .dfe-pipe-link{transform:none;animation:none}
+.dfe-root .dfe-pipe:not(.exec) .dfe-pipe-link .pl{display:none}
 /* 管线执行态节点 */
 .dfe-pipe.exec .dfe-pipe-node{animation:none;opacity:1}
+.dfe-pipe.exec .dfe-pipe-endpoint{animation:none;opacity:1;box-shadow:none}
+.dfe-pipe.exec .dfe-pipe-link{transform:none;animation:none}
+/* 脉冲只随进度推进：未到达段压暗且无脉冲；融合完成后整线定格静态 */
+.dfe-pipe.exec .dfe-pipe-link.off{opacity:.35}
+.dfe-pipe.exec .dfe-pipe-link.off .pl,
+.dfe-pipe.exec:not(.running) .dfe-pipe-link .pl{display:none}
+.dfe-pipe.exec .dfe-pipe-endpoint.dst.reached{box-shadow:0 0 0 3px var(--brandSoft)}
 .dfe-pipe-node.stall{opacity:.42;border-color:var(--embedLn)}
 .dfe-pipe-node.fused{border-color:var(--okLn);box-shadow:0 0 0 3px var(--okSoft)}
 .dfe-pipe-node.fused .np-ic{color:var(--ok);border-color:var(--okLn);background:var(--okSoft)}

@@ -269,8 +269,8 @@ export default function DataFusionPage() {
           ))}
         </div>
 
-        {/* DFE 管线横条：idle=循环观赏动画；running/done=六步执行态推进 */}
-        <div className={`dfe-pipe${fuse !== 'idle' ? ' exec' : ''}`}>
+        {/* DFE 管线横条：idle=纯静态示意（零动画）；running=脉冲随进度逐段推进；done=定格静态 */}
+        <div className={`dfe-pipe${fuse !== 'idle' ? ' exec' : ''}${fuse === 'running' ? ' running' : ''}`}>
           <div className="dfe-pipe-cap">
             DFE 处理管线 · 异构数据 → 统一语义空间
             {fuse === 'running' && <em className="run">{FUSE_STEPS[Math.min(fuseStep, FUSE_STEPS.length - 1)].label} · {Math.min(fuseStep + 1)}/{FUSE_STEPS.length}</em>}
@@ -284,14 +284,13 @@ export default function DataFusionPage() {
               return (
                 <Fragment key={p.key}>
                   {i > 0 && (
-                    <span className="dfe-pipe-link" style={{ animationDelay: `${i * 90 + 60}ms` }}>
+                    <span className={`dfe-pipe-link${fuse === 'idle' ? '' : i <= fuseStep ? ' on' : ' off'}`}>
                       <i className="pl" style={{ animationDelay: `${i * 0.4}s` }} />
                     </span>
                   )}
                   <div
                     className={`dfe-pipe-node${st}`}
                     title={p.desc}
-                    style={fuse === 'idle' ? { animationDelay: `${i * 90}ms, ${360 + i * 400}ms` } : undefined}
                   >
                     <span className="np-ic"><I size={13} /></span>
                     <b>{p.name}</b>
@@ -300,15 +299,15 @@ export default function DataFusionPage() {
                 </Fragment>
               );
             })}
-            <span className="dfe-pipe-link" style={{ animationDelay: `${DFE_PIPELINE.length * 90 + 60}ms` }}>
+            <span className={`dfe-pipe-link${fuse === 'idle' ? '' : fuse === 'done' ? ' on' : ' off'}`}>
               <i className="pl" style={{ animationDelay: `${DFE_PIPELINE.length * 0.4}s` }} />
             </span>
-            <span className="dfe-pipe-endpoint dst" style={{ animationDelay: `${DFE_PIPELINE.length * 90 + 120}ms` }}>统一语义空间</span>
+            <span className={`dfe-pipe-endpoint dst${fuse === 'done' ? ' reached' : ''}`}>统一语义空间</span>
           </div>
           <div className="dfe-pipe-note">
             {fuse === 'idle'
-              ? '脉冲自左向右流动：每经过一个节点即点亮该处理阶段（连接器 → Schema 解析 → 语义理解 → 实体抽象 → 关系图谱 → 统一空间）'
-              : '执行态：六步逐步推进，每步产出确定性结果摘要（见下方执行记录）；schema 变更在第 2 步被拦截冻结'}
+              ? '点击「一键融合」开始执行：六步逐步推进（连接 → Schema 归一 → 语义映射 → 实体对齐 → 关系构建 → 入空间），每步产出确定性结果摘要'
+              : '执行态：发光随进度逐段推进，不超前于当前步骤；schema 变更在第 2 步被拦截冻结'}
           </div>
           {fuse !== 'idle' && (
             <div className="dfe-fsteps">
