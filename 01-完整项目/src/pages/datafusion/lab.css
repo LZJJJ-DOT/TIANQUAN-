@@ -7,6 +7,8 @@
   background:var(--bg);border-left:1px solid var(--panelLine);
   box-shadow:-18px 0 50px rgba(0,0,0,.32);
   transform:translateX(103%);transition:transform .34s cubic-bezier(.22,.8,.24,1)}
+/* T1 近实底（沿全站抽屉方案：panelBg 级透底会与舞台背景糊字） */
+.tqa-root[data-theme='t1'] .dfe-lab{background:rgba(18,25,36,.94)}
 .dfe-lab.open{transform:none}
 
 /* 头部 */

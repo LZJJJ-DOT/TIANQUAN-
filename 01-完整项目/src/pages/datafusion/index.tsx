@@ -9,6 +9,7 @@ import { useApp } from '../../store/AppContext';
 import { DB_SOURCES, DFE_PIPELINE } from '../../data/databases';
 import { TASKS_BASE } from '../../data/misc';
 import LabDrawer, { loadSchema, type LabTable } from './Lab';
+import ConnectWizard from './ConnectWizard';
 import '../tianquan/tianquan.css';
 import './datafusion.css';
 import './lab.css';
@@ -314,6 +315,24 @@ export default function DataFusionPage() {
     setLabOpen(true);
   };
 
+  /* ═══ C1-① 接入向导 + 管线节点可点 ═══ */
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [localSources, setLocalSources] = useState<{ src: DbSource; badge: string }[]>([]);
+  const prodRef = useRef<HTMLDivElement>(null);
+  /* 节点即工作台入口：每个节点有真实去处（关系识别为自动步骤→图谱查询 C2） */
+  const openNodeWorkbench = (key: string) => {
+    if (key === 'connect') return setWizardOpen(true);
+    if (key === 'schema' || key === 'semantic') { setSel('db-alert'); setTab('mapping'); return; }
+    if (key === 'entity') {
+      if (fuse !== 'done') return toast('先执行「一键融合」——实体对齐复核队列在融合产物区', 'info');
+      prodRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (key === 'relation') return toast('关系构建为自动步骤（离线建图）——图谱查询卡将在 C2 上线', 'info');
+    if (key === 'ontology') { setSel('db-alert'); setTab('views'); return; }
+    if (key === 'space') return openLab();
+  };
+
   /* 漂移 → 生成重映射提案 → 去评测页审批（PR-0088 由评测页读同一标记呈现） */
   const makeDriftProposal = () => {
     localStorage.setItem(DRIFT_KEY, '1');
@@ -395,12 +414,12 @@ export default function DataFusionPage() {
         </div>
 
         <div className="dfe-grid">
-          {DB_SOURCES.map((d) => (
+          {[...DB_SOURCES.map((d) => ({ src: d, badge: ACCESS_MODE[d.id] })), ...localSources.map((l) => ({ src: l.src, badge: l.badge }))].map(({ src: d, badge }) => (
             <button key={d.id} className="dfe-card" onClick={() => { setSel(d.id); setTab('tables'); setCurTable(''); }}>
               <div className="dfe-c-top">
                 <span className={`dfe-c-ic ${d.kind}`}><Database size={16} strokeWidth={1.9} /></span>
                 <span className="dfe-c-name">
-                  <b>{d.name}{ACCESS_MODE[d.id] && <i className="dfe-am">{ACCESS_MODE[d.id]}</i>}</b>
+                  <b>{d.name}{badge && <i className="dfe-am">{badge}</i>}</b>
                   <i>{d.id} · {d.rowsLabel}</i>
                 </span>
                 <span className={`dfe-bdg ${d.kind === 'structured' ? 'st' : 'un'}`}>{d.kind === 'structured' ? '结构化' : '非结构化'}</span>
@@ -425,6 +444,12 @@ export default function DataFusionPage() {
               </div>
             </button>
           ))}
+          {/* C1-①：接入新源入口（虚线卡 → 三步向导） */}
+          <button className="dfe-card add" onClick={() => setWizardOpen(true)}>
+            <span className="plus" />
+            <b>接入新数据源</b>
+            <i>三步向导 · 直连 / CDC / API / 数仓</i>
+          </button>
         </div>
 
         {/* DFE 管线横条：idle=纯静态示意（零动画）；running=脉冲随进度逐段推进；done=定格静态 */}
@@ -446,7 +471,8 @@ export default function DataFusionPage() {
                   )}
                   <div
                     className={`dfe-pipe-node${st}`}
-                    title={p.desc}
+                    title={`${p.desc} · 点击进入该步骤工作台`}
+                    onClick={() => openNodeWorkbench(p.key)}
                   >
                     <span className="np-ic"><I size={13} /></span>
                     <b>{p.name}</b>
@@ -479,7 +505,7 @@ export default function DataFusionPage() {
 
         {/* 融合报告 + 融合产物（执行完成后出现） */}
         {fuse === 'done' && (
-          <>
+          <div ref={prodRef}>
             <div className="dfe-report">
               <div className="dfe-rp-cap">
                 融合报告 · 第 128 期
@@ -544,7 +570,7 @@ export default function DataFusionPage() {
                 <div key={a} className="row"><b>{a}</b><span>{b}</span><i>{c}</i></div>
               ))}
             </div>
-          </>
+          </div>
         )}
       </div>
 
@@ -652,6 +678,16 @@ export default function DataFusionPage() {
 
       {/* ═══ 取数实验室 · 860px 抽屉（真实链路 NL2SQL） ═══ */}
       <LabDrawer open={labOpen} onClose={() => setLabOpen(false)} />
+
+      {/* ═══ C1-① 接入向导 · 三步（只读旁路口径） ═══ */}
+      <ConnectWizard
+        open={wizardOpen}
+        onClose={() => setWizardOpen(false)}
+        onDone={(src, badge) => {
+          setLocalSources((ls) => [...ls, { src, badge }]);
+          toast(`已接入「${src.name}」：元数据 ${src.tables.length} 表已登记，进入映射工作台完成语义标注`, 'success');
+        }}
+      />
     </div>
   );
 }
