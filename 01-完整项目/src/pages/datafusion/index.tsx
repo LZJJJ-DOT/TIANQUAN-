@@ -307,7 +307,7 @@ export default function DataFusionPage() {
           <div className="dfe-pipe-note">
             {fuse === 'idle'
               ? '点击「一键融合」开始执行：六步逐步推进（连接 → Schema 归一 → 语义映射 → 实体对齐 → 关系构建 → 入空间），每步产出确定性结果摘要'
-              : '执行态：发光随进度逐段推进，不超前于当前步骤；schema 变更在第 2 步被拦截冻结'}
+              : '执行态：连线与节点随进度逐段点亮，不超前于当前步骤；schema 变更在第 2 步被拦截冻结'}
           </div>
           {fuse !== 'idle' && (
             <div className="dfe-fsteps">

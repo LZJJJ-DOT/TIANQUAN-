@@ -156,10 +156,10 @@
 .dfe-pipe.exec .dfe-pipe-node{animation:none;opacity:1}
 .dfe-pipe.exec .dfe-pipe-endpoint{animation:none;opacity:1;box-shadow:none}
 .dfe-pipe.exec .dfe-pipe-link{transform:none;animation:none}
-/* 脉冲只随进度推进：未到达段压暗且无脉冲；融合完成后整线定格静态 */
+/* 脉冲特效取消：进度由「连线亮度 + 节点点亮」承载——未到达段压暗，已推进段渐亮至品牌色 */
+.dfe-root .dfe-pipe .dfe-pipe-link .pl{display:none}
 .dfe-pipe.exec .dfe-pipe-link.off{opacity:.35}
-.dfe-pipe.exec .dfe-pipe-link.off .pl,
-.dfe-pipe.exec:not(.running) .dfe-pipe-link .pl{display:none}
+.dfe-pipe.exec .dfe-pipe-link.on{background:linear-gradient(90deg,var(--embedLn),var(--brandLn) 55%,var(--brand))}
 .dfe-pipe.exec .dfe-pipe-endpoint.dst.reached{box-shadow:0 0 0 3px var(--brandSoft)}
 .dfe-pipe-node.stall{opacity:.42;border-color:var(--embedLn)}
 .dfe-pipe-node.fused{border-color:var(--okLn);box-shadow:0 0 0 3px var(--okSoft)}
