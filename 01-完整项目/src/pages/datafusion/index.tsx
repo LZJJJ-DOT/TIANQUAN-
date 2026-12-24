@@ -130,7 +130,9 @@ function SourceViews({ src }: { src: DbSource }) {
   const [all, setAll] = useState<LabTable[]>([]);
   const [pv, setPv] = useState<Record<string, { loading: boolean; cols?: string[]; rows?: unknown[][]; ms?: number; reqId?: string; err?: string }>>({});
   useEffect(() => { void loadSchema().then((s) => setAll(s.tables)); }, []);
-  const views = (src.views ?? []).map((n) => all.find((t) => t.name === n)).filter(Boolean) as LabTable[];
+  const views = (src.views ?? [])
+    .map((v) => ({ ...all.find((t) => t.name === v.name), from: v.from }))
+    .filter((v) => v.name) as (LabTable & { from: string })[];
 
   const preview = async (name: string) => {
     if (pv[name]?.loading) return;
@@ -164,9 +166,17 @@ function SourceViews({ src }: { src: DbSource }) {
   }
   return (
     <div className="dfe-d-bd dfe-views">
+      {/* 三层血缘示意：源库 → ODS 贴源 → 语义视图 */}
+      <div className="dfe-lineage">
+        <div className="ln"><i>①</i><b>源库</b><span>{src.name} · 物理字段 · 只读旁路（天权不直查不改）</span></div>
+        <div className="arr">→</div>
+        <div className="ln"><i>②</i><b>ODS 贴源层</b><span>物化副本 · 字段原样 · 分析查询打这里</span></div>
+        <div className="arr">→</div>
+        <div className="ln hi"><i>③</i><b>语义视图</b><span>人话字段 · 映射契约编译 · 本 Tab 所在层</span></div>
+      </div>
       <p className="dfe-intro">
-        该源融合进统一语义空间后的视图（<b>展示的是天权侧的表，非原始库</b>——平台对源库只读旁路）。
-        点「预览数据」真实执行 <code>SELECT * LIMIT 10</code>，与「库表与语义」Tab 对照即融合前后。
+        该源融合进统一语义空间后的视图（<b>展示的是天权侧的表，非原始库</b>）。
+        点「预览数据」真实执行 <code>SELECT * LIMIT 10</code>，与「库表与语义」Tab（①层原始字段）对照即融合前后。
       </p>
       {views.length === 0 ? (
         <div className="dfe-views-none">该源的结构化视图未纳入实验室演示子集（当前子集 6 张视图覆盖警情/案件/人员/车辆四库）</div>
@@ -182,6 +192,7 @@ function SourceViews({ src }: { src: DbSource }) {
                 {p?.loading ? '执行中…' : p?.cols ? '刷新' : '预览数据'}
               </button>
             </div>
+            <div className="from">↳ 源表 <code>{v.from}</code> · 经映射契约归一（改名/类型转换/码值字典）编译为本视图</div>
             {p?.err && <div className="pverr">✗ {p.err}</div>}
             {p?.cols && (
               <>
@@ -554,6 +565,7 @@ export default function DataFusionPage() {
               <div className="dfe-tview">
                 <div className="dfe-tview-bar">
                   <span className="crumb">{selDb.name} / {table?.name} · {table?.cnName}</span>
+                  <span className="dfe-layer-tag">① 源库 · 物理层（融合前）</span>
                   <button onClick={() => toast(`已复制 SELECT 模板（${table?.name}，演示环境）`, 'success')}><Braces size={11} />SELECT 模板</button>
                 </div>
                 <div className="dfe-fields">
