@@ -10,6 +10,8 @@ import { DB_SOURCES, DFE_PIPELINE } from '../../data/databases';
 import { TASKS_BASE } from '../../data/misc';
 import LabDrawer, { loadSchema, type LabTable } from './Lab';
 import ConnectWizard from './ConnectWizard';
+import MappingWorkbench from './MappingWorkbench';
+import EntityQueue from './EntityQueue';
 import '../tianquan/tianquan.css';
 import './datafusion.css';
 import './lab.css';
@@ -315,6 +317,9 @@ export default function DataFusionPage() {
     setLabOpen(true);
   };
 
+  /* ═══ C1-④ 实体复核队列（融合产物区入口） ═══ */
+  const [queueOpen, setQueueOpen] = useState(false);
+
   /* ═══ C1-① 接入向导 + 管线节点可点 ═══ */
   const [wizardOpen, setWizardOpen] = useState(false);
   const [localSources, setLocalSources] = useState<{ src: DbSource; badge: string }[]>([]);
@@ -533,8 +538,8 @@ export default function DataFusionPage() {
                   <div className="row"><i>案件库</i><b>张三</b><em>证件号尾号异常</em></div>
                   <div className="row"><i>人员库</i><b>张三</b><em>基准记录</em></div>
                   <div className="uni">→ 统一实体 <b>ENT_P_001204</b> · 置信度 0.83</div>
-                  <button className={alignOk ? 'rev ok' : 'rev warn'} onClick={() => { setAlignOk(true); toast('实体合并 ENT_P_001204 已人工复核确认（数据侧 · 人在环路）', 'success'); }}>
-                    <UserCheck size={12} />{alignOk ? '已复核' : '待人工复核 · 点击确认'}
+                  <button className={alignOk ? 'rev ok' : 'rev warn'} onClick={() => setQueueOpen(true)}>
+                    <UserCheck size={12} />{alignOk ? '已复核 · 打开队列' : '复核队列 · 3 组待裁决'}
                   </button>
                 </div>
               </div>
@@ -628,13 +633,12 @@ export default function DataFusionPage() {
           ) : tab === 'views' ? (
             <SourceViews src={selDb} />
           ) : tab === 'mapping' ? (
-            <div className="dfe-d-bd">
-              <p className="dfe-intro">
-                映射契约（声明式 YAML · 平台运行时解析）：上游改字段只改一行映射，上层智能体零改动；
-                破坏性变更自动冻结并生成重映射提案，人工审批 + 黄金样本回归后发布。
-              </p>
-              <pre className="dfe-yaml">{mappingYaml(selDb)}</pre>
-            </div>
+            <MappingWorkbench
+              src={selDb}
+              yaml={mappingYaml(selDb)}
+              driftActive={driftState !== '2'}
+              onProposal={() => { makeDriftProposal(); setSel(null); }}
+            />
           ) : (
             <div className="dfe-d-bd">
               <p className="dfe-intro">
@@ -678,6 +682,13 @@ export default function DataFusionPage() {
 
       {/* ═══ 取数实验室 · 860px 抽屉（真实链路 NL2SQL） ═══ */}
       <LabDrawer open={labOpen} onClose={() => setLabOpen(false)} />
+
+      {/* ═══ C1-④ 实体复核队列 · 概率匹配 + 人在环路 ═══ */}
+      <EntityQueue
+        open={queueOpen}
+        onClose={() => setQueueOpen(false)}
+        onFirstMerge={() => { setAlignOk(true); toast('张三三源记录已人工确认合并 → ENT_P_001204（薄映射表已写入）', 'success'); }}
+      />
 
       {/* ═══ C1-① 接入向导 · 三步（只读旁路口径） ═══ */}
       <ConnectWizard
