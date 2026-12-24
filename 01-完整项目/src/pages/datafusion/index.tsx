@@ -128,24 +128,25 @@ function mappingYaml(db: DbSource): string {
 function SourceViews({ src }: { src: DbSource }) {
   const { setPage } = useApp();
   const [all, setAll] = useState<LabTable[]>([]);
-  const [pv, setPv] = useState<Record<string, { loading: boolean; cols?: string[]; rows?: unknown[][]; ms?: number; reqId?: string; err?: string }>>({});
+  const [pv, setPv] = useState<Record<string, { loading: boolean; page?: number; cols?: string[]; rows?: unknown[][]; ms?: number; reqId?: string; err?: string }>>({});
   useEffect(() => { void loadSchema().then((s) => setAll(s.tables)); }, []);
   const views = (src.views ?? [])
     .map((v) => ({ ...all.find((t) => t.name === v.name), from: v.from }))
     .filter((v) => v.name) as (LabTable & { from: string })[];
 
-  const preview = async (name: string) => {
+  const PAGE = 20;
+  const preview = async (name: string, page = 0) => {
     if (pv[name]?.loading) return;
-    setPv((p) => ({ ...p, [name]: { loading: true } }));
+    setPv((p) => ({ ...p, [name]: { ...p[name], loading: true } }));
     try {
       const r = await fetch('/api/lab/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sql: `SELECT * FROM ${name} LIMIT 10` }),
+        body: JSON.stringify({ sql: `SELECT * FROM ${name} LIMIT ${PAGE} OFFSET ${page * PAGE}` }),
       });
       const j = (await r.json()) as { ok: boolean; error?: string; cols?: string[]; rows?: unknown[][]; ms?: number; reqId?: string };
       if (!j.ok) throw new Error(j.error ?? '执行失败');
-      setPv((p) => ({ ...p, [name]: { loading: false, cols: j.cols, rows: j.rows, ms: j.ms, reqId: j.reqId } }));
+      setPv((p) => ({ ...p, [name]: { loading: false, page, cols: j.cols, rows: j.rows, ms: j.ms, reqId: j.reqId } }));
     } catch (e) {
       setPv((p) => ({ ...p, [name]: { loading: false, err: e instanceof Error ? e.message : String(e) } }));
     }
@@ -194,21 +195,37 @@ function SourceViews({ src }: { src: DbSource }) {
             </div>
             <div className="from">↳ 源表 <code>{v.from}</code> · 经映射契约归一（改名/类型转换/码值字典）编译为本视图</div>
             {p?.err && <div className="pverr">✗ {p.err}</div>}
-            {p?.cols && (
-              <>
-                <div className="pvmeta">{p.rows?.length ?? 0} 行 · {p.ms}ms · SQLite 只读 · 审计 {p.reqId}{(p.rows?.length ?? 0) >= 10 ? ' · 展示前 10 行' : ''}</div>
-                <div className="pvtbl-wrap">
-                  <table className="pvtbl">
-                    <thead><tr>{p.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-                    <tbody>
-                      {(p.rows ?? []).map((r, i) => (
-                        <tr key={i}>{r.map((v2, j) => <td key={j} className={typeof v2 === 'number' ? 'num' : ''}>{v2 === null || v2 === undefined ? '—' : typeof v2 === 'number' ? v2 : String(v2)}</td>)}</tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            )}
+            {p?.cols && (() => {
+              const page = p.page ?? 0;
+              const pages = Math.max(1, Math.ceil(v.rows / PAGE));
+              const lo = v.rows === 0 ? 0 : page * PAGE + 1;
+              const hi = Math.min(v.rows, page * PAGE + (p.rows?.length ?? 0));
+              return (
+                <>
+                  <div className="pvmeta">
+                    第 {lo}–{hi} 行 · 共 {v.rows.toLocaleString()} 行 · {p.ms}ms · SQLite 只读 · 审计 {p.reqId}
+                    {' · NULL（—）= 该源字段未覆盖，合并漏项的真实样貌'}
+                  </div>
+                  <div className="pvtbl-wrap">
+                    <table className="pvtbl">
+                      <thead><tr>{p.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+                      <tbody>
+                        {(p.rows ?? []).map((r, i) => (
+                          <tr key={i}>{r.map((v2, j) => <td key={j} className={typeof v2 === 'number' ? 'num' : ''}>{v2 === null || v2 === undefined ? '—' : typeof v2 === 'number' ? v2 : String(v2)}</td>)}</tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {pages > 1 && (
+                    <div className="pvpage">
+                      <button disabled={page === 0 || p.loading} onClick={() => void preview(v.name, page - 1)}>‹ 上一页</button>
+                      <span>{page + 1} / {pages} 页</span>
+                      <button disabled={page >= pages - 1 || p.loading} onClick={() => void preview(v.name, page + 1)}>下一页 ›</button>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
         );
       })}

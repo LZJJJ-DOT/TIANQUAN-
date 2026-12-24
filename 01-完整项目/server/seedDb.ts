@@ -32,11 +32,11 @@ CREATE TABLE person_view (             -- 人员视图（统一实体档案）
   id_card TEXT,                        -- 身份证号（服务端返回前脱敏）
   gender TEXT,
   dob TEXT,                            -- 出生日期 'YYYY-MM-DD'
-  district TEXT,                       -- 户籍区
-  street TEXT,                         -- 户籍街道
-  address TEXT,                        -- 户籍详址
-  tags TEXT,                           -- 标签，如 '前科人员,重点关注'
-  source TEXT                          -- 来源库
+  district TEXT,                       -- 户籍区（NULL=household 户籍信息未覆盖，合并必有漏项）
+  street TEXT,                         -- 户籍街道（NULL 同上）
+  address TEXT,                        -- 户籍详址（NULL 同上）
+  tags TEXT,                           -- 标签，如 '前科人员,重点关注'（空=未进人员库 focus_person）
+  sources TEXT                         -- 记录级血缘：本实体合并自哪些物理表（逗号分隔）
 );
 CREATE TABLE case_view (               -- 案件视图（警综）
   case_no TEXT PRIMARY KEY,            -- 案件编号，如 'A110105-0917'
@@ -161,26 +161,35 @@ export function ensureDb(): void {
   const db = new Database(DB_PATH);
   db.exec(DDL_TEXT);
 
-  /* ── person_view：79 名随机人员 + 张三（ENT_P_001204，对齐 DFE 实体卡） + 李四（ENT_P_001187 同案人） ── */
+  /* ── person_view：79 名随机人员 + 张三（ENT_P_001204，对齐 DFE 实体卡） + 李四（ENT_P_001187 同案人） ──
+   * 记录级血缘 sources + 合并漏项：约 38% 实体 household 户籍未覆盖（区/街道/详址 NULL）、
+   * 35% 缺 population_flow、无标签=未进人员库 focus_person——翻表可见 NULL 是数据融合的真实样貌 */
   const insP = db.prepare('INSERT INTO person_view VALUES (?,?,?,?,?,?,?,?,?,?)');
   const persons: { eid: string; name: string }[] = [];
   for (let i = 1; i <= 79; i++) {
     const eid = `ENT_P_0010${pad(i)}`;
     const name = personName();
     persons.push({ eid, name });
+    const y = ri(1960, 2004), m = ri(1, 12), dd = ri(1, 28);
+    const hasHousehold = rnd() < 0.62;
     const district = wpick(DISTRICTS);
     const street = pick(STREETS[district]);
-    const y = ri(1960, 2004), m = ri(1, 12), dd = ri(1, 28);
     const tags = rnd() < 0.16 ? pick([['前科人员'], ['重点关注'], ['涉赌'], ['涉毒前科']]).join(',') : '';
+    const srcs = ['person_info'];
+    if (hasHousehold) srcs.push('household');
+    if (rnd() < 0.35) srcs.push('population_flow');
+    if (tags) srcs.push('focus_person');
     insP.run(eid, name, `11010${ri(1, 8)}${y}${pad(m)}${pad(dd)}${ri(100, 999)}${pick(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'X'])}`,
-      rnd() < 0.52 ? '男' : '女', `${y}-${pad(m)}-${pad(dd)}`, district, street,
-      `${district}${street}·${pick(ROADS)}${ri(1, 99)}号院${ri(1, 18)}号楼`, tags, pick(['人口库', '警务平台', '人口库']));
+      rnd() < 0.52 ? '男' : '女', `${y}-${pad(m)}-${pad(dd)}`,
+      hasHousehold ? district : null, hasHousehold ? street : null,
+      hasHousehold ? `${district}${street}·${pick(ROADS)}${ri(1, 99)}号院${ri(1, 18)}号楼` : null,
+      tags, srcs.join(','));
   }
   insP.run('ENT_P_001204', '张三', '110108199203154821', '男', '1992-03-15', '海淀区', '中关村街道',
-    '海淀区中关村街道·中关村南二街12号院3号楼', '前科人员,重点关注', '人口库');
+    '海淀区中关村街道·中关村南二街12号院3号楼', '前科人员,重点关注', 'person_info,household,population_flow,focus_person');
   persons.push({ eid: 'ENT_P_001204', name: '张三' });
   insP.run('ENT_P_001187', '李四', '110105198811073612', '男', '1988-11-07', '朝阳区', '酒仙桥街道',
-    '朝阳区酒仙桥街道·驼房营路26号院2号楼', '前科人员', '人口库');
+    '朝阳区酒仙桥街道·驼房营路26号院2号楼', '前科人员', 'person_info,household,focus_person');
   persons.push({ eid: 'ENT_P_001187', name: '李四' });
 
   /* ── case_view + case_person_rel ── */

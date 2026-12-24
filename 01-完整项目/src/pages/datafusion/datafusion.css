@@ -191,6 +191,12 @@
   font-variant-numeric:tabular-nums;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 .dfe-view-card .pvtbl tr:last-child td{border-bottom:none}
 .dfe-view-card .pvtbl td.num{font-family:var(--mono);color:var(--sub)}
+.dfe-view-card .pvpage{display:flex;align-items:center;justify-content:flex-end;gap:11px;
+  margin-top:8px;font:10px var(--mono);color:var(--dim)}
+.dfe-view-card .pvpage button{font:10px var(--mono);color:var(--sub);background:var(--embedBg);
+  border:1px solid var(--embedLn);border-radius:7px;padding:3.5px 11px;cursor:pointer;transition:.2s}
+.dfe-view-card .pvpage button:hover:not(:disabled){color:var(--brand);border-color:var(--brandLn)}
+.dfe-view-card .pvpage button:disabled{opacity:.4;cursor:not-allowed}
 /* 指标带 */
 .dfe-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .dfe-metric{display:flex;flex-direction:column;gap:5px;background:var(--panelBg);border:1px solid var(--panelLine);
