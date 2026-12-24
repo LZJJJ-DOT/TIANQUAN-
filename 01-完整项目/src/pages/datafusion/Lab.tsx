@@ -48,15 +48,21 @@ const SYS = (ddl: string) => `你是天权平台的 NL2SQL 引擎，把警务问
 ${ddl}
 
 规则：
-1. 只输出一条 SQL（以 SELECT 或 WITH 开头），不要任何解释，不要 markdown 代码块标记。
-2. 只能使用上述表和字段；禁止发明字段（如"周"须用 strftime('%W', time) 现算）。
+1. 只输出一条完整可执行的 SQL（以 SELECT 或 WITH 开头），不要任何解释、注释和 markdown 代码块标记。
+2. 只能使用上述表和字段；禁止发明字段（如"周"须用 strftime('%W', time) 现算，"年龄"由 dob 现算）。
 3. 时间范围用 date('now','-30 day')、date('now','-7 day') 等 SQLite 原生写法。
 4. 结果列用 AS 起中文别名（如 AS 警情量）。
-5. 找人 / 轨迹类查询按时间倒序并加 LIMIT 20；统计聚合类不用 LIMIT。
+5. 单表能回答就不要 JOIN；"联合/关联"需跨表时才 JOIN（人↔案件走 case_person_rel，人↔车走 vehicle_view.owner_entity_id，人↔警情报案走 alarm_view.reporter_entity_id）。
+6. 找人/轨迹类按时间或年龄排序并 LIMIT 20 以内；统计聚合类不加 LIMIT。
+7. 姓氏模糊匹配用 LIKE '张%'；年龄排序按 dob 升序=年长在前、降序=年轻在前。
 
 示例：
 问：海淀区近30天纠纷类警情有多少？
 SQL：SELECT COUNT(*) AS 警情量 FROM alarm_view WHERE district = '海淀区' AND type = '纠纷' AND time >= date('now','-30 day')
+问：库中有没有姓张的人，按年龄从大到小取前十个
+SQL：SELECT name AS 姓名, gender AS 性别, dob AS 出生日期, tags AS 标签 FROM person_view WHERE name LIKE '张%' ORDER BY dob ASC LIMIT 10
+问：张三涉及哪些案件？（联合查询）
+SQL：SELECT c.case_no AS 案件编号, c.title AS 案名, r.role AS 角色, c.status AS 状态 FROM case_person_rel r JOIN case_view c ON c.case_no = r.case_no JOIN person_view p ON p.entity_id = r.entity_id WHERE p.name = '张三' ORDER BY c.occurred_at DESC
 问：上个月每周的盗窃警情趋势
 SQL：SELECT strftime('%W', time) AS 周, COUNT(*) AS 警情量 FROM alarm_view WHERE type = '盗窃' AND time >= date('now','-30 day') GROUP BY 周 ORDER BY 周`;
 
@@ -116,12 +122,15 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
     return () => window.removeEventListener('keydown', esc);
   }, [open, onClose]);
 
-  /* 多轮：带最近 2 轮问答做上下文 */
+  /* 多轮：带最近 2 轮问答做上下文（读 ref 防闭包过期） */
+  const turnsRef = useRef<Turn[]>([]);
+  useEffect(() => { turnsRef.current = turns; }, [turns]);
   const history = (): { role: 'user' | 'assistant'; content: string }[] => {
     const out: { role: 'user' | 'assistant'; content: string }[] = [];
+    const cur = turnsRef.current;
     let n = 0;
-    for (let i = turns.length - 1; i >= 0 && n < 2; i--) {
-      const t = turns[i];
+    for (let i = cur.length - 1; i >= 0 && n < 2; i--) {
+      const t = cur[i];
       if (t.k === 'user') { out.unshift({ role: 'user', content: t.q }); n++; }
       else if ((t.k === 'gen') && (t.state === 'ok' || t.state === 'retry-ok')) {
         out.unshift({ role: 'assistant', content: t.sql });
@@ -129,6 +138,9 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
     }
     return out;
   };
+
+  /** 截断错误文案（GLM-5.3 始终思考、思考 token 计入 max_tokens，预算不足时 SQL 被咬断） */
+  const TRUNC_ERR = '模型输出被 max_tokens 截断（GLM 思考消耗过大），SQL 不完整——请简化问法后重试';
 
   const ask = useCallback(async (q: string) => {
     const question = q.trim();
@@ -138,21 +150,21 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
     const d = await loadDdl();
     setTurns((t) => [...t, { k: 'user', q: question }, { k: 'busy', text: 'GLM 正在生成 SQL…' }]);
 
-    const gen = async (extra: { role: 'user' | 'assistant'; content: string }[], attempt: 1 | 2): Promise<{ sql: string; genMs: number }> => {
+    const gen = async (extra: { role: 'user' | 'assistant'; content: string }[], attempt: 1 | 2): Promise<{ sql: string; genMs: number; truncated: boolean }> => {
       const t0 = performance.now();
       const r = await zhipuChat(apiConfig, {
         messages: [{ role: 'system', content: SYS(d) }, ...history(), ...extra],
         temperature: 0.1,
-        maxTokens: 700,
+        maxTokens: 1600, // GLM-5.3 思考 token 同预算：700 会在复杂问法上把 SQL 咬断
       });
-      return { sql: extractSql(r.content), genMs: Math.round(performance.now() - t0) };
+      return { sql: extractSql(r.content), genMs: Math.round(performance.now() - t0), truncated: r.finishReason === 'length' };
     };
 
     try {
-      /* 第一次生成 */
+      /* 第一次生成（截断时不把半截 SQL 送沙箱，直接按失败走修正链） */
       const g1 = await gen([{ role: 'user', content: question }], 1);
-      setTurns((t) => [...t.filter((x) => x.k !== 'busy'), { k: 'gen', sql: g1.sql, genMs: g1.genMs, state: 'run', attempt: 1 }]);
-      const out1 = await runSql(g1.sql);
+      setTurns((t) => [...t.filter((x) => x.k !== 'busy'), { k: 'gen', sql: g1.sql || 'SELECT', genMs: g1.genMs, state: 'run', attempt: 1 }]);
+      const out1 = g1.truncated ? { ok: false as const, error: TRUNC_ERR } : await runSql(g1.sql);
       if (out1.ok) {
         setTurns((t) => t.map((x) => (x.k === 'gen' && x.attempt === 1 && x.state === 'run' ? { ...x, state: 'ok' as const } : x)));
         pushResult(out1);
@@ -169,8 +181,8 @@ export default function LabDrawer({ open, onClose }: { open: boolean; onClose: (
         { role: 'assistant', content: g1.sql },
         { role: 'user', content: `刚才的 SQL 执行失败，错误信息：${out1.error}。请修正后重新输出一条 SQL（只输出 SQL 本身）。` },
       ], 2);
-      setTurns((t) => [...t.filter((x) => x.k !== 'busy'), { k: 'gen', sql: g2.sql, genMs: g2.genMs, state: 'run', attempt: 2 }]);
-      const out2 = await runSql(g2.sql);
+      setTurns((t) => [...t.filter((x) => x.k !== 'busy'), { k: 'gen', sql: g2.sql || 'SELECT', genMs: g2.genMs, state: 'run', attempt: 2 }]);
+      const out2 = g2.truncated ? { ok: false as const, error: TRUNC_ERR } : await runSql(g2.sql);
       if (out2.ok) {
         setTurns((t) => t.map((x) => (x.k === 'gen' && x.attempt === 2 && x.state === 'run' ? { ...x, state: 'retry-ok' as const } : x)));
         pushResult(out2);

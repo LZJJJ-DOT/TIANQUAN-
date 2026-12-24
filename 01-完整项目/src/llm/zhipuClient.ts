@@ -47,6 +47,8 @@ export interface ChatResult {
   content: string;
   model: string;
   usageTokens?: number;
+  /** 截断判据：length=输出被 max_tokens 咬断（思考 token 同预算，GLM-5.3 尤甚） */
+  finishReason?: string;
 }
 
 export async function zhipuChat(cfg: ApiConfig, opts: ChatOpts): Promise<ChatResult> {
@@ -120,7 +122,7 @@ export async function zhipuChat(cfg: ApiConfig, opts: ChatOpts): Promise<ChatRes
         `模型未返回内容${finish === 'length' ? '（输出被 max_tokens 截断，模型可能为思考型）' : finish ? `（finish_reason: ${finish}）` : ''}，请检查模型名称是否正确或稍后重试。`,
       );
     }
-    return { content: String(content), model: String(data?.model || body.model), usageTokens: data?.usage?.total_tokens };
+    return { content: String(content), model: String(data?.model || body.model), usageTokens: data?.usage?.total_tokens, finishReason: choice?.finish_reason };
   }
 }
 
