@@ -91,18 +91,20 @@
 .tqa-histmenu .hl{font:9.5px var(--mono);color:var(--dim);padding:4px 11px 6px}
 
 /* ═══ 动态侧栏（56 ↔ 216） ═══ */
-.tqa-sbar{position:absolute;top:54px;bottom:0;left:0;z-index:30;width:56px;
- background:color-mix(in srgb,var(--panelBg) 88%,transparent);backdrop-filter:blur(10px);
+.tqa-sbar{position:absolute;top:54px;bottom:0;left:0;z-index:30;width:216px;
+ transform:translateX(-160px);will-change:transform;
+ background:color-mix(in srgb,var(--panelBg) 88%,transparent);
  border-right:1px solid var(--panelLine);overflow:hidden;cursor:default;
- /* 收起：无延迟快速让位；展开：120ms 意图驻留 + 全部属性（宽/字/徽标）同步动画——
-    延迟窗内什么都不变（无残字闪现），驻留后才一起展开；快速划过条带不触发 */
- transition:width .16s ease,opacity .6s ease}
-.tqa-sbar:hover,.tqa-sbar:focus-within{width:216px;background:var(--sbSolid);
- transition:width .24s cubic-bezier(.22,.8,.24,1) .12s}
+ /* 性能：固定宽 + transform 位移收起（合成层动画零重排；width 动画会逐帧重排子树+重算 blur）；
+    去掉 backdrop-filter（88% 底透明度下视觉贡献极小、动画期逐帧重算是卡顿源）。
+    收起：无延迟快速让位；展开：120ms 意图驻留 + 同步动画——快速划过条带不触发 */
+ transition:transform .16s ease,opacity .6s ease,background-color .16s ease}
+.tqa-sbar:hover,.tqa-sbar:focus-within{transform:none;background:var(--sbSolid);
+ transition:transform .24s cubic-bezier(.22,.8,.24,1) .12s}
 .tqa-root.theater .tqa-sbar{opacity:.22;pointer-events:none}
 .tqa-sb-logo{width:32px;height:32px;border-radius:9px;margin:12px 12px 10px;background:linear-gradient(135deg,#174BAA,#1D5FD6);
  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
-.tqa-sbar:hover .tqa-sb-logo{margin-left:14px;transition:margin-left .24s cubic-bezier(.22,.8,.24,1) .12s}
+.tqa-sbar:hover .tqa-sb-logo{transform:translateX(2px);transition:transform .24s cubic-bezier(.22,.8,.24,1) .12s}
 .tqa-sb-g{font:10px var(--mono);color:var(--dim);letter-spacing:.16em;padding:12px 16px 4px;
  white-space:nowrap;opacity:0;transition:opacity .12s ease}
 .tqa-sbar:hover .tqa-sb-g{opacity:1;transition:opacity .18s ease .12s}
@@ -121,9 +123,9 @@
 /* ═══ 侧栏钉住（跨页面存活）：页面切换会重挂载侧栏，静止鼠标的 :hover 不重算 → 先消失再展开。
  * App 全局 pointermove 维护 body.sbar-pin（指针在收起态条带 x<56 内即钉住），挂载首帧即展开态；
  * pin 展开与 :hover 同款时序（120ms 驻留 + 同步动画），划过条带不闪不展开 ═══ */
-body.sbar-pin .tqa-sbar{width:216px;background:var(--sbSolid);
- transition:width .24s cubic-bezier(.22,.8,.24,1) .12s}
-body.sbar-pin .tqa-sbar .tqa-sb-logo{margin-left:14px;transition:margin-left .24s cubic-bezier(.22,.8,.24,1) .12s}
+body.sbar-pin .tqa-sbar{transform:none;background:var(--sbSolid);
+ transition:transform .24s cubic-bezier(.22,.8,.24,1) .12s}
+body.sbar-pin .tqa-sbar .tqa-sb-logo{transform:translateX(2px);transition:transform .24s cubic-bezier(.22,.8,.24,1) .12s}
 body.sbar-pin .tqa-sbar .tqa-sb-g,
 body.sbar-pin .tqa-sbar .tqa-sb-i .st,
 body.sbar-pin .tqa-sbar .tqa-sb-ft{opacity:1;
@@ -456,9 +458,9 @@ body.sbar-pin .tqa-sbar ~ .sadm-body{left:216px}
 .tqa-gmask.show{opacity:1;pointer-events:auto}
 .tqa-root[data-theme="t3"] .tqa-gmask{background:rgba(215,228,246,.42)}
 .tqa-gdrawer{position:absolute;top:0;right:0;bottom:0;width:min(900px,68vw);z-index:45;
- background:color-mix(in srgb,var(--panelBg) 92%,transparent);backdrop-filter:blur(18px);
+ background:color-mix(in srgb,var(--panelBg) 92%,transparent);backdrop-filter:blur(10px);
  border-left:1px solid var(--panelLine);box-shadow:var(--shadow);
- transform:translateX(calc(100% + 14px));transition:transform .5s cubic-bezier(.5,0,.2,1);
+ transform:translateX(calc(100% + 14px));transition:transform .5s cubic-bezier(.5,0,.2,1);will-change:transform;
  display:flex;flex-direction:column}
 .tqa-gdrawer.show{transform:none}
 .tqa-g-head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--headLn)}

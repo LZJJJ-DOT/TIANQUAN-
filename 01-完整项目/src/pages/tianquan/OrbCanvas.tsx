@@ -25,9 +25,16 @@ export default function OrbCanvas({ variant, sigRef, themeRef }: Props) {
     const S = cv.width;
     const mic = variant === 'mic';
 
+    let lastPaint = 0;
     const frame = (now: number) => {
       const n = now || performance.now();
       const v = vol(n, sigRef.current);
+      /* 空闲降频：非剧场/非收音/非说话 且音量近零 → ~15fps（画绝对时间幂等，降频不影响正确性；
+         剧场/收音/说话全速 30fps+，是页面常驻 GPU 开销的大头 */
+      const s = sigRef.current;
+      const active = s.theater || s.listening || s.speaking || v > 0.02;
+      if (!active && n - lastPaint < 66) return;
+      lastPaint = n;
       if (mic) {
         drawOrb(ctx, PTS_MIC, S, n, 0.17 + 0.09 * ((Math.sin(n / 1000 * 0.5) + 1) / 2) + v * 0.2,
           1.7 + v * 1.2, S / 2, S / 2, S * 0.35, 2.3, 1.3, themeRef.current);
