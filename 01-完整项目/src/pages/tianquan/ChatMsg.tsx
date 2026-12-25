@@ -79,7 +79,7 @@ export default function ChatMsg({ msg, onConfirm, onAction, onDemoMaterial }: Pr
             </div>
             {msg.confirmState && (
               <div className="tqa-confirm-note">
-                {msg.confirmState === 'ok' ? '✓ 确认通过 · 执行轨迹与结果已沉淀至知识库，用于持续进化' : '✓ 已驳回 · 等待修改意见后重新执行'}
+                {msg.confirmState === 'ok' ? '✓ 确认通过 · 已计入评测真值层（真值 +1），轨迹沉淀为黄金样本' : '✓ 已驳回 · 修正意见计入评测真值层 · 等待修改后重新执行'}
               </div>
             )}
           </>

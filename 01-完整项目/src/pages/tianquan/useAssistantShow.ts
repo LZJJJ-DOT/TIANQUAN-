@@ -365,6 +365,13 @@ export function useAssistantShow() {
       return v.map((m, j) => (j === i ? { ...m, confirmState: ok ? ('ok' as const) : ('no' as const) } : m));
     });
     const task = curTask.current;
+    /* 人工反馈 → 评测与进化（真值层跨页联动：localStorage 桥，模式同 dfe.drift.v1） */
+    try {
+      const KEY = 'eval.feedback.v1';
+      const arr = JSON.parse(localStorage.getItem(KEY) ?? '[]') as { task: string; title: string; act: string; t: number }[];
+      arr.unshift({ task: task?.id ?? 'task', title: task?.title ?? '自定义任务', act: ok ? 'confirm' : 'reject', t: Date.now() });
+      localStorage.setItem(KEY, JSON.stringify(arr.slice(0, 20)));
+    } catch { /* 演示环境静默 */ }
     if (ok) {
       setChip('已确认');
       const follow = confirmFollowUps(task?.id ?? 'task', task?.id === 'task-demo5');

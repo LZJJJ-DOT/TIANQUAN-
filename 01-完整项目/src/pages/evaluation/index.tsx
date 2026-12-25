@@ -65,12 +65,13 @@ const REPORTS: EvalReport[] = [
 ];
 
 interface Proposal {
-  id: string; reportId: string; type: 'skill' | 'prompt' | 'kb';
+  id: string; reportId: string; type: 'skill' | 'prompt' | 'kb' | 'newskill';
   title: string; detail: string; impact: string;
   status: '待审批' | '已生效' | '已驳回';
   version?: string; skillId?: string;
 }
 const PROPOSALS: Proposal[] = [
+  { id: 'PR-0089', reportId: 'EV-0229', type: 'newskill', title: '固化「重复报警研判 SOP」为新 Skill', detail: '近 30 天 12 次同类任务轨迹收敛（人工修正集中于第 3 步：应先历史警情聚类、再评级）；建议将民警验证过的编排轨迹固化为可装配 Skill，主控下次编排直接调用，不再从零摸索', impact: '新增 Skill · 装配至主控 P1 · 关联黄金样本 12 条', status: '待审批' },
   { id: 'PR-0087', reportId: 'EV-0230', type: 'skill', title: '调整「视频事件分析」P1 → P2', detail: 'B 段 02:14 误检源于低置信度优先触发，建议降低该 Skill 优先级并由「视频理解」兜底', impact: '影响 案件材料/视频分析 2 个智能体', status: '待审批', skillId: 'sk-video-event' },
   { id: 'PR-0086', reportId: 'EV-0229', type: 'prompt', title: '升级「重复来电研判」风险评级提示词', detail: '在系统提示词中补充"多次纠纷+夜间时段 → 风险上调一档"规则，减少人工修正频次', impact: '影响 智能接处警助手', status: '待审批' },
   { id: 'PR-0085', reportId: 'EV-0226', type: 'prompt', title: '趋势报告补充统计窗口口径说明', detail: '报告模板固定输出"环比/同比 + 统计窗口"，避免口径缺失', impact: '影响 报告生成 Skill', status: '已生效', version: 'v1.5' },
@@ -82,7 +83,7 @@ const PIPE_NODES: { key: string; name: string; tool: string; icon: LucideIcon; d
   { key: 'run', name: '任务执行', tool: '天权助手', icon: Play, desc: '多智能体协同完成任务，人工确认/驳回' },
   { key: 'collect', name: '评测采集', tool: 'Collector', icon: Database, desc: '人工反馈 + 硬指标 + AI 抽检三层汇聚' },
   { key: 'report', name: '评测报告', tool: 'Evaluator', icon: FileText, desc: '确定性指标为主，抽检结论仅作预警' },
-  { key: 'proposal', name: '优化提案', tool: 'GLM-5.3', icon: Lightbulb, desc: 'AI 起草：调装配 / 升提示词 / 补知识库' },
+  { key: 'proposal', name: '优化提案', tool: 'GLM-5.3', icon: Lightbulb, desc: 'AI 起草：调装配 / 升提示词 / 补知识库 / 固化轨迹为 Skill' },
   { key: 'approve', name: '人工审批', tool: '民警', icon: Stamp, desc: 'AI 提建议、人拍板、平台留痕' },
   { key: 'release', name: '升版回归', tool: 'Regress', icon: GitBranch, desc: 'Skill 升版 + 黄金样本回归通过后发布' },
 ];
@@ -100,11 +101,12 @@ interface GoldenSample {
   q: string; dossier?: string; out: string;
   fix?: { label: string; from: string; to: string };
   checks: string[]; history: string[]; retired?: boolean;
+  born?: string; /* 沉淀履历：本样本参与催生了哪个资产（轨迹固化的原料身份） */
 }
 const SAMPLES: GoldenSample[] = [
-  { id: 'GS-0831', kind: 'correct', from: 'EV-0229', time: '09-17', q: '评估该重复报警主体的升级风险', dossier: 'A110108-hd-2026-0912 · 11 素材', out: '风险等级：高（夜间时段 + 同址三次纠纷，建议列管关注）', fix: { label: '风险等级', from: '中', to: '高' }, checks: ['法条引用 2/2 对库存在', 'SQL 可溯源（警情簇聚合）', '统计窗口 30 天'], history: ['v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0831', kind: 'correct', from: 'EV-0229', time: '09-17', q: '评估该重复报警主体的升级风险', dossier: 'A110108-hd-2026-0912 · 11 素材', out: '风险等级：高（夜间时段 + 同址三次纠纷，建议列管关注）', fix: { label: '风险等级', from: '中', to: '高' }, checks: ['法条引用 2/2 对库存在', 'SQL 可溯源（警情簇聚合）', '统计窗口 30 天'], history: ['v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'], born: '本样本参与催生 Skill「重复报警研判 SOP」（PR-0089 · 轨迹固化的原料）' },
   { id: 'GS-0830', kind: 'schema', from: 'EV-0228', time: '09-17', q: '近 30 天四库联查：纠纷类警情趋势', out: '环比 -6.2%，聚集热点 2 处，均已下发核查', checks: ['SQL 8/8 可溯源', '字段映射 bjlx → bjlx_big∥bjlx_small（schema 变更后重验）', '统计窗口 30 天'], history: ['v1.2 ✓ 变更回归', 'v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'] },
-  { id: 'GS-0829', kind: 'correct', from: 'EV-0226', time: '09-15', q: '输出近 30 天全市警情趋势分析报告', out: '趋势平稳，周三/夜间双峰，两类纠纷上升', fix: { label: '环比口径', from: '未注明统计窗口', to: '环比（30 天 vs 前 30 天）' }, checks: ['图表数据 5/5 与库一致', '统计窗口已注明', '引用校验通过'], history: ['v1.4 ✓', 'v1.5 ✓ 现行'] },
+  { id: 'GS-0829', kind: 'correct', from: 'EV-0226', time: '09-15', q: '输出近 30 天全市警情趋势分析报告', out: '趋势平稳，周三/夜间双峰，两类纠纷上升', fix: { label: '环比口径', from: '未注明统计窗口', to: '环比（30 天 vs 前 30 天）' }, checks: ['图表数据 5/5 与库一致', '统计窗口已注明', '引用校验通过'], history: ['v1.4 ✓', 'v1.5 ✓ 现行'], born: '本样本参与催生提示词规则（PR-0085 · 统计窗口口径）' },
   { id: 'GS-0828', kind: 'confirm', from: 'EV-0231', time: '09-18', q: '海淀某警情综合分析（材料+视频+历史）', dossier: 'A110105-cy-2026-0917 · 6 素材', out: '初步情况报告：事件时间线 + 三方证言互证', checks: ['时间轴 12 事件无遗漏', '视频证据 3 段对齐', '引用 6/6 校验通过'], history: ['v1.3 ✓', 'v1.4 ✓', 'v1.5 ✓ 现行'] },
   { id: 'GS-0827', kind: 'confirm', from: 'EV-0230', time: '09-18', q: '分析某点位 3 段监控视频，识别聚集/快速移动事件', out: '事件时间轴：聚集 2 次、快速移动 1 次', checks: ['帧证据对齐 4/5（1 处待复核）', '引用校验通过'], history: ['v1.5 ✓ 现行'] },
   { id: 'GS-0826', kind: 'confirm', from: 'EV-0227', time: '09-16', q: '噪声扰序处置的法规适用', out: '适用《治安管理处罚法》第 58 条及 2026 修订细则', checks: ['条文真实存在（对库校验）', '修订版本为最新', '条款适配无幻觉'], history: ['v1.4 ✓', 'v1.5 ✓ 现行'] },
@@ -121,7 +123,8 @@ const KIND_META: Record<GoldenSample['kind'], { label: string; cls: string }> = 
   schema: { label: 'Schema 变更', cls: 'sch' },
 };
 
-const TYPE_ICON: Record<Proposal['type'], typeof Lightbulb> = { skill: Workflow, prompt: FileCheck2, kb: Library };
+const TYPE_ICON: Record<Proposal['type'], typeof Lightbulb> = { skill: Workflow, prompt: FileCheck2, kb: Library, newskill: GitBranch };
+const TYPE_LABEL: Record<Proposal['type'], string> = { skill: 'Skill 装配', prompt: '提示词', kb: '知识库', newskill: '轨迹固化' };
 
 /* DFE 漂移生成的重映射提案（dfe.drift.v1='1' 时置顶呈现；批准后置 '2' → DFE 红点消失） */
 const DRIFT_PROPOSAL: Proposal = {
@@ -130,7 +133,6 @@ const DRIFT_PROPOSAL: Proposal = {
   detail: '110 警情库 schema 变更（报警类型字段拆分为大类/小类），DFE 已起草联映射规则并冻结受影响管道；本提案通过后解冻，黄金样本回归通过后发布新契约版本',
   impact: '影响 ods.alarm · 语义「报警类型」 · 警情趋势统计 Skill', status: '待审批',
 };
-const TYPE_LABEL: Record<Proposal['type'], string> = { skill: 'Skill 装配', prompt: '提示词', kb: '知识库' };
 
 export default function EvaluationPage() {
   const { page, setPage, toast } = useApp();
@@ -144,6 +146,10 @@ export default function EvaluationPage() {
   const [samples, setSamples] = useState<GoldenSample[]>(SAMPLES);
   const [samp, setSamp] = useState<GoldenSample | null>(null);
   const [sampTab, setSampTab] = useState<'all' | GoldenSample['kind'] | 'retired'>('all');
+  /* 天权助手确认/驳回的跨页真值流入（localStorage 桥，模式同 dfe.drift.v1） */
+  const [feedback] = useState<{ task: string; title: string; act: string; t: number }[]>(() => {
+    try { return JSON.parse(localStorage.getItem('eval.feedback.v1') ?? '[]'); } catch { return []; }
+  });
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -264,40 +270,22 @@ export default function EvaluationPage() {
           <div className="dfe-pipe-note">三层评测：人工反馈=真值 · 硬指标=程序校验（引用对库/SQL 可溯源）· AI 抽检=预警不入真值；优化由 AI 起草、民警审批、留痕可回滚</div>
         </div>
 
-        {/* 优化提案队列 */}
-        <div className="ev-props">
-          <div className="ev-props-cap">
-            优化提案队列 · 待审批 {pending.length}
-            <span className="sub">AI 起草 → 人工审批 → 升版回归</span>
+        {/* 真值层实时流入（天权确认/驳回跨页联动） */}
+        <div className="ev-fb">
+          <div className="ev-fb-cap">
+            人工反馈 · 真值层 实时流入
+            <span className="sub">来自天权助手「确认通过 / 驳回并说明原因」· 本会话 {feedback.length} 条</span>
           </div>
-          <div className="ev-props-list">
-            {proposals.map((p) => {
-              const I = TYPE_ICON[p.type];
-              return (
-                <div key={p.id} className={`ev-prop${p.status !== '待审批' ? ' done' : ''}`}>
-                  <span className="ev-prop-ic"><I size={13} /></span>
-                  <div className="bd">
-                    <b>{p.title}<i className="ty">{TYPE_LABEL[p.type]}</i></b>
-                    <p>{p.detail}</p>
-                    <i className="im">{p.id} · 源自 {p.reportId} · {p.impact}{p.version ? ` · ${p.version}` : ''}</i>
-                  </div>
-                  {p.status === '待审批' ? (
-                    <div className="ops">
-                      <button className="ok" onClick={() => decide(p, true)}>通过并生效</button>
-                      <button className="no" onClick={() => decide(p, false)}>驳回</button>
-                    </div>
-                  ) : (
-                    <div className="st">
-                      <span className={`bdg ${p.status === '已生效' ? 'ok' : 'no'}`}>{p.status}</span>
-                      {p.status === '已生效' && (
-                        <button className="lnk" onClick={gotoSkills}><Link2 size={10} />查看 Skill</button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          {feedback.length === 0 ? (
+            <div className="ev-fb-empty">暂无会话内反馈——在天权助手完成任务并点「确认通过 / 驳回并说明原因」，真值将实时流入此处（刷新页面可见）</div>
+          ) : feedback.slice(0, 6).map((f) => (
+            <div key={f.t} className={`ev-fb-row ${f.act}`}>
+              <i className="dot" />
+              <b>{f.title}</b>
+              <span>{f.act === 'confirm' ? '确认通过 · 真值 +1 · 轨迹沉淀为黄金样本' : '驳回 · 修正意见计入真值层'}</span>
+              <em>{new Date(f.t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</em>
+            </div>
+          ))}
         </div>
 
         {/* 评测报告：评测采集层的产物（每次任务一份），点击下钻三层明细 */}
@@ -333,6 +321,42 @@ export default function EvaluationPage() {
               </button>
             );
           })}
+        </div>
+
+        {/* 优化提案队列 */}
+        <div className="ev-props">
+          <div className="ev-props-cap">
+            优化提案队列 · 待审批 {pending.length}
+            <span className="sub">AI 起草 → 人工审批 → 升版回归 · 源自评测报告的信号聚合</span>
+          </div>
+          <div className="ev-props-list">
+            {proposals.map((p) => {
+              const I = TYPE_ICON[p.type];
+              return (
+                <div key={p.id} className={`ev-prop${p.status !== '待审批' ? ' done' : ''}`}>
+                  <span className="ev-prop-ic"><I size={13} /></span>
+                  <div className="bd">
+                    <b>{p.title}<i className="ty">{TYPE_LABEL[p.type]}</i></b>
+                    <p>{p.detail}</p>
+                    <i className="im">{p.id} · 源自 {p.reportId} · {p.impact}{p.version ? ` · ${p.version}` : ''}</i>
+                  </div>
+                  {p.status === '待审批' ? (
+                    <div className="ops">
+                      <button className="ok" onClick={() => decide(p, true)}>通过并生效</button>
+                      <button className="no" onClick={() => decide(p, false)}>驳回</button>
+                    </div>
+                  ) : (
+                    <div className="st">
+                      <span className={`bdg ${p.status === '已生效' ? 'ok' : 'no'}`}>{p.status}</span>
+                      {p.status === '已生效' && (
+                        <button className="lnk" onClick={gotoSkills}><Link2 size={10} />查看 Skill</button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -456,6 +480,7 @@ export default function EvaluationPage() {
                 <ul className="ev-checks">{samp.checks.map((c) => <li key={c}>✓ {c}</li>)}</ul>
                 <h6>④ 回归履历（每次升版重放）</h6>
                 <div className="ev-hist">{samp.history.map((h) => <span key={h}>{h}</span>)}</div>
+                {samp.born && <div className="ev-samp-born"><GitBranch size={11} />沉淀履历：{samp.born.replace(/^本样本参与催生/, '催生')}</div>}
                 <div className="ev-samp-ops">
                   <button className={samp.retired ? '' : 'warn'} onClick={() => retireSample(samp)}>
                     {samp.retired ? '恢复参与回归' : '停用（口径过时）'}
