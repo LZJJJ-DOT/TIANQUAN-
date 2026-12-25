@@ -133,3 +133,10 @@
   .sk-drawer{width:90vw}
   .sk-tree{width:180px}
 }
+
+/* ── 提案定位高亮（评测「查看 Skill」深链 / 轨迹固化新卡入场）── */
+.sk-card.hl{position:relative;border-color:var(--brandLn);animation:skHlPulse 1.4s ease-in-out 6}
+.sk-card.hl::after{content:'提案生效 · 定位至此';position:absolute;top:-9px;right:10px;
+ font:9px var(--mono);color:var(--brand);background:var(--brandSoft);border:1px solid var(--brandLn);
+ border-radius:6px;padding:1.5px 8px;white-space:nowrap}
+@keyframes skHlPulse{0%,100%{box-shadow:0 0 0 2px var(--brandLn)}50%{box-shadow:0 0 0 6px var(--brandLn)}}

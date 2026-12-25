@@ -73,7 +73,7 @@ interface Proposal {
 }
 const PROPOSALS: Proposal[] = [
   { id: 'PR-0089', reportId: 'EV-0229', type: 'newskill', title: '固化「重复报警研判 SOP」为新 Skill', detail: '近 30 天 12 次同类任务轨迹收敛（人工修正集中于第 3 步：应先历史警情聚类、再评级）；建议将民警验证过的编排轨迹固化为可装配 Skill，主控下次编排直接调用，不再从零摸索', impact: '新增 Skill · 装配至主控 P1 · 关联黄金样本 12 条', status: '待审批' },
-  { id: 'PR-0087', reportId: 'EV-0230', type: 'skill', title: '调整「视频事件分析」P1 → P2', detail: 'B 段 02:14 误检源于低置信度优先触发，建议降低该 Skill 优先级并由「视频理解」兜底', impact: '影响 案件材料/视频分析 2 个智能体', status: '待审批', skillId: 'sk-video-event' },
+  { id: 'PR-0087', reportId: 'EV-0230', type: 'skill', title: '调整「区域事件识别」P1 → P2', detail: 'B 段 02:14 聚集误检源于低置信度优先触发，建议降低该 Skill 优先级并由「视频理解」兜底', impact: '影响 案件材料/视频分析 2 个智能体', status: '待审批', skillId: 'sk-area-event' },
   { id: 'PR-0086', reportId: 'EV-0229', type: 'prompt', title: '升级「重复来电研判」风险评级提示词', detail: '在系统提示词中补充"多次纠纷+夜间时段 → 风险上调一档"规则，减少人工修正频次', impact: '影响 智能接处警助手', status: '待审批' },
   { id: 'PR-0085', reportId: 'EV-0226', type: 'prompt', title: '趋势报告补充统计窗口口径说明', detail: '报告模板固定输出"环比/同比 + 统计窗口"，避免口径缺失', impact: '影响 报告生成 Skill', status: '已生效', version: 'v1.5' },
   { id: 'PR-0084', reportId: 'EV-0224', type: 'kb', title: '补录《噪声扰序处置细则（2026 修订）》', detail: '评测发现 2 次询问未命中最新修订条款，建议入库并重建索引', impact: '影响 法律法规库', status: '已生效', version: '2026-09-14 入库' },
@@ -142,6 +142,8 @@ export default function EvaluationPage() {
 
   const [sel, setSel] = useState<EvalReport | null>(null);
   const [tab, setTab] = useState<'detail' | 'proposals' | 'samples'>('detail');
+  /* 基线报告可变：提案生效 → 源报告处置联动（复核中 → 已归档） */
+  const [baseReports, setBaseReports] = useState<EvalReport[]>(REPORTS);
   const [proposals, setProposals] = useState<Proposal[]>(() =>
     localStorage.getItem('dfe.drift.v1') === '1' ? [DRIFT_PROPOSAL, ...PROPOSALS] : [...PROPOSALS]);
   const [samples, setSamples] = useState<GoldenSample[]>(SAMPLES);
@@ -168,7 +170,7 @@ export default function EvaluationPage() {
       score: ok ? 92 : 76,
     };
   });
-  const reports = [...liveReports, ...REPORTS];
+  const reports = [...liveReports, ...baseReports];
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -184,11 +186,28 @@ export default function EvaluationPage() {
     setProposals((ps) => ps.map((x) => (x.id === p.id
       ? { ...x, status: ok ? '已生效' : '已驳回', ...(ok ? { version: 'v1.1' } : {}) }
       : x)));
+    /* 生效联动：源报告的复核事项随提案处置而关闭（复核中 → 已归档 + 处置留痕） */
+    const archived = ok && (baseReports.find((r) => r.id === p.reportId)?.status === '复核中');
+    if (ok) setBaseReports((rs) => rs.map((r) => (r.id !== p.reportId ? r
+      : { ...r, status: '已归档', aiCheck: r.status === '复核中' ? { ...r.aiCheck, note: `${r.aiCheck.note}（已处置：${p.id} 生效）` } : r.aiCheck })));
     /* DFE 漂移提案：批准 → 契约升版并解冻（DFE 页红点消失）；驳回 → 回到待处理 */
     if (p.id === 'PR-0088') localStorage.setItem('dfe.drift.v1', ok ? '2' : '1');
-    toast(ok ? `提案 ${p.id} 已审批生效：${p.title}（回归通过后发布）` : `提案 ${p.id} 已驳回（留痕）`, ok ? 'success' : 'info');
+    toast(
+      ok ? `提案 ${p.id} 已审批生效：${p.title}（回归通过后发布）${archived ? ` · 源报告 ${p.reportId} 已归档` : ''}`
+        : `提案 ${p.id} 已驳回（留痕）`,
+      ok ? 'success' : 'info',
+    );
   };
-  const gotoSkills = () => { window.location.hash = '#/skills'; setPage('skills'); };
+  /* 查看 Skill：带 skill 深链定位高亮；轨迹固化类经一次性桥在 Skill 中心生成新卡 */
+  const gotoSkills = (p: Proposal) => {
+    if (p.type === 'newskill') {
+      localStorage.setItem('skills.new.v1', JSON.stringify({ name: '重复报警研判 SOP', from: p.id }));
+      window.location.hash = '#/skills?skill=sk-repeat-sop';
+    } else {
+      window.location.hash = p.skillId ? `#/skills?skill=${p.skillId}` : '#/skills';
+    }
+    setPage('skills');
+  };
   const pending = proposals.filter((p) => p.status === '待审批');
 
   /* 黄金样本：停用/恢复（口径治理，不再参与回归） */
@@ -372,7 +391,7 @@ export default function EvaluationPage() {
                     <div className="st">
                       <span className={`bdg ${p.status === '已生效' ? 'ok' : 'no'}`}>{p.status}</span>
                       {p.status === '已生效' && (
-                        <button className="lnk" onClick={gotoSkills}><Link2 size={10} />查看 Skill</button>
+                        <button className="lnk" onClick={() => gotoSkills(p)}><Link2 size={10} />查看 Skill</button>
                       )}
                     </div>
                   )}

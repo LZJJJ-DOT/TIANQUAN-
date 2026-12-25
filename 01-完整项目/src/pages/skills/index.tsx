@@ -218,7 +218,40 @@ export default function SkillCenterPage() {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [extraSkills, setExtraSkills] = useState<Skill[]>([]);
   const [form, setForm] = useState({ name: '', cat: 'data' as SkillCategory, desc: '', pkg: '' });
+  const [highlight, setHighlight] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  /* 深链定位：?skill=xxx 高亮目标卡；轨迹固化一次性桥（评测提案「查看 Skill」生成新卡） */
+  useEffect(() => {
+    let target = /[?&]skill=([\w-]+)/.exec(window.location.hash)?.[1] ?? '';
+    let extra: Skill | null = null;
+    try {
+      const raw = localStorage.getItem('skills.new.v1');
+      if (raw) {
+        localStorage.removeItem('skills.new.v1'); // 一次性桥：消费即清，防重复入场
+        const j = JSON.parse(raw) as { name: string; from: string };
+        extra = {
+          id: 'sk-repeat-sop', name: j.name, category: 'data',
+          intro: `由优化提案 ${j.from} 将民警验证过的编排轨迹固化而成：先历史警情聚类、再风险评级，主控直接调用。`,
+          input: '重复报警任务上下文', output: '研判结论 + 评级依据', toolIds: [], calls: 0, successRate: 0,
+          version: 'v1.0', updatedAt: new Date().toLocaleDateString('zh-CN'),
+          workflow: ['识别任务模式', '历史警情聚类', '风险评级', '输出研判结论'],
+        };
+        setExtraSkills((xs) => [extra!, ...xs]);
+        target = extra.id;
+      }
+    } catch { /* ignore */ }
+    if (!target) return;
+    setHighlight(target);
+    const found = extra ?? SKILLS.find((s) => s.id === target) ?? null;
+    if (found) { setSel(found); setTab('package'); setOpenFile(''); setOpenDirs({}); }
+    const t = window.setTimeout(() => setHighlight(''), 9000);
+    const t2 = window.setTimeout(() => {
+      document.querySelector('.sk-card.hl')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 150);
+    return () => { window.clearTimeout(t); window.clearTimeout(t2); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /* Esc：先关上传弹窗，再关详情抽屉 */
   useEffect(() => {
@@ -353,7 +386,7 @@ export default function SkillCenterPage() {
 
         <div className="sk-grid">
           {list.map((s) => (
-            <button key={s.id} className="sk-card" onClick={() => { setSel(s); setTab('package'); setOpenFile(''); setOpenDirs({}); }}>
+            <button key={s.id} className={`sk-card${s.id === highlight ? ' hl' : ''}`} onClick={() => { setSel(s); setTab('package'); setOpenFile(''); setOpenDirs({}); }}>
               <div className="sk-c-top">
                 <span className="sk-c-ic" style={{ background: CAT_TILE[s.category] }}><Workflow size={16} strokeWidth={1.9} /></span>
                 <span className="sk-c-name">
