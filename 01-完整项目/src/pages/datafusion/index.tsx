@@ -51,13 +51,7 @@ const NAV: { label: string; items: { key: PageKey; name: string; icon: typeof La
   },
 ];
 
-type TabKey = 'tables' | 'views' | 'mapping' | 'pipeline';
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'tables', label: '库表与语义' },
-  { key: 'views', label: '语义视图' },
-  { key: 'mapping', label: '映射契约' },
-  { key: 'pipeline', label: 'DFE 处理管线' },
-];
+type TabKey = 'tables' | 'views' | 'mapping';
 
 /* 管线节点图标 */
 const PIPE_ICON: Record<string, typeof Plug> = {
@@ -70,7 +64,7 @@ const DRIFT_SRC = 'db-alert';
 const FUSE_STEPS: { key: string; label: string; result: string }[] = [
   { key: 'connect', label: '连接源', result: '10/10 源在线 · CDC 2 · 直连 5 · 数仓 3 · 检出 2 项 schema 变更' },
   { key: 'schema', label: 'schema 归一', result: '比对 87 张表 · 3 条映射契约受变更影响，已冻结待重映射' },
-  { key: 'semantic', label: '语义映射', result: '412 字段映射 · 业务语义覆盖率 96%' },
+  { key: 'semantic', label: '语义映射', result: '412 字段映射 · 业务语义覆盖率 96% · 5 库人工定稿' },
   { key: 'entity', label: '实体对齐', result: '合并 37 组跨库实体 · 统一实体 1,204 个 · 1 组待人工复核' },
   { key: 'relation', label: '关系构建', result: '构建关联 56,218 条边（人-案-车-址）' },
   { key: 'space', label: '入空间', result: '非结构化 2,318 篇向量化（文书 1,412 · 音频 596 · 视频 310）' },
@@ -96,9 +90,11 @@ const TABLE_TARGET: Record<string, string> = {
   police_event: 'alarm_view', dispatch_record: 'alarm_view', alert_call_log: 'alarm_view',
   case_info: 'case_view', case_progress: 'case_view', case_person_rel: 'case_person_rel',
 };
-/** 源抽屉「映射契约」Tab：声明式 YAML——覆盖该库全部物理表，from=物理字段 to=语义视图字段（与映射工作台 RECOMMEND 同源，两视图永不矛盾） */
-function mappingYaml(db: DbSource): string {
+/** 源抽屉「映射契约」Tab：声明式 YAML——覆盖该库全部物理表，from=物理字段 to=语义视图字段。
+ *  生效目标 = 人工拍板（edits）> AI 起草（RECOMMEND）——字段映射视图与契约 YAML 同源，人拍板后自动定稿 */
+function mappingYaml(db: DbSource, edits: Record<string, string>, customs: string[]): string {
   const drift = db.id === DRIFT_SRC;
+  const eff = (t: string, f: string) => { const k = `${t}|${f}`; return k in edits ? edits[k] : (RECOMMEND[f] ?? ''); };
   const L: string[] = [
     '# 映射契约（声明式 · 平台解析 · 版本化可回滚 · 变更走提案审批）',
     '# 口径：source = ①源库物理表 · target = ③语义视图；②ODS 贴源层字段原样、不做翻译',
@@ -106,7 +102,7 @@ function mappingYaml(db: DbSource): string {
   const dictHit: string[] = [];
   for (const t of db.tables) {
     const target = TABLE_TARGET[t.name];
-    const hit = t.fields.filter((f) => RECOMMEND[f.name]);
+    const hit = t.fields.filter((f) => eff(t.name, f.name));
     L.push('');
     L.push(`source: ${db.id}.${t.name}`);
     if (!target) {
@@ -120,12 +116,15 @@ function mappingYaml(db: DbSource): string {
       L.push('fields:');
       for (const f of hit) {
         if (DICTS[f.name]) dictHit.push(f.name);
+        const tgt = eff(t.name, f.name);
         const frozen = drift && f.name === 'bjlx';
         const tx = frozen ? ', transform: dict(alarm_type)'
           : f.name === 'xzqdm' ? ', transform: dict(admin_div_2026)'
             : DICTS[f.name] ? `, transform: dict(${f.name})` : '';
-        const note = frozen ? '   # ⚠ 受变更影响：bjlx 已拆分为 bjlx_big ∥ bjlx_small，冻结待重映射' : `   # ${f.semantic}`;
-        L.push(`  - { from: ${f.name}, to: ${RECOMMEND[f.name]}, type: ${String(f.type).toLowerCase()}${tx} }${note}`);
+        const note = frozen
+          ? '   # ⚠ 受变更影响：bjlx 已拆分为 bjlx_big ∥ bjlx_small，冻结待重映射'
+          : `   # ${f.semantic}${customs.includes(tgt) ? ' · ⭐ 人工新增列（增加可查性）' : ''}`;
+        L.push(`  - { from: ${f.name}, to: ${tgt}, type: ${String(f.type).toLowerCase()}${tx} }${note}`);
       }
     }
     const miss = t.fields.length - hit.length;
@@ -144,8 +143,12 @@ function mappingYaml(db: DbSource): string {
   L.push('');
   L.push('quality:');
   L.push('  - row_count_reconcile: daily           # 每日行数对账，不平即熔断');
-  const firstHit = db.tables.flatMap((t) => t.fields.map((f) => f.name)).find((n) => RECOMMEND[n]);
-  if (firstHit) L.push(`  - not_null: [${RECOMMEND[firstHit]}]`);
+  let firstTgt = '';
+  outer: for (const t of db.tables) for (const f of t.fields) {
+    const v = eff(t.name, f.name);
+    if (v) { firstTgt = v; break outer; }
+  }
+  if (firstTgt) L.push(`  - not_null: [${firstTgt}]`);
   return L.join('\n');
 }
 
@@ -270,12 +273,38 @@ export default function DataFusionPage() {
   const [tab, setTab] = useState<TabKey>('tables');
   const [curTable, setCurTable] = useState<string>('');
   /* 一键融合执行态 + 漂移拦截链 */
-  const [fuse, setFuse] = useState<'idle' | 'running' | 'done'>('idle');
+  const [fuse, setFuse] = useState<'idle' | 'running' | 'gate' | 'done'>('idle');
   const [fuseStep, setFuseStep] = useState(0);
   const [alignOk, setAlignOk] = useState(false);
   const [driftOpen, setDriftOpen] = useState(false);
   /* 漂移状态：无标记=2 项变更待处理（红）；'1'=提案审批中（黄）；'2'=已解决（无徽标） */
   const [driftState, setDriftState] = useState<string | null>(() => localStorage.getItem(DRIFT_KEY));
+
+  /* ═══ 人工拍板状态（会话级：刷新即重置，适合演示） ═══
+   * mapEdits：`${dbId}|${table}|${field}` → 语义目标（'' = 人工清除回待映射）
+   * mapCustoms：dbId → 人工新增语义字段（增加可查性）；confirmedLibs：已定稿的库 */
+  const [mapEdits, setMapEdits] = useState<Record<string, string>>({});
+  const [mapCustoms, setMapCustoms] = useState<Record<string, string[]>>({});
+  const [confirmedLibs, setConfirmedLibs] = useState<string[]>([]);
+  const GATE_LIBS = useMemo(() => DB_SOURCES.filter((d) => d.kind === 'structured' && d.views?.length).map((d) => d.id), []);
+  const gatePassed = GATE_LIBS.every((id) => confirmedLibs.includes(id));
+  const gateCount = GATE_LIBS.filter((id) => confirmedLibs.includes(id)).length;
+  const setEdit = (dbId: string, table: string, field: string, target: string) =>
+    setMapEdits((m) => ({ ...m, [`${dbId}|${table}|${field}`]: target }));
+  const addCustom = (dbId: string, table: string, field: string, name: string) => {
+    setMapCustoms((c) => ({ ...c, [dbId]: [...new Set([...(c[dbId] ?? []), name])] }));
+    setMapEdits((m) => ({ ...m, [`${dbId}|${table}|${field}`]: name }));
+    toast(`已新增语义字段 ${name}（${field} → ${name}）——加列只增不破，定稿后进契约`, 'success');
+  };
+  const confirmLib = (id: string) => {
+    const already = confirmedLibs.includes(id);
+    const name = DB_SOURCES.find((d) => d.id === id)?.name ?? id;
+    if (!already) setConfirmedLibs((cs) => [...cs, id]);
+    toast(already
+      ? `${name} 契约已升版（生产形态：黄金样本回归后原子发布）`
+      : `${name} 映射已定稿 · 契约 v1 发布（版本化留痕）`, 'success');
+  };
+  const [gateOpen, setGateOpen] = useState(false);
 
   /* 单点跟踪脉冲：绿点 left 由 850ms 步进驱动（transition linear 同速），与节点点亮严格同步 */
   const flowRef = useRef<HTMLDivElement>(null);
@@ -298,6 +327,7 @@ export default function DataFusionPage() {
 
   const startFuse = () => {
     measureCenters();
+    setConfirmedLibs([]); /* 每轮融合重新走人工拍板（新一轮起草 = 新一轮复核） */
     setFuse('running');
     setFuseStep(0);
     setDotX(0); /* 从左缘出发，滑向节点 1 */
@@ -312,9 +342,20 @@ export default function DataFusionPage() {
   useEffect(() => {
     if (fuse !== 'running') return;
     if (fuseStep >= FUSE_STEPS.length) { setFuse('done'); return; }
+    /* 人工复核卡点：第 3 步「语义映射」起草完成即暂停，等待逐库定稿（人拍板才放行） */
+    if (fuseStep === 2 && !gatePassed) { setFuse('gate'); setGateOpen(true); return; }
     const t = setTimeout(() => setFuseStep((s) => s + 1), 850);
     return () => clearTimeout(t);
-  }, [fuse, fuseStep]);
+  }, [fuse, fuseStep, gatePassed]);
+  /* 卡点放行：全部库定稿 → 自动继续（实体对齐 → 关系构建 → 入空间） */
+  useEffect(() => {
+    if (fuse !== 'gate' || !gatePassed) return;
+    const t = setTimeout(() => {
+      setFuse('running');
+      toast('全部库映射已定稿 · 流程继续：实体对齐 → 关系构建 → 入空间', 'success');
+    }, 900);
+    return () => clearTimeout(t);
+  }, [fuse, gatePassed]);
   useEffect(() => {
     if (fuse !== 'running') return;
     const c = centersRef.current;
@@ -329,6 +370,23 @@ export default function DataFusionPage() {
 
   const selDb = sel ? DB_SOURCES.find((d) => d.id === sel) : null;
   const table = useMemo(() => selDb?.tables.find((t) => t.id === curTable) ?? selDb?.tables[0] ?? null, [selDb, curTable]);
+
+  /* 产物 Tab 门控：映射契约=语义起草后（卡点起）可见；语义视图=融合完成后可见（融合前均不可见） */
+  const mappingReady = fuse === 'gate' || fuse === 'done' || (fuse === 'running' && fuseStep >= 2);
+  const viewsReady = fuse === 'done';
+  const TABS: { key: TabKey; label: string }[] = [
+    { key: 'tables', label: '库表与语义' },
+    ...(mappingReady ? [{ key: 'mapping' as TabKey, label: '映射契约' }] : []),
+    ...(viewsReady ? [{ key: 'views' as TabKey, label: '语义视图' }] : []),
+  ];
+  const effTab: TabKey = tab === 'mapping' && !mappingReady ? 'tables' : tab === 'views' && !viewsReady ? 'tables' : tab;
+  /* 本库拍板状态切片（供映射工作台与契约生成器同源消费） */
+  const scopedEdits = useMemo(() => {
+    const p = selDb ? `${selDb.id}|` : '';
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(mapEdits)) if (k.startsWith(p)) out[k.slice(p.length)] = v;
+    return out;
+  }, [mapEdits, selDb]);
 
   const gotoTianquan = (id: string) => {
     window.location.hash = `#/tianquan?task=${id}&auto=1`;
@@ -352,10 +410,13 @@ export default function DataFusionPage() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [localSources, setLocalSources] = useState<{ src: DbSource; badge: string }[]>([]);
   const prodRef = useRef<HTMLDivElement>(null);
-  /* 节点即工作台入口：每个节点有真实去处（关系识别为自动步骤→图谱查询 C2） */
+  /* 节点即工作台入口：每个节点有真实去处（产物类节点按融合进度门控） */
   const openNodeWorkbench = (key: string) => {
     if (key === 'connect') return setWizardOpen(true);
-    if (key === 'schema' || key === 'semantic') { setSel('db-alert'); setTab('mapping'); return; }
+    if (key === 'schema' || key === 'semantic') {
+      if (!mappingReady) return toast('语义映射在融合第 3 步起草——先点击右侧「语义融合」', 'info');
+      setSel('db-alert'); setTab('mapping'); return;
+    }
     if (key === 'entity') {
       if (fuse !== 'done') return toast('先执行「一键融合」——实体对齐复核队列在融合产物区', 'info');
       prodRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -366,7 +427,10 @@ export default function DataFusionPage() {
       prodRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    if (key === 'ontology') { setSel('db-alert'); setTab('views'); return; }
+    if (key === 'ontology') {
+      if (!viewsReady) return toast('语义视图是融合产物——完成语义融合后开放', 'info');
+      setSel('db-alert'); setTab('views'); return;
+    }
     if (key === 'space') return openLab();
   };
 
@@ -469,6 +533,12 @@ export default function DataFusionPage() {
                     <AlertTriangle size={10} />{driftState === '1' ? '提案审批中' : '2 项变更'}
                   </span>
                 )}
+                {/* 人工复核卡点：语义映射待拍板的库挂红点（点进映射契约逐库定稿） */}
+                {fuse === 'gate' && GATE_LIBS.includes(d.id) && !confirmedLibs.includes(d.id) && (
+                  <span className="dfe-drift" onClick={(e) => { e.stopPropagation(); setSel(d.id); setTab('mapping'); }}>
+                    <AlertTriangle size={10} />映射待确认
+                  </span>
+                )}
               </div>
             </button>
           ))}
@@ -483,6 +553,7 @@ export default function DataFusionPage() {
           <div className="dfe-pipe-cap">
             DFE 处理管线 · 异构数据 → 统一语义空间
             {fuse === 'running' && <em className="run">{FUSE_STEPS[Math.min(fuseStep, FUSE_STEPS.length - 1)].label} · {Math.min(fuseStep + 1)}/{FUSE_STEPS.length}</em>}
+            {fuse === 'gate' && <em className="gate">⏸ 语义映射已起草 · 等待人工确认（{gateCount}/{GATE_LIBS.length} 库）</em>}
             {fuse === 'done' && <em className="ok">融合完成 · 统一语义空间已更新</em>}
           </div>
           <div className="dfe-pipe-flow" ref={flowRef}>
@@ -508,23 +579,26 @@ export default function DataFusionPage() {
               );
             })}
             <span className={`dfe-pipe-link${fuse === 'idle' ? '' : fuse === 'done' ? ' on' : ' off'}`} />
-            {/* 终点=融合按钮（顶栏按钮已取消） */}
+            {/* 终点=融合按钮（顶栏按钮已取消）；卡点态可点击重开拍板弹窗 */}
             <button
-              className={`dfe-pipe-endpoint dst${fuse === 'running' ? ' running' : fuse === 'done' ? ' rerun reached' : ''}`}
-              onClick={() => fuse !== 'running' && startFuse()}
+              className={`dfe-pipe-endpoint dst${fuse === 'running' ? ' running' : fuse === 'gate' ? ' waiting' : fuse === 'done' ? ' rerun reached' : ''}`}
+              onClick={() => { if (fuse === 'gate') setGateOpen(true); else if (fuse !== 'running') startFuse(); }}
               disabled={fuse === 'running'}
-              title={fuse === 'idle' ? '执行六步融合：连接 → Schema 归一 → 语义映射 → 实体对齐 → 关系构建 → 入空间' : undefined}
+              title={fuse === 'idle' ? '执行六步融合：连接 → Schema 归一 → 语义映射（人工卡点）→ 实体对齐 → 关系构建 → 入空间' : fuse === 'gate' ? '人工复核卡点：点开源卡红点逐库定稿，或点击此处重开批量定稿弹窗' : undefined}
             >
               {fuse === 'running' ? <><RefreshCw size={10} className="spin" />融合中 {Math.min(99, Math.round((fuseStep / FUSE_STEPS.length) * 100))}%</>
+                : fuse === 'gate' ? <><UserCheck size={10} />等待人工确认 {gateCount}/{GATE_LIBS.length}</>
                 : fuse === 'done' ? '重新融合'
                 : <><Play size={10} />语义融合</>}
             </button>
-            {fuse === 'running' && dotX != null && <span className="dfe-pulse-dot" style={{ left: dotX }} />}
+            {fuse !== 'idle' && dotX != null && <span className={`dfe-pulse-dot${fuse === 'gate' ? ' paused' : ''}`} style={{ left: dotX }} />}
           </div>
           <div className="dfe-pipe-note">
             {fuse === 'idle'
-              ? '点击右侧「语义融合」开始执行：六步逐步推进（连接 → Schema 归一 → 语义映射 → 实体对齐 → 关系构建 → 入空间），每步产出确定性结果摘要'
-              : '执行态：绿色脉冲沿连线匀速滑行、穿入节点即隐（节点点亮=到达），与步进严格同步；schema 变更在第 2 步被拦截冻结'}
+              ? '点击右侧「语义融合」开始执行：六步逐步推进（连接 → Schema 归一 → 语义映射 → 实体对齐 → 关系构建 → 入空间），第 3 步设人工复核卡点'
+              : fuse === 'gate'
+                ? '人工复核卡点：语义映射等待拍板——点源卡红点进入「映射契约」逐库定稿（可改派/清除/新增语义列），或弹窗按 AI 建议批量定稿；全部确认后自动继续'
+                : '执行态：绿色脉冲沿连线匀速滑行、穿入节点即隐（节点点亮=到达），与步进严格同步；schema 变更在第 2 步被拦截冻结'}
           </div>
           {fuse !== 'idle' && (
             <div className="dfe-fsteps">
@@ -628,11 +702,11 @@ export default function DataFusionPage() {
 
           <nav className="dfe-tabs">
             {TABS.map((t) => (
-              <button key={t.key} className={`dfe-tab${tab === t.key ? ' on' : ''}`} onClick={() => setTab(t.key)}>{t.label}</button>
+              <button key={t.key} className={`dfe-tab${effTab === t.key ? ' on' : ''}`} onClick={() => setTab(t.key)}>{t.label}</button>
             ))}
           </nav>
 
-          {tab === 'tables' ? (
+          {effTab === 'tables' ? (
             <div className="dfe-split">
               <div className="dfe-tlist">
                 <div className="dfe-tlist-cap"><Table2 size={11} />数据表</div>
@@ -664,9 +738,9 @@ export default function DataFusionPage() {
                 </div>
               </div>
             </div>
-          ) : tab === 'views' ? (
+          ) : effTab === 'views' ? (
             <SourceViews src={selDb} />
-          ) : tab === 'mapping' ? (
+          ) : (
             selDb.kind === 'unstructured' ? (
               <div className="dfe-d-bd">
                 <p className="dfe-intro">
@@ -680,26 +754,17 @@ export default function DataFusionPage() {
             ) : (
               <MappingWorkbench
                 src={selDb}
-                yaml={mappingYaml(selDb)}
+                yaml={mappingYaml(selDb, scopedEdits, mapCustoms[selDb.id] ?? [])}
                 driftActive={driftState !== '2'}
                 onProposal={() => { makeDriftProposal(); setSel(null); }}
+                edits={scopedEdits}
+                customs={mapCustoms[selDb.id] ?? []}
+                libConfirmed={confirmedLibs.includes(selDb.id)}
+                onEdit={(t, f, v) => setEdit(selDb.id, t, f, v)}
+                onAddCustom={(t, f, n) => addCustom(selDb.id, t, f, n)}
+                onConfirm={() => confirmLib(selDb.id)}
               />
             )
-          ) : (
-            <div className="dfe-d-bd">
-              <p className="dfe-intro">
-                DFE 管线将该库与其他数据源统一接入语义空间：智能体无需记忆表结构，
-                只需表达业务意图（如"查近一月海淀重复警情"），主控会基于语义标注自动生成跨库查询。
-              </p>
-              <div className="dfe-flow">
-                {DFE_PIPELINE.map((p, i) => (
-                  <div key={p.key} className="dfe-flow-step"><i>{i + 1}</i><b>{p.name}</b><p>{p.desc}</p><span>{p.tool}</span></div>
-                ))}
-              </div>
-              <button className="dfe-cta wide" onClick={() => gotoTianquan('task-demo4')}>
-                <Play size={12} />在天权助手中回放「DFE 四库联查」
-              </button>
-            </div>
           )}
         </aside>
       )}
@@ -721,6 +786,40 @@ export default function DataFusionPage() {
             <div className="tqa-mrow">
               <button className="tqa-mcancel" onClick={() => setDriftOpen(false)}>稍后处理</button>
               <button className="tqa-mok" onClick={makeDriftProposal}>生成重映射提案（bjlx = bjlx_big ∥ bjlx_small）</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ═══ 人工复核卡点弹窗（语义映射起草完成 → 等待逐库定稿） ═══ */}
+      {gateOpen && (
+        <div className="tqa-modal" onClick={() => setGateOpen(false)}>
+          <div className="tqa-mbox dfe-driftbox" onClick={(e) => e.stopPropagation()}>
+            <h3>人工复核卡点 · 语义映射</h3>
+            <div className="ms">
+              AI 已完成 5 库字段映射起草（✦AI 建议行待确认，未认领字段可人工改派 / 清除 / 新增语义列）——
+              按「AI 起草、人拍板」纪律，流程在此暂停。<b>全部库定稿后自动继续</b>：实体对齐 → 关系构建 → 入空间。
+            </div>
+            <div className="dfe-gate-list">
+              {GATE_LIBS.map((id) => {
+                const d = DB_SOURCES.find((x) => x.id === id)!;
+                const ok = confirmedLibs.includes(id);
+                return <div key={id} className={ok ? 'ok' : ''} onClick={() => { setGateOpen(false); setSel(id); setTab('mapping'); }}><i />{d.name}{ok ? ' · 已定稿 ✓' : ' · 待确认（点击拍板）'}</div>;
+              })}
+            </div>
+            <div className="tqa-mrow">
+              <button className="tqa-mcancel" onClick={() => setGateOpen(false)}>稍后处理</button>
+              <button className="tqa-mcancel" onClick={() => { setGateOpen(false); setSel('db-alert'); setTab('mapping'); }}>逐库拍板（从警情库开始）</button>
+              <button
+                className="tqa-mok"
+                onClick={() => {
+                  setConfirmedLibs(GATE_LIBS);
+                  setGateOpen(false);
+                  toast('已按 AI 建议批量定稿 5 库（高置信默认通过 · 生产形态为抽检）——流程即将继续', 'success');
+                }}
+              >
+                按 AI 建议批量定稿 · 继续
+              </button>
             </div>
           </div>
         </div>

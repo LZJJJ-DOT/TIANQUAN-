@@ -1,12 +1,13 @@
 /**
- * 映射工作台 · C1-②③（源抽屉「映射契约」Tab 升级：字段映射表 + 契约 YAML 双视图）
+ * 映射工作台 · C1-②③（源抽屉「映射契约」Tab：字段映射表 + 契约 YAML 双视图）
  * - 输入=物理字段（异构拼音名 bjlx/hjrybh/hphm…），输出=语义视图字段（人话名）
- * - 状态机：已映射 / 待映射（AI 建议置顶）/ 已冻结（漂移拦截，行内 diff + 重映射提案）
+ * - 人在环路拍板界面：AI 草案（✦）→ 人确认/改派/清除/新增语义列 → 「定稿」契约发布
+ * - 状态机：草案（待确认）/ 已定稿 / 已冻结（漂移拦截，行内 diff + 重映射提案）
  * - 码值字典：码值字段行展开显示枚举翻译（bjlx: 01=纠纷…）
  * - 只读旁路口径：这里配置的是"天权侧的翻译规则"，源库字段一个都不改
  */
 import { Fragment, useMemo, useState } from 'react';
-import { Sparkles, ChevronDown, Snowflake, RefreshCw } from 'lucide-react';
+import { Sparkles, ChevronDown, Snowflake, RefreshCw, CheckCircle2, Plus } from 'lucide-react';
 import type { DbSource } from '../../types';
 
 /* 语义目标字段池（按语义视图） */
@@ -48,37 +49,55 @@ export const DICTS: Record<string, [string, string][]> = {
 
 interface Row {
   field: string; type: string; semantic: string;
-  target: string; ai: boolean; frozen: boolean; dict?: boolean;
+  target: string; fromAI: boolean; edited: boolean; frozen: boolean; dict?: boolean;
   table: string;
 }
 
-export default function MappingWorkbench({ src, yaml, driftActive, onProposal }: {
+export default function MappingWorkbench({ src, yaml, driftActive, onProposal, edits, customs, libConfirmed, onEdit, onAddCustom, onConfirm }: {
   src: DbSource;
   yaml: string;
   driftActive: boolean;
   onProposal: () => void;
+  /** 本库拍板状态：key `${table}|${field}` → 语义目标（'' = 显式清空回待映射） */
+  edits: Record<string, string>;
+  /** 人工新增的语义字段（进本库目标池 = 增加可查性） */
+  customs: string[];
+  libConfirmed: boolean;
+  onEdit: (table: string, field: string, target: string) => void;
+  onAddCustom: (table: string, field: string, name: string) => void;
+  onConfirm: () => void;
 }) {
   const [view, setView] = useState<'fields' | 'yaml'>('fields');
   const [openDict, setOpenDict] = useState<string | null>(null);
   const [openFrozen, setOpenFrozen] = useState(true);
+  const [addField, setAddField] = useState('');
+  const [addName, setAddName] = useState('');
 
-  /* 目标池：该库全部语义视图的字段并集（多视图库不再错挂单一池） */
+  /* 目标池：该库全部语义视图的字段并集 + 人工新增（多视图库不再错挂单一池） */
   const pool = useMemo(() => {
     const set = new Set<string>();
     for (const v of src.views ?? []) for (const p of TARGET_POOL[v.name] ?? []) set.add(p);
     if (!set.size) for (const ps of Object.values(TARGET_POOL)) for (const p of ps) set.add(p); // 未纳入子集的库：演示全集供预演
+    for (const c of customs) set.add(c);
     return [...set];
-  }, [src]);
+  }, [src, customs]);
+
+  /* 生效目标 = 人工拍板覆盖 > AI 起草 */
+  const eff = (table: string, field: string) => {
+    const k = `${table}|${field}`;
+    return k in edits ? edits[k] : (RECOMMEND[field] ?? '');
+  };
 
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
     for (const t of src.tables) {
       for (const f of t.fields) {
-        const rec = RECOMMEND[f.name];
+        const edited = `${t.name}|${f.name}` in edits;
         out.push({
           field: f.name, type: f.type, semantic: f.semantic, table: t.name,
-          target: rec ?? '',
-          ai: rec !== undefined && !!rec,
+          target: eff(t.name, f.name),
+          fromAI: !edited && !!(RECOMMEND[f.name] ?? ''),
+          edited,
           /* 漂移案例：警情库 bjlx 行在提案批准前冻结 */
           frozen: f.name === 'bjlx' && src.id === 'db-alert' && driftActive,
           dict: !!DICTS[f.name],
@@ -86,7 +105,7 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
       }
     }
     return out;
-  }, [src, driftActive]);
+  }, [src, driftActive, edits]);
 
   const mapped = rows.filter((r) => r.target && !r.frozen).length;
   const frozen = rows.filter((r) => r.frozen).length;
@@ -101,6 +120,16 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
     return [...m.entries()];
   }, [src, rows]);
 
+  /* 人工扩展：待映射物理字段候选（新增语义列 = 增加可查性，加列只增不破） */
+  const pendingFields = rows.filter((r) => !r.target && !r.frozen)
+    .map((r) => ({ table: r.table, field: r.field, semantic: r.semantic }));
+  const doAdd = () => {
+    const i = addField.indexOf('|');
+    if (i < 0 || !addName.trim()) return;
+    onAddCustom(addField.slice(0, i), addField.slice(i + 1), addName.trim());
+    setAddField(''); setAddName('');
+  };
+
   return (
     <div className="dfe-d-bd dfe-mwb">
       <div className="dfe-mwb-top">
@@ -110,15 +139,18 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
         </div>
         <div className="stats">
           <span>{rows.length} 字段</span><i>·</i>
-          <span className="ok">已映射 {mapped}</span><i>·</i>
+          <span className={libConfirmed ? 'ok' : 'warm'}>{libConfirmed ? `已映射 ${mapped}` : `草案 ${mapped}`}</span><i>·</i>
           <span className="warm">待映射 {pending}</span>
           {frozen > 0 && <><i>·</i><span className="danger">冻结 {frozen}</span></>}
           <b>覆盖率 {coverage}%</b>
+          <button className={`dfe-mwb-confirm${libConfirmed ? ' ok' : ''}`} onClick={onConfirm}>
+            {libConfirmed ? <><CheckCircle2 size={10} />已定稿 · 再次定稿升版</> : '定稿本库映射'}
+          </button>
         </div>
       </div>
       <p className="dfe-intro">
-        物理字段（①层 · 异构命名）→ 语义视图字段（③层 · 人话命名）的<b>翻译规则</b>——配置在天权侧，源库一个字段都不改。
-        破坏性变更自动冻结行，人工重映射 + 提案审批后解冻。
+        物理字段（①层 · 异构命名）→ 语义视图字段（③层 · 人话命名）的<b>翻译规则</b>——AI 起草（✦）→ 人在此拍板：
+        确认 / 改派 / 清除 / 新增语义列，<b>定稿后契约自动升版发布</b>（版本化可回滚）。配置在天权侧，源库一个字段都不改。
       </p>
 
       {view === 'yaml' ? (
@@ -135,7 +167,7 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
             <Fragment key={tname}>
               <div className="dfe-mwb-grp">
                 <code>{tname}</code>
-                <span>{g.cn} · {g.rows.length} 字段 · 已映射 {g.rows.filter((r) => r.target && !r.frozen).length}</span>
+                <span>{g.cn} · {g.rows.length} 字段 · {libConfirmed ? '已映射' : '草案'} {g.rows.filter((r) => r.target && !r.frozen).length}</span>
               </div>
               {g.rows.map((r) => (
             <div key={r.table + r.field} className={`dfe-mwb-row${r.frozen ? ' frozen' : ''}`}>
@@ -151,18 +183,18 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
               <span className="tg">
                 {r.frozen ? (
                   <em className="frz-tag"><Snowflake size={10} />已冻结 · 待重映射</em>
-                ) : r.target ? (
-                  <em className="tgt">{r.target}</em>
                 ) : (
-                  <select defaultValue="" onChange={() => undefined} aria-label="选择语义目标">
+                  <select className={r.target ? 'mapped' : ''} value={r.target} onChange={(e) => onEdit(r.table, r.field, e.target.value)} aria-label="选择语义目标">
                     <option value="">待映射…</option>
-                    {pool.map((p) => <option key={p} value={p}>{p}</option>)}
+                    {pool.map((p) => <option key={p} value={p}>{p}{customs.includes(p) ? ' · 新增' : ''}</option>)}
                   </select>
                 )}
-                {r.ai && !r.frozen && <i className="ai"><Sparkles size={9} />AI 建议</i>}
+                {r.target && !r.frozen && (libConfirmed
+                  ? <i className="ai ok"><CheckCircle2 size={9} />已定稿</i>
+                  : <i className={r.edited ? 'ai man' : 'ai'}>{r.edited ? '人工调整' : <><Sparkles size={9} />AI 建议</>} · 待确认</i>)}
               </span>
-              <span className={`st ${r.frozen ? 'frozen' : r.target ? 'ok' : 'pending'}`}>
-                {r.frozen ? '冻结' : r.target ? '已映射' : '待映射'}
+              <span className={`st ${r.frozen ? 'frozen' : r.target ? (libConfirmed ? 'ok' : 'draft') : 'pending'}`}>
+                {r.frozen ? '冻结' : r.target ? (libConfirmed ? '已映射' : '待确认') : '待映射'}
               </span>
               {r.dict && openDict === r.field && (
                 <div className="dfe-dict">
@@ -181,6 +213,20 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
               ))}
             </Fragment>
           ))}
+          <div className="dfe-mwb-add">
+            <span className="cap"><Plus size={10} /> 人工扩展 · 新增语义字段（增加可查性 · 加列只增不破）</span>
+            <div className="row">
+              <select value={addField} onChange={(e) => setAddField(e.target.value)}>
+                <option value="">选择未映射物理字段…</option>
+                {pendingFields.map((f) => (
+                  <option key={`${f.table}|${f.field}`} value={`${f.table}|${f.field}`}>{f.table}.{f.field}（{f.semantic}）</option>
+                ))}
+              </select>
+              <span className="arr">→</span>
+              <input value={addName} placeholder="新语义列名，如 speed" onChange={(e) => setAddName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') doAdd(); }} />
+              <button disabled={!addField || !addName.trim()} onClick={doAdd}>添加映射</button>
+            </div>
+          </div>
         </div>
       )}
     </div>

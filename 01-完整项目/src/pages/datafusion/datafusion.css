@@ -627,3 +627,41 @@ button.dfe-pipe-endpoint.dst.rerun:hover:not(:disabled){color:var(--brand);borde
   .dfe-prodgrid{grid-template-columns:1fr}
   .dfe-rp-stats{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ═══ 人工复核卡点（语义映射 · 融合第 3 步暂停等待拍板） ═══ */
+.dfe-pipe-cap em.gate{color:var(--warm)}
+button.dfe-pipe-endpoint.dst.waiting{background:var(--embedBg);color:var(--warm);border:1px solid var(--warmLn)}
+button.dfe-pipe-endpoint.dst.waiting:hover:not(:disabled){color:var(--warm);filter:brightness(1.15)}
+.dfe-pipe.exec button.dfe-pipe-endpoint.dst.waiting{opacity:1}
+.dfe-pulse-dot.paused{animation:dfe-dot-blink .9s ease-in-out infinite}
+@keyframes dfe-dot-blink{0%,100%{opacity:1}50%{opacity:.2}}
+.dfe-c-ability{flex-wrap:wrap;row-gap:4px}
+.dfe-gate-list{display:flex;flex-direction:column;gap:7px;margin:12px 0 4px}
+.dfe-gate-list>div{display:flex;align-items:center;gap:8px;font:11px var(--mono);color:var(--txt);cursor:pointer;
+  padding:5px 10px;border:1px solid var(--embedLn);border-radius:8px;background:var(--embedBg)}
+.dfe-gate-list>div:hover{border-color:var(--brandLn)}
+.dfe-gate-list>div i{width:7px;height:7px;border-radius:50%;background:var(--danger);flex:none}
+.dfe-gate-list>div.ok{color:var(--ok);cursor:default}
+.dfe-gate-list>div.ok i{background:var(--ok)}
+
+/* ═══ 映射工作台拍板交互 ═══ */
+.dfe-mwb-confirm{display:inline-flex;align-items:center;gap:4px;font:10.5px var(--mono);color:var(--brand);
+  background:var(--brandSoft);border:1px solid var(--brandLn);border-radius:7px;padding:4px 10px;cursor:pointer;margin-left:4px}
+.dfe-mwb-confirm:hover{filter:brightness(1.1)}
+.dfe-mwb-confirm.ok{color:var(--ok);background:transparent}
+.dfe-mwb-row .st.draft{color:var(--warm)}
+.dfe-mwb-row .tg select.mapped{color:var(--txt)}
+.dfe-mwb-row .tg .ai.ok{color:var(--ok)}
+.dfe-mwb-row .tg .ai.man{color:var(--brand)}
+.dfe-mwb-add{border-top:1px solid var(--headLn);padding:10px 13px;display:flex;flex-direction:column;gap:8px}
+.dfe-mwb-add .cap{display:inline-flex;align-items:center;gap:5px;font:9.5px var(--mono);color:var(--dim)}
+.dfe-mwb-add .row{display:flex;align-items:center;gap:8px}
+.dfe-mwb-add select{font:11px var(--mono);color:var(--txt);background:var(--embedBg);border:1px solid var(--embedLn);
+  border-radius:7px;padding:5px 9px;max-width:46%}
+.dfe-mwb-add .arr{color:var(--dim);font:11px var(--mono);flex:none}
+.dfe-mwb-add input{flex:1;min-width:110px;font:11px var(--mono);color:var(--txt);background:var(--embedBg);
+  border:1px solid var(--embedLn);border-radius:7px;padding:5px 9px}
+.dfe-mwb-add input:focus,.dfe-mwb-add select:focus{outline:none;border-color:var(--brandLn)}
+.dfe-mwb-add button{font:10.5px var(--mono);color:#fff;background:var(--brand);border:none;border-radius:7px;
+  padding:6px 13px;cursor:pointer;flex:none}
+.dfe-mwb-add button:disabled{opacity:.35;cursor:default}
