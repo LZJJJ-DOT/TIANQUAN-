@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实验室模式 · 真实取数 UI 小样（天权助手）</title>
+<style>
+/* ═══ theme-lab token（T1 曜石·蓝焰 / T3 晨雾·琉白，以 demos/theme-lab.html 为准） ═══ */
+:root,[data-theme="t1"]{
+  --bg:#0A0E17;--panelBg:rgba(255,255,255,.055);--panelLine:rgba(255,255,255,.09);
+  --embedBg:rgba(255,255,255,.045);--embedLn:rgba(255,255,255,.10);
+  --txt:#E7ECF4;--sub:#9AA5B5;--dim:#66707F;--headLn:rgba(255,255,255,.07);
+  --brand:#4D6BFE;--brandSoft:rgba(77,107,254,.17);--brandLn:rgba(77,107,254,.34);
+  --ok:#5FBF9B;--okSoft:rgba(95,191,155,.10);--okLn:rgba(95,191,155,.32);
+  --warm:#CEC8BB;--warmSoft:rgba(206,200,187,.10);--warmLn:rgba(206,200,187,.34);
+  --danger:#FF6B6B;--dangerSoft:rgba(255,107,107,.08);--dangerLn:rgba(255,107,107,.3);
+  --mono:'SF Mono',Consolas,'Courier New',monospace;
+  --sc:255,255,255;
+}
+[data-theme="t3"]{
+  --bg:#F3F6FB;--panelBg:#FFFFFF;--panelLine:#E3E9F2;
+  --embedBg:#F5F8FC;--embedLn:#E0E7F1;
+  --txt:#243044;--sub:#5B6B82;--dim:#93A1B5;--headLn:#EDF1F7;
+  --brand:#1D5FD6;--brandSoft:rgba(29,95,214,.1);--brandLn:rgba(29,95,214,.32);
+  --ok:#0E9F6E;--okSoft:rgba(14,159,110,.09);--okLn:rgba(14,159,110,.3);
+  --warm:#9A7B45;--warmSoft:rgba(154,123,69,.1);--warmLn:rgba(154,123,69,.32);
+  --danger:#D64545;--dangerSoft:rgba(214,69,69,.08);--dangerLn:rgba(214,69,69,.3);
+  --sc:36,48,68;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.6 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  display:flex;justify-content:center;padding:28px 20px 60px;transition:background .3s,color .3s}
+.phone{width:1020px;max-width:100%;position:relative}
+
+/* ═══ 小样说明条（正式版无此条） ═══ */
+.note{border:1px dashed var(--warmLn);background:var(--warmSoft);border-radius:12px;padding:11px 16px;
+  font-size:12px;color:var(--warm);margin-bottom:16px;line-height:1.7}
+.note b{font-weight:700}
+
+/* ═══ 顶栏 ═══ */
+.bar{height:54px;display:flex;align-items:center;gap:10px;padding:0 16px;
+  background:color-mix(in srgb,var(--panelBg) 88%,transparent);backdrop-filter:blur(10px);
+  border:1px solid var(--panelLine);border-radius:14px 14px 0 0}
+.bar .tt{font-size:13.5px;font-weight:600}
+.tb{display:flex;align-items:center;gap:7px;font:12px var(--mono);color:var(--sub);
+  border:1px solid var(--panelLine);border-radius:999px;padding:5px 13px;cursor:pointer;transition:.25s;background:transparent}
+.tb i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.tb.active{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
+.bar .sp{flex:1}
+.lab-switch{display:flex;align-items:center;gap:8px;font:12px var(--mono);color:var(--ok);
+  border:1px solid var(--okLn);background:var(--okSoft);border-radius:999px;padding:5px 13px;cursor:default}
+.lab-switch .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+
+/* ═══ 消息流 ═══ */
+.msgs{border:1px solid var(--panelLine);border-top:none;border-bottom:none;padding:22px 26px;
+  display:flex;flex-direction:column;gap:14px;background:color-mix(in srgb,var(--panelBg) 40%,transparent)}
+.banner{align-self:center;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);
+  border:1px dashed var(--okLn);background:var(--okSoft);border-radius:10px;padding:6px 14px;max-width:92%}
+.banner b{color:var(--ok);font-weight:600}
+.u,.a{max-width:78%;display:flex;flex-direction:column;gap:5px}
+.u{align-self:flex-end}
+.a{align-self:flex-start}
+.who{font:9.5px var(--mono);color:var(--dim);padding:0 4px}
+.u .who{text-align:right}
+.bub{border-radius:13px;padding:10px 14px;font-size:13.5px;line-height:1.65}
+.u .bub{background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.a .bub{background:var(--panelBg);border:1px solid var(--panelLine);border-bottom-left-radius:4px;color:var(--txt)}
+
+/* ═══ 卡片族（pcard 质感） ═══ */
+.card{width:86%;align-self:flex-start;background:var(--panelBg);border:1px solid var(--panelLine);
+  border-radius:13px;padding:13px 15px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.card .chead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.card .cname{font-size:12.5px;font-weight:650}
+.card .cage{font:9.5px var(--mono);color:var(--dim);margin-left:auto}
+.sqlbox{background:var(--embedBg);border:1px solid var(--embedLn);border-radius:10px;padding:11px 13px;
+  font:11.5px/1.75 var(--mono);color:var(--txt);white-space:pre;overflow-x:auto}
+.sqlbox .kw{color:var(--cTool,#8FB3FF);font-weight:600}
+[data-theme="t3"] .sqlbox .kw{color:#1D5FD6}
+.sqlbox .str{color:var(--ok)}
+.sqlbox .cmt{color:var(--dim)}
+.checkline{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font:10px var(--mono)}
+.checkline span{display:inline-flex;align-items:center;gap:5px;color:var(--sub)}
+.checkline .ok{color:var(--ok)}
+.checkline .err{color:var(--danger)}
+.checkline .warn{color:var(--warm)}
+
+/* 结果表 */
+table{width:100%;border-collapse:collapse;margin-top:4px;font-size:12px}
+th{text-align:left;font:10px var(--mono);color:var(--dim);font-weight:500;padding:5px 10px;
+  border-bottom:1px solid var(--headLn);letter-spacing:.05em}
+td{padding:7px 10px;border-bottom:1px solid var(--headLn);color:var(--txt);font-variant-numeric:tabular-nums}
+td.num{font-family:var(--mono);color:var(--sub)}
+tr:last-child td{border-bottom:none}
+.rp-foot{display:flex;align-items:center;gap:12px;margin-top:9px;font:10px var(--mono);color:var(--dim)}
+.rp-foot .tag{color:var(--brand);border:1px solid var(--brandLn);background:var(--brandSoft);
+  border-radius:6px;padding:1.5px 8px}
+.minibars{display:flex;align-items:flex-end;gap:5px;height:38px;margin-top:10px;padding:0 2px}
+.minibars i{flex:1;background:linear-gradient(180deg,var(--brand),var(--brandSoft));border-radius:3px 3px 0 0;min-height:3px}
+.minibars i.hi{background:linear-gradient(180deg,var(--ok),var(--okSoft))}
+.barcap{display:flex;justify-content:space-between;font:9px var(--mono);color:var(--dim);margin-top:3px}
+
+/* 错误重试卡 */
+.card.retry{border-color:var(--dangerLn)}
+.fail-tag{display:inline-flex;align-items:center;gap:5px;font:9.5px var(--mono);color:var(--danger);
+  border:1px solid var(--dangerLn);background:var(--dangerSoft);border-radius:6px;padding:1.5px 8px}
+.retry-note{font-size:10.5px;color:var(--sub);margin-top:8px;line-height:1.6}
+.retry-note b{color:var(--warm);font-weight:600}
+.fixed-tag{display:inline-flex;align-items:center;gap:5px;font:9.5px var(--mono);color:var(--ok);
+  border:1px solid var(--okLn);background:var(--okSoft);border-radius:6px;padding:1.5px 8px}
+
+/* 模板回退 */
+.card.fallback{border-style:dashed}
+.fb-tag{display:inline-flex;align-items:center;gap:5px;font:9.5px var(--mono);color:var(--warm);
+  border:1px solid var(--warmLn);background:var(--warmSoft);border-radius:6px;padding:1.5px 8px}
+
+/* ═══ 底部输入区 ═══ */
+.dock{border:1px solid var(--panelLine);border-radius:0 0 14px 14px;padding:14px 16px;
+  background:color-mix(in srgb,var(--panelBg) 88%,transparent);backdrop-filter:blur(10px)}
+.dock-row{display:flex;align-items:center;gap:10px}
+.orb{width:38px;height:38px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 35% 30%,#7B9CFF,var(--brand) 55%,#12225e);
+  box-shadow:0 0 14px var(--brandSoft)}
+.inp{flex:1;display:flex;align-items:center;gap:9px;background:var(--embedBg);
+  border:1px solid var(--embedLn);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--dim)}
+.inp .lab{font:10px var(--mono);color:var(--ok);border:1px solid var(--okLn);background:var(--okSoft);
+  border-radius:6px;padding:1.5px 7px;flex:none}
+.send{background:var(--brand);color:#fff;border:none;border-radius:11px;padding:10px 18px;
+  font-size:13px;font-weight:600;cursor:pointer}
+.dock-tip{font:10px var(--mono);color:var(--dim);margin-top:9px;text-align:center}
+</style>
+</head>
+<body>
+<div class="phone" data-theme="t1" id="root">
+
+  <div class="note">
+    <b>小样说明（正式版无此条）</b>：实验室模式 UI 定稿候选——天权助手顶栏加「🧪 实验室」开关（开启后本页所有输入走真实链路：真模型生成 SQL → 服务端沙箱校验/权限注入 → SQLite 真执行 → 真数据返回；数据为本地模拟）。下方依次是完整动线的五个关键状态：<b>① 正常问数 ② 失败自动修正 ③ 无 Key 模板回退</b>。右上可切 T1/T3 双主题。
+  </div>
+
+  <!-- 顶栏 -->
+  <div class="bar">
+    <span class="tt">天权助手</span>
+    <button class="tb active" onclick="setTheme('t1',this)"><i style="background:#4D6BFE"></i>曜石·蓝焰</button>
+    <button class="tb" onclick="setTheme('t3',this)"><i style="background:#DCE9FA"></i>晨雾·琉白</button>
+    <span class="sp"></span>
+    <span class="lab-switch"><span class="dot"></span>🧪 实验室 · 开</span>
+    <span class="tb" style="cursor:default">演示环境 · 模拟数据</span>
+  </div>
+
+  <!-- 消息流 -->
+  <div class="msgs">
+
+    <div class="banner">🧪 <b>实验室模式已开启</b> · 自然语言将真实生成 SQL 并在服务端沙箱执行 · 模型真实调用 · 数据为本地模拟</div>
+
+    <!-- ① 正常问数 -->
+    <div class="u"><span class="who">张警官</span><div class="bub">海淀区近30天纠纷类警情有多少？</div></div>
+
+    <div class="a"><span class="who">公安总控 Agent</span><div class="bub">收到，实验室模式下我将真实生成并执行查询（语义视图 alarm_view）。</div></div>
+
+    <div class="card">
+      <div class="chead"><span class="cname">NL2SQL · 查询生成</span><span class="cage">GLM-5.3 · 1.2s</span></div>
+      <div class="sqlbox"><span class="kw">SELECT</span> district, type, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> cnt
+<span class="kw">FROM</span> alarm_view                <span class="cmt">-- 语义视图（DFE 统一数据空间）</span>
+<span class="kw">WHERE</span> district = <span class="str">'海淀区'</span> <span class="kw">AND</span> type = <span class="str">'纠纷'</span>
+  <span class="kw">AND</span> time &gt;= date(<span class="str">'now'</span>, <span class="str">'-30 day'</span>)
+<span class="kw">GROUP BY</span> district, type</div>
+      <div class="checkline">
+        <span class="ok">✓ 仅 SELECT · 白名单通过</span>
+        <span class="ok">✓ LIMIT 500 已注入</span>
+        <span class="ok">✓ 行级权限已注入（演示：全量）</span>
+        <span>审计留痕 req-0142</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chead"><span class="cname">查询结果</span><span class="cage">47 行 · 12ms · SQLite 只读</span></div>
+      <table>
+        <tr><th>DISTRICT</th><th>TYPE</th><th style="text-align:right">CNT</th></tr>
+        <tr><td>海淀区</td><td>纠纷</td><td class="num" style="text-align:right">47</td></tr>
+      </table>
+      <div class="rp-foot"><span class="tag">来源：alarm_view（语义视图）</span><span>引用可回链 · 支持导出</span></div>
+    </div>
+
+    <div class="a"><span class="who">公安总控 Agent</span><div class="bub">近 30 天海淀区纠纷类警情共 47 起，环比下降 6.2%，无明显聚集。</div></div>
+
+    <div style="height:8px"></div>
+
+    <!-- ② 失败自动修正 -->
+    <div class="u"><span class="who">张警官</span><div class="bub">上个月每周的盗窃警情趋势</div></div>
+
+    <div class="card retry">
+      <div class="chead"><span class="cname">NL2SQL · 首次生成</span><span class="fail-tag">✗ 执行失败</span><span class="cage">GLM-5.3 · 0.9s</span></div>
+      <div class="sqlbox"><span class="kw">SELECT</span> week, <span class="kw">COUNT</span>(*) <span class="kw">FROM</span> alarm_view
+<span class="kw">WHERE</span> type=<span class="str">'盗窃'</span> <span class="kw">AND</span> time &gt;= date(<span class="str">'now'</span>,'-30 day')</div>
+      <div class="checkline"><span class="ok">✓ 仅 SELECT</span><span class="err">✗ no such column: week</span></div>
+      <div class="retry-note">沙箱试执行捕获错误 → 错误信息回喂模型 <b>自动修正重试（1/1）</b>——失败-修正是 NL2SQL 工程的真实样貌，不隐藏。</div>
+    </div>
+
+    <div class="card">
+      <div class="chead"><span class="cname">NL2SQL · 修正重试</span><span class="fixed-tag">✓ 重试成功</span><span class="cage">+0.7s</span></div>
+      <div class="sqlbox"><span class="kw">SELECT</span> strftime(<span class="str">'%W'</span>, time) <span class="kw">AS</span> week, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> cnt  <span class="cmt">-- 按周聚合修正</span>
+<span class="kw">FROM</span> alarm_view <span class="kw">WHERE</span> type=<span class="str">'盗窃'</span> <span class="kw">AND</span> time &gt;= date(<span class="str">'now'</span>,'-30 day')
+<span class="kw">GROUP BY</span> week <span class="kw">ORDER BY</span> week</div>
+      <div class="checkline">
+        <span class="ok">✓ 仅 SELECT</span><span class="ok">✓ LIMIT 注入</span><span class="ok">✓ 权限注入</span>
+      </div>
+      <div class="minibars"><i style="height:42%"></i><i style="height:58%"></i><i style="height:50%"></i><i style="height:76%"></i><i class="hi" style="height:88%"></i></div>
+      <div class="barcap"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span></div>
+      <div class="rp-foot"><span class="tag">周趋势 · 5 周连续</span><span>峰值 W5 · 21 起</span></div>
+    </div>
+
+    <div style="height:8px"></div>
+
+    <!-- ③ 无 Key 模板回退 -->
+    <div class="card fallback">
+      <div class="chead"><span class="cname">NL2SQL · 生成环节</span><span class="fb-tag">模板匹配回退</span><span class="cage">未配置 API Key</span></div>
+      <div class="retry-note" style="margin-top:2px">
+        当前未配置智谱 API Key：生成环节降级为<b>预置问法模板匹配</b>（命中"警情/趋势/统计"类模板），
+        <b style="color:var(--ok)">SQL 执行环节仍然真实</b>（服务端沙箱 + SQLite）。配置 Key 后此卡片自动消失，恢复模型生成。
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 底部输入 -->
+  <div class="dock">
+    <div class="dock-row">
+      <div class="orb"></div>
+      <div class="inp"><span class="lab">🧪 实验室</span>语音或输入指令…（将真实生成并执行 SQL）</div>
+      <button class="send">发送</button>
+    </div>
+    <div class="dock-tip">实验室模式 · 模型真实调用（或模板回退）· SQL 服务端沙箱执行 · 数据为本地模拟 · 点击顶栏 🧪 可关闭回到剧本模式</div>
+  </div>
+
+</div>
+<script>
+function setTheme(t, btn){
+  document.getElementById('root').setAttribute('data-theme', t);
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

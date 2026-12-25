@@ -5,7 +5,7 @@
  * - 码值字典：码值字段行展开显示枚举翻译（bjlx: 01=纠纷…）
  * - 只读旁路口径：这里配置的是"天权侧的翻译规则"，源库字段一个都不改
  */
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Sparkles, ChevronDown, Snowflake, RefreshCw } from 'lucide-react';
 import type { DbSource } from '../../types';
 
@@ -19,14 +19,14 @@ const TARGET_POOL: Record<string, string[]> = {
   case_person_rel: ['case_no', 'entity_id', 'role'],
 };
 
-/* AI 推荐映射（物理字段 → 语义目标；漂移案例 bjlx 特殊处理） */
-const RECOMMEND: Record<string, string> = {
+/* AI 推荐映射（物理字段 → 语义目标；与契约 YAML 生成器同源，两视图永不矛盾） */
+export const RECOMMEND: Record<string, string> = {
   person_id: 'entity_id', name_masked: 'name', gender: 'gender', birth_year: 'dob', household_addr: 'address', live_addr: 'address',
   id_masked: 'id_card', tag: 'tags',
   hjrybh: 'entity_id', hjh: '', hzgx: '', hjdz: 'address',
   ldrybh: 'entity_id', ldd: 'address', djrq: '', ldlx: '',
   gzdxbh: 'entity_id', bqlx: 'tags', bqdj: '', bqly: '', bqyxq: '',
-  bjbh: '', bjsj: 'time', jjsj: 'time', bjdd: 'location', xzqdm: 'district', bjlx: 'type', bjdj: 'level',
+  bjbh: '', bjsj: '', jjsj: 'time', bjdd: 'location', xzqdm: 'district', bjlx: 'type', bjdj: 'level',
   bjrxm: 'reporter_name', bjrdh: '', jybh: '', czzt: 'status', czjg: '', glajbh: '', jjqd: '',
   pjbh: '', pwdw: '', pjsj: '', dcsj: '', xcfk: '',
   thbh: '', thkssj: '', thsc: '', lywjsy: '',
@@ -37,13 +37,13 @@ const RECOMMEND: Record<string, string> = {
   event_id: '', flow_id: '', pass_id: '', call_id: '', rel_id: '', prog_id: '', checkpoint_id: '', hh_id: '',
 };
 
-/* 码值字典（码值外挂的真实形态） */
-const DICTS: Record<string, [string, string][]> = {
-  bjlx: [['01', '纠纷'], ['02', '盗窃'], ['03', '扰序'], ['04', '诈骗'], ['05', '伤害'], ['06', '求助'], ['07', '事故']],
+/* 码值字典（码值外挂的真实形态；键=物理字段名，与 seed 数据值域一致） */
+export const DICTS: Record<string, [string, string][]> = {
+  bjlx: [['01', '纠纷'], ['02', '盗窃'], ['03', '扰序'], ['04', '诈骗'], ['05', '伤害'], ['06', '求助'], ['07', '交通']],
   bjdj: [['1', '一般'], ['2', '较大'], ['3', '重大']],
   czzt: [['0', '待处置'], ['1', '处置中'], ['2', '已办结'], ['9', '已归档']],
   ldlx: [['1', '流入'], ['2', '流出']],
-  xb: [['1', '男'], ['2', '女']],
+  gender: [['1', '男'], ['2', '女']],
 };
 
 interface Row {
@@ -62,8 +62,13 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
   const [openDict, setOpenDict] = useState<string | null>(null);
   const [openFrozen, setOpenFrozen] = useState(true);
 
-  const poolKey = src.views?.[0]?.name ?? 'alarm_view';
-  const pool = TARGET_POOL[poolKey] ?? TARGET_POOL.alarm_view;
+  /* 目标池：该库全部语义视图的字段并集（多视图库不再错挂单一池） */
+  const pool = useMemo(() => {
+    const set = new Set<string>();
+    for (const v of src.views ?? []) for (const p of TARGET_POOL[v.name] ?? []) set.add(p);
+    if (!set.size) for (const ps of Object.values(TARGET_POOL)) for (const p of ps) set.add(p); // 未纳入子集的库：演示全集供预演
+    return [...set];
+  }, [src]);
 
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
@@ -87,6 +92,14 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
   const frozen = rows.filter((r) => r.frozen).length;
   const pending = rows.length - mapped - frozen;
   const coverage = Math.round((mapped / Math.max(1, rows.length)) * 100);
+
+  /* 按物理表分组（多表库字段不再混排；组头带组内映射统计） */
+  const groups = useMemo(() => {
+    const m = new Map<string, { cn: string; rows: Row[] }>();
+    for (const t of src.tables) m.set(t.name, { cn: t.cnName, rows: [] });
+    for (const r of rows) m.get(r.table)?.rows.push(r);
+    return [...m.entries()];
+  }, [src, rows]);
 
   return (
     <div className="dfe-d-bd dfe-mwb">
@@ -115,7 +128,16 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
           <div className="dfe-mwb-h">
             <span>物理字段（源库）</span><span>类型</span><span>语义目标（语义视图）</span><span>状态</span>
           </div>
-          {rows.map((r) => (
+          {!src.views?.length && (
+            <div className="dfe-mwb-noset">该源未纳入实验室演示子集（6 张语义视图覆盖警情/案件/人员/车辆四库）——下方目标字段池为演示全集，仅供映射预演。</div>
+          )}
+          {groups.map(([tname, g]) => (
+            <Fragment key={tname}>
+              <div className="dfe-mwb-grp">
+                <code>{tname}</code>
+                <span>{g.cn} · {g.rows.length} 字段 · 已映射 {g.rows.filter((r) => r.target && !r.frozen).length}</span>
+              </div>
+              {g.rows.map((r) => (
             <div key={r.table + r.field} className={`dfe-mwb-row${r.frozen ? ' frozen' : ''}`}>
               <span className="pf">
                 <code>{r.field}</code>
@@ -156,6 +178,8 @@ export default function MappingWorkbench({ src, yaml, driftActive, onProposal }:
                 </div>
               )}
             </div>
+              ))}
+            </Fragment>
           ))}
         </div>
       )}

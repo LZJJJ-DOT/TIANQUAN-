@@ -10,7 +10,7 @@ import { DB_SOURCES, DFE_PIPELINE } from '../../data/databases';
 import { TASKS_BASE } from '../../data/misc';
 import LabDrawer, { loadSchema, type LabTable } from './Lab';
 import ConnectWizard from './ConnectWizard';
-import MappingWorkbench from './MappingWorkbench';
+import MappingWorkbench, { RECOMMEND, DICTS } from './MappingWorkbench';
 import EntityQueue from './EntityQueue';
 import GraphQuery from './GraphQuery';
 import IngestStudio from './IngestStudio';
@@ -89,41 +89,64 @@ const ACCESS_MODE: Record<string, string> = {
 };
 
 type DbSource = (typeof DB_SOURCES)[number];
-/** 源抽屉「映射契约」Tab：声明式 YAML（警情库用漂移案例完整版，其余按首表字段生成） */
+/* 物理表 → 语义视图 路由（不在表内 = 演示子集未覆盖，契约段内注明而非硬凑映射） */
+const TABLE_TARGET: Record<string, string> = {
+  person_info: 'person_view', household: 'person_view', population_flow: 'person_view', focus_person: 'person_view',
+  vehicle_info: 'vehicle_view', vehicle_pass_record: 'vehicle_pass', checkpoint_info: 'vehicle_pass',
+  police_event: 'alarm_view', dispatch_record: 'alarm_view', alert_call_log: 'alarm_view',
+  case_info: 'case_view', case_progress: 'case_view', case_person_rel: 'case_person_rel',
+};
+/** 源抽屉「映射契约」Tab：声明式 YAML——覆盖该库全部物理表，from=物理字段 to=语义视图字段（与映射工作台 RECOMMEND 同源，两视图永不矛盾） */
 function mappingYaml(db: DbSource): string {
-  if (db.id === DRIFT_SRC) {
-    return [
-      '# 映射契约（声明式 · 平台解析 · 版本化可回滚 · 变更走提案审批）',
-      'source: db-alert.dispatch_record      # 110 警情库 · 接处警记录',
-      'target: ods.alarm',
-      'fields:',
-      '  - { from: bjlx,   to: alarm_type_raw, type: string }   # ⚠ 受变更影响：bjlx 已拆分',
-      '  - from: bjsj',
-      '    to: alarm_time',
-      '    type: timestamp',
-      "    transform: parse_datetime($v, 'YYYY-MM-DD HH24:MI:SS')",
-      '  - from: xzqh_dm',
-      '    to: district',
-      '    transform: dict(admin_div_2026)      # 行政区划码 → 标准区划',
-      'dicts:',
-      '  alarm_type: { "01": 纠纷, "02": 盗窃, "03": 扰序 }',
-      'quality:',
-      '  - row_count_reconcile: daily           # 每日行数对账，不平即熔断',
-      '  - not_null: [alarm_time, district]',
-    ].join('\n');
-  }
-  const t = db.tables[0];
-  const flds = t.fields.slice(0, 4).map((f) => `  - { from: ${f.name}, to: ${f.name}, type: ${String(f.type).toLowerCase()} }  # ${f.semantic}`);
-  return [
+  const drift = db.id === DRIFT_SRC;
+  const L: string[] = [
     '# 映射契约（声明式 · 平台解析 · 版本化可回滚 · 变更走提案审批）',
-    `source: ${db.id}.${t.name}`,
-    `target: ods.${t.name.split('_')[0]}`,
-    'fields:',
-    ...flds,
-    'quality:',
-    '  - row_count_reconcile: daily',
-    `  - not_null: [${t.fields[0].name}]`,
-  ].join('\n');
+    '# 口径：source = ①源库物理表 · target = ③语义视图；②ODS 贴源层字段原样、不做翻译',
+  ];
+  const dictHit: string[] = [];
+  for (const t of db.tables) {
+    const target = TABLE_TARGET[t.name];
+    const hit = t.fields.filter((f) => RECOMMEND[f.name]);
+    L.push('');
+    L.push(`source: ${db.id}.${t.name}`);
+    if (!target) {
+      L.push('# 未纳入语义视图演示子集（6 张视图覆盖警情/案件/人员/车辆四库），暂无映射目标');
+      continue;
+    }
+    L.push(`target: ${target}`);
+    if (hit.length === 0) {
+      L.push('fields: []                             # 暂无已确认映射（关联/流水字段，待语义评审）');
+    } else {
+      L.push('fields:');
+      for (const f of hit) {
+        if (DICTS[f.name]) dictHit.push(f.name);
+        const frozen = drift && f.name === 'bjlx';
+        const tx = frozen ? ', transform: dict(alarm_type)'
+          : f.name === 'xzqdm' ? ', transform: dict(admin_div_2026)'
+            : DICTS[f.name] ? `, transform: dict(${f.name})` : '';
+        const note = frozen ? '   # ⚠ 受变更影响：bjlx 已拆分为 bjlx_big ∥ bjlx_small，冻结待重映射' : `   # ${f.semantic}`;
+        L.push(`  - { from: ${f.name}, to: ${RECOMMEND[f.name]}, type: ${String(f.type).toLowerCase()}${tx} }${note}`);
+      }
+    }
+    const miss = t.fields.length - hit.length;
+    if (miss > 0) L.push(`  # 未列入 ${miss} 字段：待映射 / 技术字段（时间戳、流水号等），不阻塞已映射部分`);
+  }
+  /* dicts 段：本库命中的码值字典（警情库 bjlx 以语义名 alarm_type 输出，与冻结行 transform 呼应） */
+  if (dictHit.length || drift) {
+    L.push('');
+    L.push('dicts:');
+    if (drift) L.push('  admin_div_2026: { 110108: 海淀区, 110105: 朝阳区, 110106: 丰台区, … }   # 行政区划码 → 标准区划');
+    for (const k of dictHit) {
+      const name = k === 'bjlx' ? 'alarm_type' : k;
+      L.push(`  ${name}: { ${DICTS[k].map(([a, b]) => `${a}: ${b}`).join(', ')} }`);
+    }
+  }
+  L.push('');
+  L.push('quality:');
+  L.push('  - row_count_reconcile: daily           # 每日行数对账，不平即熔断');
+  const firstHit = db.tables.flatMap((t) => t.fields.map((f) => f.name)).find((n) => RECOMMEND[n]);
+  if (firstHit) L.push(`  - not_null: [${RECOMMEND[firstHit]}]`);
+  return L.join('\n');
 }
 
 /* ═══ 源抽屉「语义视图」Tab：融合产物真实预览 ═══
@@ -644,12 +667,24 @@ export default function DataFusionPage() {
           ) : tab === 'views' ? (
             <SourceViews src={selDb} />
           ) : tab === 'mapping' ? (
-            <MappingWorkbench
-              src={selDb}
-              yaml={mappingYaml(selDb)}
-              driftActive={driftState !== '2'}
-              onProposal={() => { makeDriftProposal(); setSel(null); }}
-            />
+            selDb.kind === 'unstructured' ? (
+              <div className="dfe-d-bd">
+                <p className="dfe-intro">
+                  非结构化库没有「字段映射」这回事——材料经解析（OCR / ASR / 抽帧）→ 切块 → 向量化进入<b>向量空间</b>，
+                  检索走 RAG 而非 SQL。字段级映射契约请看四大结构化库（警情 / 案件 / 人口 / 车辆）。
+                </p>
+                <button className="dfe-cta wide" onClick={() => { window.location.hash = '#/multimodal'; setPage('multimodal'); }}>
+                  前往多模态中心 →
+                </button>
+              </div>
+            ) : (
+              <MappingWorkbench
+                src={selDb}
+                yaml={mappingYaml(selDb)}
+                driftActive={driftState !== '2'}
+                onProposal={() => { makeDriftProposal(); setSel(null); }}
+              />
+            )
           ) : (
             <div className="dfe-d-bd">
               <p className="dfe-intro">
@@ -678,10 +713,10 @@ export default function DataFusionPage() {
             <div className="dfe-diff">
               <div className="dl"><i>−</i><code>bjlx</code> 字段下线<span>3 条映射契约受影响</span></div>
               <div className="ins"><i>＋</i><code>bjlx_big</code> / <code>bjlx_small</code> 新增<span>报警类型（大类 / 小类）</span></div>
-              <div className="wr"><i>～</i><code>cdsj</code> → <code>dtime</code> 改名<span>接警时间 · 兼容性变更可自动吸收</span></div>
+              <div className="wr"><i>～</i><code>dcsj</code> → <code>dtime</code> 改名<span>到场时间（派警记录） · 兼容性变更可自动吸收</span></div>
             </div>
             <div className="dfe-aff">
-              受影响契约：<code>ods.alarm.alarm_type_raw</code> · 语义「报警类型」 · 警情趋势统计 Skill
+              受影响契约：<code>alarm_view.type ← bjlx</code> · 语义「报警类型」 · 警情趋势统计 Skill
             </div>
             <div className="tqa-mrow">
               <button className="tqa-mcancel" onClick={() => setDriftOpen(false)}>稍后处理</button>

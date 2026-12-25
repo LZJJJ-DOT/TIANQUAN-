@@ -13,12 +13,12 @@ const policeEvent: DbTable = {
     F('jjsj', 'DATETIME', '群众报警时间'),
     F('bjdd', 'VARCHAR(256)', '警情发生地点（标准地址）'),
     F('xzqdm', 'VARCHAR(12)', '所属行政区划代码'),
-    F('bjlx', 'VARCHAR(16)', '警情类型（纠纷/盗窃/诈骗/扰序/事故等）'),
+    F('bjlx', 'VARCHAR(16)', '警情类型（纠纷/盗窃/诈骗/扰序/交通等）'),
     F('bjdj', 'TINYINT', '警情等级（1 一般 / 2 较大 / 3 重大）'),
     F('bjrxm', 'VARCHAR(64)', '报警人姓名（脱敏存储）'),
     F('bjrdh', 'VARCHAR(32)', '报警人联系电话（脱敏存储）'),
     F('jybh', 'VARCHAR(32)', '负责处置工作人员编号'),
-    F('czzt', 'TINYINT', '处置状态（0 待处置 / 1 处置中 / 2 已处置）'),
+    F('czzt', 'TINYINT', '处置状态（0 待处置 / 1 处置中 / 2 已办结）'),
     F('czjg', 'TEXT', '处置结果描述'),
     F('glajbh', 'VARCHAR(32)', '关联案件编号（可空）'),
     F('jd', 'DECIMAL(10,6)', '发生地点经度'),
@@ -89,7 +89,7 @@ export const DB_SOURCES: DbSource[] = [
     kind: 'structured',
     rowsLabel: '1,240 万条',
     status: 'connected',
-    views: [{ name: 'vehicle_view', from: 'vehicle_info' }, { name: 'vehicle_pass', from: 'vehicle_pass_record' }],
+    views: [{ name: 'vehicle_view', from: 'vehicle_info' }, { name: 'vehicle_pass', from: 'vehicle_pass_record + checkpoint_info（卡口名称富化）' }],
     tables: [
       {
         id: 'tb-vehicle',
@@ -178,7 +178,7 @@ export const DB_SOURCES: DbSource[] = [
     kind: 'structured',
     rowsLabel: '5.1 万条',
     status: 'connected',
-    views: [{ name: 'case_view', from: 'case_info' }, { name: 'case_person_rel', from: 'case_person_rel' }],
+    views: [{ name: 'case_view', from: 'case_info + case_progress（进度回填）' }, { name: 'case_person_rel', from: 'case_person_rel' }],
     tables: [
       {
         id: 'tb-case',

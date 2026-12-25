@@ -143,6 +143,12 @@
   padding:8px 13px}
 .dfe-mwb-h{font:9.5px var(--mono);color:var(--dim);background:var(--embedBg);letter-spacing:.05em}
 .dfe-mwb-row{border-top:1px solid var(--headLn);position:relative}
+.dfe-mwb-grp{display:flex;align-items:center;gap:9px;border-top:1px solid var(--headLn);background:var(--embedBg);
+  padding:5px 13px}
+.dfe-mwb-grp code{font:10px var(--mono);color:var(--brand)}
+.dfe-mwb-grp span{font:9.5px var(--mono);color:var(--dim)}
+.dfe-mwb-noset{padding:8px 13px;font:10.5px var(--mono);color:var(--warm);background:var(--embedBg);
+  border-top:1px solid var(--headLn)}
 .dfe-mwb-row .pf{display:flex;align-items:center;gap:7px;min-width:0}
 .dfe-mwb-row .pf code{font:11px var(--mono);color:var(--txt);background:var(--embedBg);border:1px solid var(--embedLn);border-radius:6px;padding:2px 7px}
 .dfe-mwb-row .pf .dict{display:inline-flex;align-items:center;gap:3px;font:9.5px var(--mono);color:var(--dim);
