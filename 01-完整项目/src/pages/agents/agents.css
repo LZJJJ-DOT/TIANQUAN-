@@ -124,6 +124,12 @@
  color:var(--dim);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:.15s}
 .agq-row .del:hover{color:var(--danger);border-color:var(--dangerLn);background:var(--dangerSoft)}
 .agq-picker{margin-top:10px;border:1px solid var(--embedLn);border-radius:10px;background:var(--embedBg);overflow:hidden}
+/* Skill 装配行拖拽调层（grip 把手 + 拖放落点高亮） */
+.agq-row.drg{cursor:grab;padding-left:6px}
+.agq-row.drg:active{cursor:grabbing}
+.agq-row.drg .grip{position:absolute;left:-1px;top:50%;transform:translateY(-50%);color:var(--dim);opacity:0;transition:.15s}
+.agq-row.drg:hover .grip{opacity:.75}
+.agq-row.drg.over{border-color:var(--brandLn);box-shadow:0 -2px 0 0 var(--brand) inset}
 .agq-picker-search{display:flex;align-items:center;gap:7px;color:var(--dim);padding:7px 11px;border-bottom:1px solid var(--headLn)}
 .agq-picker-search input{flex:1;border:none;outline:none;background:transparent;color:var(--txt);font-size:11px}
 .agq-picker-search input::placeholder{color:var(--dim)}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers,
-  Library, FlaskConical, Cpu, Settings, Plus, X, Copy, Terminal, Search,
+  Library, FlaskConical, Cpu, Settings, Plus, X, Copy, Terminal, Search, GripVertical,
 } from 'lucide-react';
 import type { PageKey, Agent, AgentCategory, Skill } from '../../types';
 import { AGENT_CATEGORY_LABEL, AGENT_STATUS_LABEL } from '../../types';
@@ -324,6 +324,20 @@ export default function AgentSquarePage() {
     });
     toast(`已装配「${s.name}」→ ${selAgent.name}（演示环境，本地模拟）`, 'success');
   };
+  /* 拖拽调整装配层级：行拖动重排，priority 按新顺序重编号（P1..Pn 顺序即层级，
+   * 对应评测提案 PR-0087「调整优先级」的手工路径） */
+  const dragIdx = useRef<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
+  const reorderSkills = (from: number, to: number) => {
+    if (!selAgent || from === to) return;
+    const visible = selData!.skills.map((x) => x.ref.skillId);
+    const [moved] = visible.splice(from, 1);
+    visible.splice(to, 0, moved);
+    const byId = new Map(selAgent.skills.map((r) => [r.skillId, r]));
+    const ordered = [...visible, ...selAgent.skills.filter((r) => !visible.includes(r.skillId)).map((r) => r.skillId)];
+    patchAgent(selAgent.id, { skills: ordered.map((id, i) => ({ ...byId.get(id)!, priority: i + 1 })) });
+    toast(`装配层级已调整：「${byId.get(moved)?.skillId ? skillById(moved)?.name : ''}」移至 P${to + 1}（拖拽重排，演示环境）`, 'success');
+  };
   const remainSkills = useMemo(() => {
     if (!selAgent) return [];
     const kw = addQ.trim().toLowerCase();
@@ -618,8 +632,23 @@ export default function AgentSquarePage() {
                   </button>
                 </div>
                 <div className="agq-rows">
-                  {selData.skills.length ? selData.skills.map(({ ref, s }) => (
-                    <div key={ref.skillId} className="agq-row">
+                  {selData.skills.length ? selData.skills.map(({ ref, s }, i) => (
+                    <div
+                      key={ref.skillId}
+                      className={`agq-row drg${overIdx === i && dragIdx.current !== i ? ' over' : ''}`}
+                      draggable
+                      title="按住拖动调整装配层级（P1 最先触发，级联兜底）"
+                      onDragStart={() => { dragIdx.current = i; }}
+                      onDragOver={(e) => { e.preventDefault(); setOverIdx(i); }}
+                      onDragLeave={() => setOverIdx((v) => (v === i ? null : v))}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragIdx.current != null && dragIdx.current !== i) reorderSkills(dragIdx.current, i);
+                        dragIdx.current = null; setOverIdx(null);
+                      }}
+                      onDragEnd={() => { dragIdx.current = null; setOverIdx(null); }}
+                    >
+                      <span className="grip"><GripVertical size={13} /></span>
                       <b>{s!.name}<i className="pri">P{ref.priority}</i></b>
                       <p>{s!.intro}</p>
                       <button className="del" title="移除该 Skill" onClick={() => removeSkill(ref.skillId)}><X size={11} /></button>
