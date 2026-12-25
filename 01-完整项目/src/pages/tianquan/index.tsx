@@ -68,7 +68,11 @@ export default function TianquanAssistantPage() {
 
   useEffect(() => { themeRef.current = theme; localStorage.setItem('tqa.theme', theme); }, [theme]);
 
-  /* 初始载入到待命态（不自动收音——点左下角光球才开始；支持 ?task= 深链指定任务；
+  /* taskMeta 惰性读（hashchange 闭包防陈旧） */
+  const metaRef = useRef(show.taskMeta);
+  useEffect(() => { metaRef.current = show.taskMeta; }, [show.taskMeta]);
+
+  /* 初始载入到待命态（不自动收音——点光球/键入指令才开始；支持 ?task= 深链指定任务；
      StrictMode 双跑防护） */
   useEffect(() => {
     if (bootedRef.current) return;
@@ -79,6 +83,28 @@ export default function TianquanAssistantPage() {
     /* auto=1：深链直达即开演（联合分析/关联任务/联查演示等入口），材料门控自动放行 */
     const auto = q.get('auto') === '1';
     window.setTimeout(() => (auto ? (show.arm(task), show.run('direct', false, { autoMaterial: true })) : show.arm(task)), 700);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* 常驻挂载后深链响应：他页跳 #/tianquan?task=xx 时切换/重放；
+     无 task 参数（普通切回）保留会话不清空——仅新建/切任务才重置 */
+  useEffect(() => {
+    const idStrOf = (id: string) => `BJGA-T-${id.replace('task-', '').toUpperCase()}`;
+    const onHash = () => {
+      if (!/^#\/tianquan\b/.test(window.location.hash)) return;
+      const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+      const want = q.get('task');
+      const task = want ? TASKS_BASE.find((t) => t.id === want) : undefined;
+      const auto = q.get('auto') === '1';
+      if (!task) return; /* 纯返回本页：会话原样保留 */
+      if (metaRef.current.idStr === idStrOf(task.id)) {
+        if (auto) window.setTimeout(() => show.run('direct', true, { autoMaterial: true }), 300); /* 同任务+auto=明确要求重放 */
+        return;
+      }
+      window.setTimeout(() => (auto ? (show.arm(task), show.run('direct', false, { autoMaterial: true })) : show.arm(task)), 300);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -185,7 +211,7 @@ export default function TianquanAssistantPage() {
 
             <div className="tqa-msgs" ref={msgsRef}>
               {show.msgs.length === 0 && (
-                <div className="tqa-chat-empty">等待任务派发…<br />点击左下角光球说出指令</div>
+                <div className="tqa-chat-empty">等待任务派发…<br />点击左下角光球说出指令，或在下方输入框键入指令（剧本预设 · 键入即开演）</div>
               )}
               {show.msgs.map((m) => (
                 <ChatMsg
@@ -222,7 +248,7 @@ export default function TianquanAssistantPage() {
                 </div>
               </div>
               <input
-                placeholder="语音或输入指令…（点球说话 / ＋ 添加材料）"
+                placeholder="输入文字指令，回车发送（待命时键入即开演）…"
                 value={inp}
                 onChange={(e) => setInp(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { show.sendText(inp.trim()); setInp(''); } }}

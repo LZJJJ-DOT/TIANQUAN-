@@ -451,13 +451,24 @@ export function useAssistantShow() {
     if (needMaterialRef.current) tl.at(tl.now() + 2950, () => resumeGate('卷宗'));
   }, [tl, arm, run, resumeGate]);
 
-  /* ── 自由输入（演示回执） ── */
+  /* ── 自由输入：待命=键入即开演（剧本预设，无论输入什么都按剧本推进）；
+         门控中=键入即放行（演示材料自动接入）；运行中=记录回执 ── */
   const sendText = useCallback((v: string) => {
     if (!v || sigRef.current.theater) return;
+    if (!runningRef.current && !needMaterialRef.current) {
+      /* 待命开演：run 内同步清空舞台后再补插用户原文（保留键入、剧本照演） */
+      run('direct', false, { autoMaterial: true });
+      pushMsg({ from: 'user', text: v, badge: '键' });
+      return;
+    }
     pushMsg({ from: 'user', text: v, badge: '键' });
+    if (needMaterialRef.current) {
+      tl.at(tl.now() + 500, () => resumeGate('键入推进 · 演示材料自动接入'));
+      return;
+    }
     tl.at(tl.now() + 700, () =>
       pushMsg({ from: 'agent', agentId: 'master', text: '已记录（演示环境）。正式版将经总控编排专业智能体执行。' }));
-  }, [tl]);
+  }, [tl, run, resumeGate]);
 
   /* ── 消息内「使用演示材料」按钮：等价于上传，恢复被门控的时间线 ── */
   const useDemoMaterial = useCallback(() => {

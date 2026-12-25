@@ -125,8 +125,12 @@ function Shell() {
       {page === 'dashboard' || page === 'tianquan' || page === 'agents' || page === 'skills' || page === 'datafusion' || page === 'multimodal' || page === 'knowledge' || page === 'evaluation' || page === 'models' || page === 'admin' ? (
         /* 全站十页均为全屏沉浸页（自带动态侧栏/顶栏，不套全局壳；运营两页经 opsShell 覆写旧色板） */
         <>
+          {/* 天权助手常驻挂载：切页仅隐藏不清空（会话/进程面板跨页存活，仅新建或切换任务时重置）；
+              深链 ?task= 由页面内 hashchange 响应（常驻后不再重走 boot） */}
+          <div style={{ display: page === 'tianquan' ? 'contents' : 'none' }}>
+            <TianquanAssistantPage />
+          </div>
           {page === 'dashboard' && <ScreenPage />}
-          {page === 'tianquan' && <TianquanAssistantPage />}
           {page === 'agents' && <AgentSquare />}
           {page === 'skills' && <SkillCenter />}
           {page === 'datafusion' && <DataFusion />}
