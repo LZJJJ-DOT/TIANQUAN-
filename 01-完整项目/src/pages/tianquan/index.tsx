@@ -68,6 +68,19 @@ export default function TianquanAssistantPage() {
 
   useEffect(() => { themeRef.current = theme; localStorage.setItem('tqa.theme', theme); }, [theme]);
 
+  /* 常驻挂载防主题陈旧：每次切入本页（hashchange）重读全局主题 key
+     ——其他沉浸页（大屏等）改主题写的是同一个 tqa.theme，本页不再重挂载须主动同步 */
+  useEffect(() => {
+    const sync = () => {
+      if (!/^#\/tianquan\b/.test(window.location.hash)) return;
+      const cur = localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1';
+      setTheme((t) => (t === cur ? t : cur));
+    };
+    window.addEventListener('hashchange', sync);
+    sync();
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+
   /* taskMeta 惰性读（hashchange 闭包防陈旧） */
   const metaRef = useRef(show.taskMeta);
   useEffect(() => { metaRef.current = show.taskMeta; }, [show.taskMeta]);

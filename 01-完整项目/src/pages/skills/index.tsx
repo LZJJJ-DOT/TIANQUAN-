@@ -242,9 +242,7 @@ export default function SkillCenterPage() {
       }
     } catch { /* ignore */ }
     if (!target) return;
-    setHighlight(target);
-    const found = extra ?? SKILLS.find((s) => s.id === target) ?? null;
-    if (found) { setSel(found); setTab('package'); setOpenFile(''); setOpenDirs({}); }
+    setHighlight(target); /* 只高亮定位，不自动展开详情抽屉（用户点击卡片自行下钻） */
     const t = window.setTimeout(() => setHighlight(''), 9000);
     const t2 = window.setTimeout(() => {
       document.querySelector('.sk-card.hl')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
