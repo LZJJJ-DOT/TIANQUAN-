@@ -102,4 +102,10 @@ export default defineConfig({
       '/zhipu-proxy': zhipuProxy,
     },
   },
+  /* 生产预览（npm run build && npm run preview）：同端口 5173（与 dev 不同时开）——
+     同源共享 localStorage（API Key/主题/卷宗免重配）；preview.proxy 默认继承 server.proxy */
+  preview: {
+    host: true,
+    port: 5173,
+  },
 });

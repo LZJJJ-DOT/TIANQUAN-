@@ -99,39 +99,43 @@ const TABLE_META: { name: string; cn: string; desc: string }[] = [
 ];
 
 export function labApiPlugin(): Plugin {
+  /* 中间件注册抽取：dev（configureServer）与生产预览（configurePreviewServer）共用——
+     否则 vite preview 下 /api/lab/* 全部 404，取数实验室/图谱查询/语义视图预览链路断掉 */
+  const attach = (server: ViteDevServer) => {
+    server.middlewares.use('/api/lab', (req, res, next) => {
+      const url = (req.url ?? '').split('?')[0];
+      if (req.method === 'GET' && url === '/schema') {
+        ensureDb();
+        const tables = TABLE_META.map((t) => ({
+          ...t,
+          rows: (db().prepare(`SELECT COUNT(*) AS n FROM ${t.name}`).get() as { n: number }).n,
+        }));
+        return json(res, 200, { ddl: DDL_TEXT, tables });
+      }
+      if (req.method === 'GET' && url === '/audit') return json(res, 200, { log: audit.slice(0, 20) });
+      if (req.method === 'POST' && url === '/reseed') {
+        closeDb();
+        try { reseed(); } catch { return json(res, 500, { ok: false, error: '重建失败：数据库文件被占用，请重启服务后重试' }); }
+        return json(res, 200, { ok: true });
+      }
+      if (req.method === 'POST' && url === '/query') {
+        readBody(req).then((body) => {
+          try {
+            const { sql } = JSON.parse(body || '{}') as { sql?: string };
+            if (!sql) return json(res, 400, { ok: false, error: '缺少 sql 字段' });
+            return json(res, 200, handleQuery(sql));
+          } catch {
+            return json(res, 400, { ok: false, error: '请求体不是合法 JSON' });
+          }
+        });
+        return;
+      }
+      next();
+    });
+  };
   return {
     name: 'tianquan-lab-api',
-    configureServer(server: ViteDevServer) {
-      server.middlewares.use('/api/lab', (req, res, next) => {
-        const url = (req.url ?? '').split('?')[0];
-        if (req.method === 'GET' && url === '/schema') {
-          ensureDb();
-          const tables = TABLE_META.map((t) => ({
-            ...t,
-            rows: (db().prepare(`SELECT COUNT(*) AS n FROM ${t.name}`).get() as { n: number }).n,
-          }));
-          return json(res, 200, { ddl: DDL_TEXT, tables });
-        }
-        if (req.method === 'GET' && url === '/audit') return json(res, 200, { log: audit.slice(0, 20) });
-        if (req.method === 'POST' && url === '/reseed') {
-          closeDb();
-          try { reseed(); } catch { return json(res, 500, { ok: false, error: '重建失败：数据库文件被占用，请重启 dev server 后重试' }); }
-          return json(res, 200, { ok: true });
-        }
-        if (req.method === 'POST' && url === '/query') {
-          readBody(req).then((body) => {
-            try {
-              const { sql } = JSON.parse(body || '{}') as { sql?: string };
-              if (!sql) return json(res, 400, { ok: false, error: '缺少 sql 字段' });
-              return json(res, 200, handleQuery(sql));
-            } catch {
-              return json(res, 400, { ok: false, error: '请求体不是合法 JSON' });
-            }
-          });
-          return;
-        }
-        next();
-      });
-    },
+    configureServer: attach,
+    configurePreviewServer: attach,
   };
 }
