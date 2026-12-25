@@ -342,11 +342,9 @@ export default function EvaluationPage() {
                   <span className="ev-c-ic"><FileCheck2 size={16} strokeWidth={1.9} /></span>
                   <span className="ev-c-name">
                     <b>{task?.title ?? r.taskTitle ?? r.taskId}</b>
-                    <i>{r.id} · {r.time}</i>
+                    <i>{r.id} · {r.time}{r.live && <em className="ev-lv">本会话</em>}</i>
                   </span>
-                  {r.live
-                    ? <span className="ev-bdg live">本会话</span>
-                    : <span className={`ev-bdg ${r.status === '已归档' ? 'ok' : 'warn'}`}>{r.status}</span>}
+                  <span className={`ev-bdg ${r.status === '已归档' ? 'ok' : 'warn'}`}>{r.status}</span>
                 </div>
                 <div className="ev-c-layers">
                   <span className="on"><UserCheck size={11} />人工 {r.human.verdict}</span>
