@@ -201,3 +201,7 @@
 /* ── 黄金样本沉淀履历 ── */
 .ev-samp-born{display:flex;align-items:center;gap:7px;margin-top:8px;font:9.5px var(--mono);color:var(--brand);
   background:var(--brandSoft);border:1px solid var(--brandLn);border-radius:8px;padding:6px 10px}
+.ev-bdg.live{color:var(--brand);border-color:var(--brandLn);background:var(--brandSoft)}
+.ev-bdg.live::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--brand);
+  margin-right:4px;vertical-align:1px;animation:evLivePulse 1.8s ease-in-out infinite}
+@keyframes evLivePulse{0%,100%{opacity:1}50%{opacity:.35}}

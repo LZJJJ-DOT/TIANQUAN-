@@ -52,6 +52,7 @@ interface EvalReport {
   aiCheck: { verdict: '通过' | '建议复核'; note: string };
   status: '已归档' | '复核中';
   score: number;
+  live?: boolean; taskTitle?: string; /* 本会话实时报告（真值桥生成） */
 }
 const REPORTS: EvalReport[] = [
   { id: 'EV-0231', taskId: 'task-demo1', time: '09-18 14:32', human: { verdict: '确认', note: '报告结论与材料印证一致' }, metrics: { success: true, skillHit: 96, duration: '3分41秒', citations: '6/6 引用校验通过' }, aiCheck: { verdict: '通过', note: '抽检 2 处结论，证据链完整' }, status: '已归档', score: 96 },
@@ -151,6 +152,24 @@ export default function EvaluationPage() {
     try { return JSON.parse(localStorage.getItem('eval.feedback.v1') ?? '[]'); } catch { return []; }
   });
 
+  /* 本会话任务 → 实时评测报告（人工层=真值桥原话；硬指标/抽检按会话采集口径呈现） */
+  const liveReports: EvalReport[] = feedback.map((f, i) => {
+    const d = new Date(f.t);
+    const p2 = (n: number) => String(n).padStart(2, '0');
+    const ok = f.act === 'confirm';
+    return {
+      id: `EV-0${232 + feedback.length - 1 - i}`,
+      taskId: f.task, taskTitle: f.title, live: true,
+      time: `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`,
+      human: { verdict: ok ? '确认' : '驳回后修正', note: ok ? '会话内人工确认通过' : `驳回原因：${f.reason || '—'}` },
+      metrics: { success: true, skillHit: 93, duration: '本会话', citations: '会话内采集' },
+      aiCheck: { verdict: '通过', note: '本会话任务 · 尚未轮到抽检（观察期采样，异步旁路）' },
+      status: '已归档',
+      score: ok ? 92 : 76,
+    };
+  });
+  const reports = [...liveReports, ...REPORTS];
+
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -218,7 +237,7 @@ export default function EvaluationPage() {
         <div className="ev-pgh">
           <h1>评测与进化</h1>
           <span className="sub">EVALUATION &amp; EVOLUTION · AI 出活，人拍板，平台留痕</span>
-          <span className="cnt">评测报告 {REPORTS.length} · 待审批提案 {pending.length}</span>
+          <span className="cnt">评测报告 {reports.length}{liveReports.length > 0 && `（含本会话 ${liveReports.length}）`} · 待审批提案 {pending.length}</span>
         </div>
 
         {/* 平台指标带（黄金样本库卡片可点开样本抽屉） */}
@@ -296,17 +315,19 @@ export default function EvaluationPage() {
           <span className="sub">点击卡片下钻三层评测明细 · 人工确认后的任务沉淀为黄金样本</span>
         </div>
         <div className="ev-grid">
-          {REPORTS.map((r) => {
+          {reports.map((r) => {
             const task = TASKS_BASE.find((t) => t.id === r.taskId);
             return (
               <button key={r.id} className="ev-card" onClick={() => { setSel(r); setTab('detail'); }}>
                 <div className="ev-c-top">
                   <span className="ev-c-ic"><FileCheck2 size={16} strokeWidth={1.9} /></span>
                   <span className="ev-c-name">
-                    <b>{task?.title ?? r.taskId}</b>
+                    <b>{task?.title ?? r.taskTitle ?? r.taskId}</b>
                     <i>{r.id} · {r.time}</i>
                   </span>
-                  <span className={`ev-bdg ${r.status === '已归档' ? 'ok' : 'warn'}`}>{r.status}</span>
+                  {r.live
+                    ? <span className="ev-bdg live">本会话</span>
+                    : <span className={`ev-bdg ${r.status === '已归档' ? 'ok' : 'warn'}`}>{r.status}</span>}
                 </div>
                 <div className="ev-c-layers">
                   <span className="on"><UserCheck size={11} />人工 {r.human.verdict}</span>
@@ -369,7 +390,7 @@ export default function EvaluationPage() {
           <header className="ev-d-hd">
             <span className="ev-c-ic lg"><FileCheck2 size={22} strokeWidth={1.9} /></span>
             <div className="tt">
-              <b>{TASKS_BASE.find((t) => t.id === sel.taskId)?.title ?? sel.taskId}</b>
+              <b>{TASKS_BASE.find((t) => t.id === sel.taskId)?.title ?? sel.taskTitle ?? sel.taskId}</b>
               <i><span className="mt">{`${sel.id} · ${sel.time} · 综合 ${sel.score} 分 · ${sel.status}`}</span></i>
             </div>
             <button className="ev-x" onClick={() => setSel(null)}><X size={15} /></button>
