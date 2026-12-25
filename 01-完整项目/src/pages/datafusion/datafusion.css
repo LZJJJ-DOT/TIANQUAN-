@@ -39,8 +39,8 @@
 .dfe-pipe-cap{font-size:11.5px;font-weight:650;color:var(--txt);margin-bottom:14px}
 .dfe-pipe-note{font-size:9.5px;color:var(--dim);margin-top:11px}
 .dfe-pipe-flow{display:flex;align-items:center;min-width:0}
-/* 节点：弹入（一次性）+ 波次点亮（2.4s 周期，与脉冲到达时刻同步） */
-.dfe-pipe-node{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:86px;
+/* 节点：弹入（一次性）+ 波次点亮（2.4s 周期，与脉冲到达时刻同步）；z3 压住脉冲点（点沿连线穿行、入卡即隐） */
+.dfe-pipe-node{position:relative;z-index:3;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:86px;
  background:var(--embedBg);border:1px solid var(--embedLn);border-radius:11px;padding:10px 10px 8px;
  opacity:0;animation:dfe-node-in .5s cubic-bezier(.22,.8,.24,1) both,dfe-node-wave 2.4s ease-in-out infinite}
 .dfe-pipe-node .np-ic{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
@@ -364,6 +364,17 @@
  animation:dfe-node-in .5s cubic-bezier(.22,.8,.24,1) both,dfe-dst-breath 2.4s ease-in-out infinite;
  animation-delay:0ms,2.76s}
 @keyframes dfe-dst-breath{0%,12%{box-shadow:0 0 0 4px var(--brandSoft)}30%,100%{box-shadow:none}}
+/* C1：终点章=融合按钮（语义融合/融合中/重新融合，原顶栏按钮取消） */
+button.dfe-pipe-endpoint.dst{cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+ font-size:10.5px;font-weight:600;font-family:inherit;transition:.2s}
+button.dfe-pipe-endpoint.dst:hover:not(:disabled){filter:brightness(1.12)}
+button.dfe-pipe-endpoint.dst:disabled{cursor:default}
+button.dfe-pipe-endpoint.dst.running{opacity:.75;background:var(--brand)}
+button.dfe-pipe-endpoint.dst.rerun{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
+button.dfe-pipe-endpoint.dst.rerun:hover:not(:disabled){color:var(--brand);border-color:var(--brandLn);filter:none}
+.dfe-pipe.exec button.dfe-pipe-endpoint.dst{animation:none;opacity:1;box-shadow:none}
+.dfe-pipe.exec button.dfe-pipe-endpoint.dst.running{opacity:.75}
+.dfe-pipe.exec button.dfe-pipe-endpoint.dst.reached{box-shadow:0 0 0 3px var(--brandSoft)}
 /* 详情抽屉 */
 .dfe-mask{position:fixed;inset:0;z-index:55;background:rgba(3,7,13,.34);backdrop-filter:blur(4px);
  opacity:0;pointer-events:none;transition:opacity .3s ease}
@@ -426,9 +437,7 @@
 .dfe-flow-step p{flex:1;font-size:10.5px;color:var(--sub);margin:0}
 .dfe-flow-step span{flex:none;font:9.5px var(--mono);color:var(--cTool)}
 /* ═══ 一键融合执行态（B 版） ═══ */
-.dfe-cta.fuse{box-shadow:0 0 0 3px var(--brandSoft)}
-.dfe-cta.fuse.running{opacity:.75;cursor:default}
-.dfe-cta.fuse.rerun{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
+/* 融合按钮已移至管线终点（button.dfe-pipe-endpoint.dst） */
 .dfe-cta.ghost{background:var(--embedBg);color:var(--sub);border-color:var(--embedLn)}
 .dfe-cta.ghost:hover{color:var(--brand);border-color:var(--brandLn);filter:none}
 /* 取数实验室入口（真实链路 · ok 语言；未接入弱化为 warm 虚线提示态） */
@@ -509,7 +518,7 @@
 /* 进度脉冲（单点跟踪）：5px 绿点由步进时钟驱动、匀速滑向当前节点（transition left .85s linear 与步进同速），与节点点亮严格同步；待命/完成态无点 */
 .dfe-pipe-flow{position:relative}
 .dfe-pulse-dot{position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;
- background:var(--ok);box-shadow:0 0 5px var(--ok);z-index:2;pointer-events:none;
+ background:var(--ok);box-shadow:0 0 5px var(--ok);z-index:1;pointer-events:none;
  transition:left .85s linear}
 .dfe-pipe.exec .dfe-pipe-link.off{opacity:.35}
 .dfe-pipe.exec .dfe-pipe-link.on{background:linear-gradient(90deg,var(--embedLn),var(--okLn))}

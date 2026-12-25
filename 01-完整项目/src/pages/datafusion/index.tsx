@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard, AudioWaveform, Bot, Workflow, GitMerge, Layers, Library,
   FlaskConical, Cpu, Settings, X, Database, Table2, Braces, Play,
-  Plug, Sparkles, Boxes, Share2, AlertTriangle, UserCheck, Plus,
+  Plug, Sparkles, Boxes, Share2, AlertTriangle, UserCheck, Plus, RefreshCw,
 } from 'lucide-react';
 import type { PageKey } from '../../types';
 import { useApp } from '../../store/AppContext';
@@ -371,15 +371,6 @@ export default function DataFusionPage() {
         <span style={{ flex: 1 }} />
         <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>
         <button
-          className={`dfe-cta fuse${fuse === 'running' ? ' running' : fuse === 'done' ? ' rerun' : ''}`}
-          onClick={() => fuse !== 'running' && startFuse()}
-          disabled={fuse === 'running'}
-        >
-          <Play size={12} />
-          {fuse === 'running' ? `融合中 ${Math.min(99, Math.round((fuseStep / FUSE_STEPS.length) * 100))}%`
-            : fuse === 'done' ? '重新融合' : '一键融合'}
-        </button>
-        <button
           className={`dfe-cta lab${apiReady ? '' : ' off'}`}
           onClick={openLab}
           title={apiReady ? '真实链路：GLM 生成 SQL → 服务端沙箱校验 → SQLite 只读执行' : '未配置 API Key——实验室不做模板回退，先在模型与工具接入'}
@@ -494,13 +485,23 @@ export default function DataFusionPage() {
               );
             })}
             <span className={`dfe-pipe-link${fuse === 'idle' ? '' : fuse === 'done' ? ' on' : ' off'}`} />
-            <span className={`dfe-pipe-endpoint dst${fuse === 'done' ? ' reached' : ''}`}>统一语义空间</span>
+            {/* 终点=融合按钮（顶栏按钮已取消） */}
+            <button
+              className={`dfe-pipe-endpoint dst${fuse === 'running' ? ' running' : fuse === 'done' ? ' rerun reached' : ''}`}
+              onClick={() => fuse !== 'running' && startFuse()}
+              disabled={fuse === 'running'}
+              title={fuse === 'idle' ? '执行六步融合：连接 → Schema 归一 → 语义映射 → 实体对齐 → 关系构建 → 入空间' : undefined}
+            >
+              {fuse === 'running' ? <><RefreshCw size={10} className="spin" />融合中 {Math.min(99, Math.round((fuseStep / FUSE_STEPS.length) * 100))}%</>
+                : fuse === 'done' ? '重新融合'
+                : <><Play size={10} />语义融合</>}
+            </button>
             {fuse === 'running' && dotX != null && <span className="dfe-pulse-dot" style={{ left: dotX }} />}
           </div>
           <div className="dfe-pipe-note">
             {fuse === 'idle'
-              ? '点击「一键融合」开始执行：六步逐步推进（连接 → Schema 归一 → 语义映射 → 实体对齐 → 关系构建 → 入空间），每步产出确定性结果摘要'
-              : '执行态：绿色脉冲随步进匀速滑向当前节点，与节点点亮严格同步；schema 变更在第 2 步被拦截冻结'}
+              ? '点击右侧「语义融合」开始执行：六步逐步推进（连接 → Schema 归一 → 语义映射 → 实体对齐 → 关系构建 → 入空间），每步产出确定性结果摘要'
+              : '执行态：绿色脉冲沿连线匀速滑行、穿入节点即隐（节点点亮=到达），与步进严格同步；schema 变更在第 2 步被拦截冻结'}
           </div>
           {fuse !== 'idle' && (
             <div className="dfe-fsteps">
