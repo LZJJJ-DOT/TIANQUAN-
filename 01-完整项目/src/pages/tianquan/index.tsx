@@ -261,7 +261,7 @@ export default function TianquanAssistantPage() {
                 </div>
               </div>
               <input
-                placeholder="输入文字指令，回车发送（待命时键入即开演）…"
+                placeholder="输入文字指令，回车发送"
                 value={inp}
                 onChange={(e) => setInp(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { show.sendText(inp.trim()); setInp(''); } }}
