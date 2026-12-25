@@ -406,7 +406,15 @@ body.sbar-pin .tqa-sbar ~ .sadm-body{left:216px}
  border:none;background:transparent}
 .tqa-abtn.ok{background:var(--ok);color:#fff}
 .tqa-abtn.ghost{color:var(--sub);border:1px solid var(--panelLine)}
+.tqa-abtn.no{background:var(--danger);color:#fff}
+.tqa-abtn:disabled{opacity:.4;cursor:not-allowed}
 .tqa-abtn.off{pointer-events:none;opacity:.4}
+/* 驳回理由内联输入 */
+.tqa-reject{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+.tqa-reject textarea{width:100%;box-sizing:border-box;background:var(--inputBg);border:1px solid var(--inputLn);
+ border-radius:9px;padding:8px 11px;color:var(--txt);font:12px/1.55 inherit;resize:vertical;outline:none}
+.tqa-reject textarea:focus{border-color:var(--danger)}
+.tqa-reject textarea::placeholder{color:var(--dim)}
 .tqa-confirm-note{font:11px var(--mono);color:var(--dim);margin-top:6px}
 /* ═══ 新建任务弹窗 ═══ */
 .tqa-modal{position:fixed;inset:0;background:rgba(22,50,79,.35);backdrop-filter:blur(2px);z-index:60;

@@ -1,10 +1,11 @@
+import { useState } from 'react';
 import type { ShowMsg } from './useAssistantShow';
 import { agentMeta } from './useAssistantShow';
 import { CardBlock, type ProjectArtifact } from './cards';
 
 interface Props {
   msg: ShowMsg;
-  onConfirm: (ok: boolean) => void;
+  onConfirm: (ok: boolean, reason?: string) => void;
   onAction: (label: string, art?: ProjectArtifact) => void;
   onDemoMaterial: () => void;
 }
@@ -13,6 +14,9 @@ const SYS_ICON: Record<string, string> = { join: '→', leave: '←', info: 'ℹ
 
 /** 单条消息：用户（右）/ 系统行（中）/ 主控与子 agent 气泡 + 卡片族 */
 export default function ChatMsg({ msg, onConfirm, onAction, onDemoMaterial }: Props) {
+  /* 驳回理由内联输入（本条消息局部状态：点「驳回并说明原因」展开 textarea） */
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState('');
   if (msg.from === 'system') {
     return (
       <div className="tqa-sysmsg">
@@ -67,19 +71,32 @@ export default function ChatMsg({ msg, onConfirm, onAction, onDemoMaterial }: Pr
           <>
             <div style={{ fontSize: 12.5, marginTop: 4 }}>{confirmCard.text}</div>
             {confirmCard.note && <div className="tqa-confirm-note">{confirmCard.note}</div>}
-            <div className="tqa-asks">
-              <button
-                className={`tqa-abtn ok${msg.confirmState ? ' off' : ''}`}
-                onClick={() => onConfirm(true)}
-              >确认通过，任务继续</button>
-              <button
-                className={`tqa-abtn ghost${msg.confirmState ? ' off' : ''}`}
-                onClick={() => onConfirm(false)}
-              >驳回并说明原因</button>
-            </div>
+            {!msg.confirmState && !rejecting && (
+              <div className="tqa-asks">
+                <button className="tqa-abtn ok" onClick={() => onConfirm(true)}>确认通过，任务继续</button>
+                <button className="tqa-abtn ghost" onClick={() => setRejecting(true)}>驳回并说明原因</button>
+              </div>
+            )}
+            {!msg.confirmState && rejecting && (
+              <div className="tqa-reject">
+                <textarea
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="请填写驳回原因（必填 · 计入评测真值层，指导修正方向）"
+                  rows={2}
+                  autoFocus
+                />
+                <div className="tqa-asks">
+                  <button className="tqa-abtn ghost" onClick={() => setRejecting(false)}>取消</button>
+                  <button className="tqa-abtn no" disabled={!reason.trim()} onClick={() => onConfirm(false, reason.trim())}>提交驳回</button>
+                </div>
+              </div>
+            )}
             {msg.confirmState && (
               <div className="tqa-confirm-note">
-                {msg.confirmState === 'ok' ? '✓ 确认通过 · 已计入评测真值层（真值 +1），轨迹沉淀为黄金样本' : '✓ 已驳回 · 修正意见计入评测真值层 · 等待修改后重新执行'}
+                {msg.confirmState === 'ok'
+                  ? '✓ 确认通过 · 已计入评测真值层（真值 +1），轨迹沉淀为黄金样本'
+                  : `✓ 已驳回 · 原因：${reason || '（未填写）'} · 已计入评测真值层`}
               </div>
             )}
           </>

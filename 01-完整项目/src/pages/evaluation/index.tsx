@@ -147,7 +147,7 @@ export default function EvaluationPage() {
   const [samp, setSamp] = useState<GoldenSample | null>(null);
   const [sampTab, setSampTab] = useState<'all' | GoldenSample['kind'] | 'retired'>('all');
   /* 天权助手确认/驳回的跨页真值流入（localStorage 桥，模式同 dfe.drift.v1） */
-  const [feedback] = useState<{ task: string; title: string; act: string; t: number }[]>(() => {
+  const [feedback] = useState<{ task: string; title: string; act: string; reason?: string; t: number }[]>(() => {
     try { return JSON.parse(localStorage.getItem('eval.feedback.v1') ?? '[]'); } catch { return []; }
   });
 
@@ -282,7 +282,9 @@ export default function EvaluationPage() {
             <div key={f.t} className={`ev-fb-row ${f.act}`}>
               <i className="dot" />
               <b>{f.title}</b>
-              <span>{f.act === 'confirm' ? '确认通过 · 真值 +1 · 轨迹沉淀为黄金样本' : '驳回 · 修正意见计入真值层'}</span>
+              <span>{f.act === 'confirm'
+                ? '确认通过 · 真值 +1 · 轨迹沉淀为黄金样本'
+                : `驳回 · 原因：${f.reason || '—'} · 计入真值层`}</span>
               <em>{new Date(f.t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</em>
             </div>
           ))}

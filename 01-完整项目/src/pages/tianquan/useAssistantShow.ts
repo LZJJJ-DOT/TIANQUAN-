@@ -356,8 +356,8 @@ export function useAssistantShow() {
     tl.at(tt + 1600 / sp, () => { runningRef.current = false; });
   }, [tl]);
 
-  /* ── 人工确认 ── */
-  const confirmChoice = useCallback((ok: boolean) => {
+  /* ── 人工确认（驳回可带理由：计入评测真值层并回声给主控） ── */
+  const confirmChoice = useCallback((ok: boolean, reason?: string) => {
     setMsgs((v) => {
       const idx = [...v].reverse().findIndex((m) => m.waitForConfirm && !m.confirmState);
       if (idx < 0) return v;
@@ -368,8 +368,13 @@ export function useAssistantShow() {
     /* 人工反馈 → 评测与进化（真值层跨页联动：localStorage 桥，模式同 dfe.drift.v1） */
     try {
       const KEY = 'eval.feedback.v1';
-      const arr = JSON.parse(localStorage.getItem(KEY) ?? '[]') as { task: string; title: string; act: string; t: number }[];
-      arr.unshift({ task: task?.id ?? 'task', title: task?.title ?? '自定义任务', act: ok ? 'confirm' : 'reject', t: Date.now() });
+      const arr = JSON.parse(localStorage.getItem(KEY) ?? '[]') as { task: string; title: string; act: string; reason?: string; t: number }[];
+      arr.unshift({
+        task: task?.id ?? 'task', title: task?.title ?? '自定义任务',
+        act: ok ? 'confirm' : 'reject',
+        ...(ok ? {} : { reason: reason || '' }),
+        t: Date.now(),
+      });
       localStorage.setItem(KEY, JSON.stringify(arr.slice(0, 20)));
     } catch { /* 演示环境静默 */ }
     if (ok) {
@@ -383,9 +388,14 @@ export function useAssistantShow() {
       });
     } else {
       setChip('已驳回');
-      tl.at(tl.now() + 400 / speedRef.current, () => pushMsg({ from: 'system', text: '已驳回 · 等待修改意见后重新执行' }));
+      tl.at(tl.now() + 400 / speedRef.current, () => pushMsg({ from: 'system', text: reason ? `已驳回 · 原因：${reason}` : '已驳回 · 等待修改意见后重新执行' }));
       tl.at(tl.now() + 1100 / speedRef.current, () =>
-        pushMsg({ from: 'agent', agentId: 'master', text: '收到驳回意见入口。请补充说明需要调整的内容，我将重新组织智能体执行。' }));
+        pushMsg({
+          from: 'agent', agentId: 'master',
+          text: reason
+            ? `收到驳回意见：「${reason}」。我将按此调整执行方案，重新组织智能体执行。`
+            : '收到驳回意见入口。请补充说明需要调整的内容，我将重新组织智能体执行。',
+        }));
     }
   }, [tl]);
 
