@@ -438,10 +438,10 @@ export default function AgentSquarePage() {
       <div className="tqa-bar">
         <span className="tqa-tt">智能体广场</span>
         <button className={`tqa-tb${theme === 't1' ? ' active' : ''}`} data-t="t1" onClick={() => setTheme('t1')}>
-          <i style={{ background: '#4D6BFE' }} />曜石·蓝焰
+          <i style={{ background: '#4D6BFE' }} />深色主题
         </button>
         <button className={`tqa-tb${theme === 't3' ? ' active' : ''}`} data-t="t3" onClick={() => setTheme('t3')}>
-          <i style={{ background: '#DCE9FA' }} />晨雾·琉白
+          <i style={{ background: '#DCE9FA' }} />浅色主题
         </button>
         <span style={{ flex: 1 }} />
         <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>
@@ -469,7 +469,6 @@ export default function AgentSquarePage() {
       <div className="agq-body">
         <div className="agq-pgh">
           <h1>智能体广场</h1>
-          <span className="sub">AGENT SQUARE · 子智能体资产总览</span>
           <span className="cnt">共 {list.length} 项 · 内置 {builtinN} · 自定义 {list.length - builtinN}</span>
         </div>
 

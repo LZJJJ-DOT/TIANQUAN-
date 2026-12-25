@@ -192,7 +192,7 @@ export default function DotMap({ selected, onSelect, theme }: Props) {
       if (!dirtyRef.current) return;
       dirtyRef.current = false;
       const { s, ox, oy, W, H, pad, dpr } = view.current;
-      const t1 = theme !== 't3'; // = 曜石·蓝焰（暗）主题：亮色系点阵/白字；此前极性写反导致全套颜色颠倒
+      const t1 = theme !== 't3'; // = 深色主题（暗）主题：亮色系点阵/白字；此前极性写反导致全套颜色颠倒
       const BLUE = t1 ? '126,150,255' : '29,95,214';
       const WARM = t1 ? '206,200,187' : '154,123,69';
       const sel = selRef.current, hov = hovRef.current, hot = geo.hot;

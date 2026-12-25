@@ -145,10 +145,10 @@ export default function ScreenPage() {
       <div className="tqa-bar">
         <span className="tqa-tt">态势指挥大屏</span>
         <button className={`tqa-tb${theme === 't1' ? ' active' : ''}`} data-t="t1" onClick={() => setTheme('t1')}>
-          <i style={{ background: '#4D6BFE' }} />曜石·蓝焰
+          <i style={{ background: '#4D6BFE' }} />深色主题
         </button>
         <button className={`tqa-tb${theme === 't3' ? ' active' : ''}`} data-t="t3" onClick={() => setTheme('t3')}>
-          <i style={{ background: '#DCE9FA' }} />晨雾·琉白
+          <i style={{ background: '#DCE9FA' }} />浅色主题
         </button>
         <span style={{ flex: 1 }} />
         <span className="tqa-tb" style={{ cursor: 'default' }}><Activity size={11} />系统正常</span>
@@ -181,15 +181,12 @@ export default function ScreenPage() {
       <div className="scr-body">
         <div className="scr-pgh">
           <h1>态势指挥大屏</h1>
-          <span className="sub">TIANQUAN SCREEN v2 · 北京片区点阵联动</span>
           <span className="btns">
             <button className="scr-btn" onClick={() => gotoTianquan(TASKS_BASE.find((t) => t.id === 'task-demo1'))}>
               今日警情综合研判<Play size={11} />
             </button>
-            <button className="scr-btn ghost" onClick={() => { window.location.hash = '#/datafusion?fuse=1'; setPage('datafusion'); }}>DFE 一键融合</button>
           </span>
         </div>
-        <div className="scr-pgd">早 08:00 以来全市警情平稳。点击地图区可聚焦联动（语音「天权，聚焦海淀区」等效）。</div>
 
         {/* KPI */}
         <div className="scr-kpis">

@@ -60,10 +60,10 @@ export default function SystemAdmin() {
       <div className="tqa-bar">
         <span className="tqa-tt">系统管理</span>
         <button className={`tqa-tb${theme === 't1' ? ' active' : ''}`} data-t="t1" onClick={() => setTheme('t1')}>
-          <i style={{ background: '#4D6BFE' }} />曜石·蓝焰
+          <i style={{ background: '#4D6BFE' }} />深色主题
         </button>
         <button className={`tqa-tb${theme === 't3' ? ' active' : ''}`} data-t="t3" onClick={() => setTheme('t3')}>
-          <i style={{ background: '#DCE9FA' }} />晨雾·琉白
+          <i style={{ background: '#DCE9FA' }} />浅色主题
         </button>
         <span style={{ flex: 1 }} />
         <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>

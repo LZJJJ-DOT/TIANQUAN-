@@ -138,10 +138,10 @@ export default function MultimodalCenterPage() {
       <div className="tqa-bar">
         <span className="tqa-tt">多模态中心</span>
         <button className={`tqa-tb${theme === 't1' ? ' active' : ''}`} data-t="t1" onClick={() => setTheme('t1')}>
-          <i style={{ background: '#4D6BFE' }} />曜石·蓝焰
+          <i style={{ background: '#4D6BFE' }} />深色主题
         </button>
         <button className={`tqa-tb${theme === 't3' ? ' active' : ''}`} data-t="t3" onClick={() => setTheme('t3')}>
-          <i style={{ background: '#DCE9FA' }} />晨雾·琉白
+          <i style={{ background: '#DCE9FA' }} />浅色主题
         </button>
         <span style={{ flex: 1 }} />
         <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>
@@ -171,7 +171,6 @@ export default function MultimodalCenterPage() {
       <div className="mm-body">
         <div className="mm-pgh">
           <h1>多模态中心</h1>
-          <span className="sub">MULTIMODAL · 按案件卷宗组织的图文音视频分析</span>
           <span className="cnt">
             {folder ? `${folder.name} · ${folder.files.length} 素材` : `${folders.length} 卷宗 · ${folders.reduce((a, f) => a + f.files.length, 0)} 素材`}
           </span>

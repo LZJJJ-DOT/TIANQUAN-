@@ -6,7 +6,7 @@
  position:fixed;inset:0;z-index:10;overflow:hidden;
  font:14px/1.6 system-ui,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
  color:var(--txt);background:var(--bgImg);transition:background .5s ease}
-/* ── T1 曜石·蓝焰（暗） ── */
+/* ── T1 深色主题（暗） ── */
 .tqa-root[data-theme="t1"]{
  --bgImg:radial-gradient(900px 600px at 78% 16%,rgba(32,74,126,.40),transparent 62%),
          radial-gradient(700px 500px at 10% 88%,rgba(32,74,126,.24),transparent 65%),#08090C;
@@ -24,7 +24,7 @@
  --sbSolid:#121924;--sc:190,205,230;
  --ok:#5FBF9B;--okSoft:rgba(95,191,155,.1);--okLn:rgba(95,191,155,.32);
  --danger:#FF6B6B;--dangerSoft:rgba(255,107,107,.08);--dangerLn:rgba(255,107,107,.3)}
-/* ── T3 晨雾·琉白（浅） ── */
+/* ── T3 浅色主题（浅） ── */
 .tqa-root[data-theme="t3"]{
  --bgImg:linear-gradient(180deg,#F5FAFF 0%,#E4EFFC 60%,#DCE9FA 100%);
  --panelBg:rgba(255,255,255,.82);--panelLine:#D8E4F4;

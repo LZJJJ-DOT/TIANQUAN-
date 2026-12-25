@@ -80,6 +80,15 @@ export default function TianquanAssistantPage() {
     sync();
     return () => window.removeEventListener('hashchange', sync);
   }, []);
+  /* 轮询兜底：可见期间每 800ms 重读主题 key——覆盖 hash 未变 / 路由事件丢失的一切边角路径 */
+  useEffect(() => {
+    if (page !== 'tianquan') return;
+    const iv = window.setInterval(() => {
+      const cur = localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1';
+      setTheme((t) => (t === cur ? t : cur));
+    }, 800);
+    return () => window.clearInterval(iv);
+  }, [page]);
 
   /* taskMeta 惰性读（hashchange 闭包防陈旧） */
   const metaRef = useRef(show.taskMeta);
@@ -148,10 +157,10 @@ export default function TianquanAssistantPage() {
       <div className="tqa-bar">
         <span className="tqa-tt">天权助手</span>
         <button className={`tqa-tb${theme === 't1' ? ' active' : ''}`} data-t="t1" onClick={() => setTheme('t1')}>
-          <i style={{ background: '#4D6BFE' }} />曜石·蓝焰
+          <i style={{ background: '#4D6BFE' }} />深色主题
         </button>
         <button className={`tqa-tb${theme === 't3' ? ' active' : ''}`} data-t="t3" onClick={() => setTheme('t3')}>
-          <i style={{ background: '#DCE9FA' }} />晨雾·琉白
+          <i style={{ background: '#DCE9FA' }} />浅色主题
         </button>
         <span style={{ flex: 1 }} />
         <button className="tqa-tb act" onClick={show.replay}>↺ 重放</button>

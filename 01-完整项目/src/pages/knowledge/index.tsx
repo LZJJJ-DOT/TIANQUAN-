@@ -221,10 +221,10 @@ export default function KnowledgePage() {
       <div className="tqa-bar">
         <span className="tqa-tt">知识库</span>
         <button className={`tqa-tb${theme === 't1' ? ' active' : ''}`} data-t="t1" onClick={() => setTheme('t1')}>
-          <i style={{ background: '#4D6BFE' }} />曜石·蓝焰
+          <i style={{ background: '#4D6BFE' }} />深色主题
         </button>
         <button className={`tqa-tb${theme === 't3' ? ' active' : ''}`} data-t="t3" onClick={() => setTheme('t3')}>
-          <i style={{ background: '#DCE9FA' }} />晨雾·琉白
+          <i style={{ background: '#DCE9FA' }} />浅色主题
         </button>
         <span style={{ flex: 1 }} />
         <span className="tqa-tb" style={{ cursor: 'default' }}>演示环境 · 数据均为本地模拟</span>
@@ -252,7 +252,6 @@ export default function KnowledgePage() {
       <div className="kb-body">
         <div className="kb-pgh">
           <h1>知识库</h1>
-          <span className="sub">KNOWLEDGE · Agentic Search：提问即分析</span>
           <span className="cnt">{KB_LIST.length} 库 · {KB_LIST.reduce((a, k) => a + k.docs, 0).toLocaleString()} 文档</span>
         </div>
 
