@@ -265,9 +265,7 @@ function SourceViews({ src }: { src: DbSource }) {
 }
 
 export default function DataFusionPage() {
-  const { page, setPage, toast, apiReady } = useApp();
-  const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
-  useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
+  const { page, setPage, toast, apiReady , theme, setTheme } = useApp();
 
   const [sel, setSel] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>('tables');

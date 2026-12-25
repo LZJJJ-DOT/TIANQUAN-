@@ -61,9 +61,7 @@ const EXTRACT: Record<MmType, string[]> = {
 };
 
 export default function MultimodalCenterPage() {
-  const { page, setPage, toast } = useApp();
-  const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
-  useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
+  const { page, setPage, toast , theme, setTheme } = useApp();
 
   const [folders, setFolders] = useState<CaseFolder[]>(() => loadFolders());
   const patchFolders = (fs: CaseFolder[]) => { setFolders(fs); saveFolders(fs); };

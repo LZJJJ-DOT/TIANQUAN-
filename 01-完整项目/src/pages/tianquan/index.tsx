@@ -48,9 +48,8 @@ const DEMO_TASKS = TASKS_BASE.filter((t) => t.demo);
 const HIST_TASKS = TASKS_BASE.filter((t) => !t.demo);
 
 export default function TianquanAssistantPage() {
-  const { page, setPage, toast } = useApp();
+  const { page, setPage, toast , theme, setTheme } = useApp();
   const show = useAssistantShow();
-  const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
   const themeRef = useRef(theme);
   const [histOpen, setHistOpen] = useState(false);
   const [upOpen, setUpOpen] = useState(false);
@@ -68,27 +67,6 @@ export default function TianquanAssistantPage() {
 
   useEffect(() => { themeRef.current = theme; localStorage.setItem('tqa.theme', theme); }, [theme]);
 
-  /* 常驻挂载防主题陈旧：每次切入本页（hashchange）重读全局主题 key
-     ——其他沉浸页（大屏等）改主题写的是同一个 tqa.theme，本页不再重挂载须主动同步 */
-  useEffect(() => {
-    const sync = () => {
-      if (!/^#\/tianquan\b/.test(window.location.hash)) return;
-      const cur = localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1';
-      setTheme((t) => (t === cur ? t : cur));
-    };
-    window.addEventListener('hashchange', sync);
-    sync();
-    return () => window.removeEventListener('hashchange', sync);
-  }, []);
-  /* 轮询兜底：可见期间每 800ms 重读主题 key——覆盖 hash 未变 / 路由事件丢失的一切边角路径 */
-  useEffect(() => {
-    if (page !== 'tianquan') return;
-    const iv = window.setInterval(() => {
-      const cur = localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1';
-      setTheme((t) => (t === cur ? t : cur));
-    }, 800);
-    return () => window.clearInterval(iv);
-  }, [page]);
 
   /* taskMeta 惰性读（hashchange 闭包防陈旧） */
   const metaRef = useRef(show.taskMeta);

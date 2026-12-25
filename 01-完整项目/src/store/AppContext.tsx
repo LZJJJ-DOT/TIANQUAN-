@@ -14,6 +14,9 @@ export interface Toast {
 interface AppCtx {
   page: PageKey;
   setPage: (p: PageKey) => void;
+  /** 全局主题（t1 深色 / t3 浅色）——全局单一来源，任何页切换全站即时同步（含常驻挂载的天权页） */
+  theme: 't1' | 't3';
+  setTheme: (t: 't1' | 't3') => void;
   agents: Agent[];
   updateAgent: (id: string, patch: Partial<Agent>) => void;
   publishAgent: (id: string) => void;
@@ -76,6 +79,12 @@ export const useApp = (): AppCtx => {
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [page, setPageState] = useState<PageKey>('dashboard');
+  /* ===== 全局主题（单一来源 + localStorage 持久化；各页 useApp 消费，杜绝跨页不同步/闪烁） ===== */
+  const [theme, setThemeState] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
+  const setTheme = useCallback((t: 't1' | 't3') => {
+    setThemeState(t);
+    try { localStorage.setItem('tqa.theme', t); } catch { /* 忽略存储异常 */ }
+  }, []);
   const [agents, setAgents] = useState<Agent[]>(AGENTS_BASE);
   const [customAgents, setCustomAgents] = useState<Agent[]>(loadCustomAgents);
   const addCustomAgent = useCallback((a: Agent) => { setCustomAgents((xs) => [a, ...xs]); }, []);
@@ -326,7 +335,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AppCtx>(
     () => ({
-      page, setPage, agents, updateAgent, publishAgent, getAgent, customAgents, addCustomAgent, patchCustomAgent,
+      page, setPage, theme, setTheme, agents, updateAgent, publishAgent, getAgent, customAgents, addCustomAgent, patchCustomAgent,
       tasks, addTask, updateTask, toggleFavorite,
       activeTaskId, setActiveTaskId, playToken, playTask,
       notifications, markAllRead, toasts, toast,
@@ -335,7 +344,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       dashscopeConfig, setDashscopeConfig, getPageContext,
       roleBindings, setRoleBinding, getModelForRole, modelLogs, pushModelLog, clearModelLogs,
     }),
-    [page, setPage, agents, updateAgent, publishAgent, getAgent, customAgents, addCustomAgent, patchCustomAgent, tasks, addTask, updateTask, toggleFavorite, activeTaskId, playToken, playTask, notifications, markAllRead, toasts, toast, detailAgentId, apiConfig, setApiConfig, demoMode, setDemoMode, apiReady, apiOpen, dashscopeConfig, setDashscopeConfig, getPageContext, roleBindings, setRoleBinding, getModelForRole, modelLogs, pushModelLog, clearModelLogs],
+    [page, setPage, theme, setTheme, agents, updateAgent, publishAgent, getAgent, customAgents, addCustomAgent, patchCustomAgent, tasks, addTask, updateTask, toggleFavorite, activeTaskId, playToken, playTask, notifications, markAllRead, toasts, toast, detailAgentId, apiConfig, setApiConfig, demoMode, setDemoMode, apiReady, apiOpen, dashscopeConfig, setDashscopeConfig, getPageContext, roleBindings, setRoleBinding, getModelForRole, modelLogs, pushModelLog, clearModelLogs],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

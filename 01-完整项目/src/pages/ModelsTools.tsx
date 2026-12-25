@@ -62,10 +62,8 @@ export default function ModelsTools() {
     page, setPage,
     agents, customAgents, updateAgent, toast, apiConfig, setApiConfig, demoMode, setDemoMode, apiReady, setApiOpen,
     getModelForRole, setRoleBinding, modelLogs, pushModelLog, clearModelLogs,
-    dashscopeConfig, setDashscopeConfig,
+    dashscopeConfig, setDashscopeConfig, theme, setTheme,
   } = useApp();
-  const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
-  useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
   const [testing, setTesting] = useState(false);
   const [testMsg, setTestMsg] = useState<string | null>(null);
   const [roleTesting, setRoleTesting] = useState<string | null>(null);

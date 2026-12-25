@@ -95,8 +95,7 @@ const SRC_COLS = [
 /** 各区态势 mock 已移至 DotMap 导出（热度着色/标签/排行共享同一份数据） */
 
 export default function ScreenPage() {
-  const { page, setPage } = useApp();
-  const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
+  const { page, setPage , theme, setTheme } = useApp();
   const [selected, setSelected] = useState<string | null>('海淀区');
   const [clock, setClock] = useState('');
   useEffect(() => {

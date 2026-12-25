@@ -49,9 +49,7 @@ const PERM_MATRIX = [
 ];
 
 export default function SystemAdmin() {
-  const { page, setPage } = useApp();
-  const [theme, setTheme] = useState<'t1' | 't3'>(() => (localStorage.getItem('tqa.theme') === 't3' ? 't3' : 't1'));
-  useEffect(() => { localStorage.setItem('tqa.theme', theme); }, [theme]);
+  const { page, setPage , theme, setTheme } = useApp();
   const [tab, setTab] = useState<'users' | 'perms' | 'logs' | 'status' | 'about'>('users');
 
   return (
