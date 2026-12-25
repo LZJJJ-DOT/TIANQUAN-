@@ -257,7 +257,7 @@ export default function GraphCanvas({ nodes, edges, centerId, onToggle }: {
         const l = layout.current.get(d.id); if (l) l.fixed = false;
         if (d.moved < 5) {
           const n = dataRef.current.nodes.find((x) => x.id === d.id);
-          if (n?.kind === 'case') onToggle(n.id);
+          if (n && n.hop === 1 && ['case', 'alarm', 'pass'].includes(n.kind)) onToggle(n.id);
         }
       }
     };

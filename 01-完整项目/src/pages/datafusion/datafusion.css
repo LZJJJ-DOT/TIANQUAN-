@@ -291,6 +291,11 @@
 .dfe-grel .hop2 .hrow .lb{font:10px var(--mono);color:var(--ok);flex:none}
 .dfe-grel .hop2 .hrow b{font-size:12px}
 .dfe-grel .hop2 .hrow i{font:9.5px var(--mono);color:var(--dim);font-style:normal;margin-left:auto}
+.dfe-grel .hop2 .hrow.clickable{cursor:pointer;border-radius:6px;transition:background .18s}
+.dfe-grel .hop2 .hrow.clickable:hover{background:var(--brandSoft)}
+.dfe-grel .hop2 .hrow.sub{padding-left:14px}
+.dfe-grel .hop2 .chv{margin-left:auto;color:var(--dim);transition:transform .2s}
+.dfe-grel .hop2 .chv.up{transform:rotate(180deg)}
 .dfe-grel .hop2 .haudit{font:9px var(--mono);color:var(--dim)}
 
 /* ═══ C2-⑥ 多模态入库台 ═══ */

@@ -45,7 +45,7 @@ export default function GraphQuery({ onNotice }: { onNotice: (msg: string) => vo
     const ns: GNode[] = [{ id, kind: 'person', label: name, sub: `${tags || '无标签'} · ${dob}`, hop: 0 }];
     const es: GEdge[] = [];
     if (al.ok && Number(cell(al.rows?.[0], 0)) > 0) {
-      ns.push({ id: 'alarm', kind: 'alarm', label: `警情 ${cell(al.rows?.[0], 0)} 条`, sub: `${(cell(al.rows?.[0], 1) || '').slice(5, 10)} ~ ${(cell(al.rows?.[0], 2) || '').slice(5, 10)}`, hop: 1 });
+      ns.push({ id: 'alarm', kind: 'alarm', label: `警情 ${cell(al.rows?.[0], 0)} 条`, sub: `${(cell(al.rows?.[0], 1) || '').slice(5, 10)} ~ ${(cell(al.rows?.[0], 2) || '').slice(5, 10)}`, hop: 1, collapsed: true, hop2Count: Number(cell(al.rows?.[0], 0)) });
       es.push({ from: id, to: 'alarm', label: '报案' });
     }
     if (cs.ok) {
@@ -61,7 +61,7 @@ export default function GraphQuery({ onNotice }: { onNotice: (msg: string) => vo
       }
       if (vp.ok && Number(cell(vp.rows?.[0], 0)) > 0 && (ve.rows?.length ?? 0) > 0) {
         const plate = cell(ve.rows![0], 0);
-        ns.push({ id: 'pass', kind: 'pass', label: `过车 ${cell(vp.rows?.[0], 0)} 条`, sub: '近 30 天卡口', hop: 1 });
+        ns.push({ id: 'pass', kind: 'pass', label: `过车 ${cell(vp.rows?.[0], 0)} 条`, sub: '近 30 天卡口', hop: 1, collapsed: true, hop2Count: Number(cell(vp.rows?.[0], 0)) });
         es.push({ from: plate, to: 'pass', label: '过车' });
       }
     }
@@ -78,7 +78,7 @@ export default function GraphQuery({ onNotice }: { onNotice: (msg: string) => vo
     const ns: GNode[] = [{ id: plate, kind: 'vehicle', label: plate, sub: model, hop: 0 }];
     const es: GEdge[] = [];
     if (vp.ok && Number(cell(vp.rows?.[0], 0)) > 0) {
-      ns.push({ id: 'pass', kind: 'pass', label: `过车 ${cell(vp.rows?.[0], 0)} 条`, sub: `最近 ${(cell(vp.rows?.[0], 1) || '').slice(5, 16)}`, hop: 1 });
+      ns.push({ id: 'pass', kind: 'pass', label: `过车 ${cell(vp.rows?.[0], 0)} 条`, sub: `最近 ${(cell(vp.rows?.[0], 1) || '').slice(5, 16)}`, hop: 1, collapsed: true, hop2Count: Number(cell(vp.rows?.[0], 0)) });
       es.push({ from: plate, to: 'pass', label: '过车' });
     }
     if (ow.ok && (ow.rows?.length ?? 0) > 0) {
@@ -120,34 +120,52 @@ export default function GraphQuery({ onNotice }: { onNotice: (msg: string) => vo
     setBusy(false);
   };
 
-  /* 折叠/展开案件节点（二跳同案人）——点开=真实查询；nodesRef 惰性读 + in-flight 守卫防并发双触发 */
+  /* 折叠/展开关系节点（案件→同案人 / 警情→逐条记录 / 过车→逐条记录）——点开=真实查询；
+   * nodesRef 惰性读 + in-flight 守卫防并发双触发；仅 hop1 聚合节点可展开（两跳封顶） */
   const nodesRef = useRef<GNode[]>([]);
   useEffect(() => { nodesRef.current = nodes; }, [nodes]);
+  const edgesRef = useRef<GEdge[]>([]);
+  useEffect(() => { edgesRef.current = edges; }, [edges]);
   const inflight = useRef<Set<string>>(new Set());
   const toggleNode = async (nodeId: string) => {
     const node = nodesRef.current.find((n) => n.id === nodeId);
-    if (!node || node.kind !== 'case' || node.loading || !center || inflight.current.has(nodeId)) return;
+    if (!node || node.loading || !center || inflight.current.has(nodeId)) return;
+    if (node.hop !== 1 || !['case', 'alarm', 'pass'].includes(node.kind)) return;
     inflight.current.add(nodeId);
     try {
       if (node.collapsed === false) {
         /* 收起：移除二跳子节点与边 */
         setNodes((ns) => ns
-          .filter((n) => !(n.hop === 2 && edges.some((e) => e.from === nodeId && e.to === n.id)))
+          .filter((n) => !(n.hop === 2 && edgesRef.current.some((e) => e.from === nodeId && e.to === n.id)))
           .map((n) => (n.id === nodeId ? { ...n, collapsed: true } : n)));
         setEdges((es) => es.filter((e) => e.from !== nodeId));
         return;
       }
       setNodes((ns) => ns.map((n) => (n.id === nodeId ? { ...n, loading: true } : n)));
-      const caseNo = nodeId.replace('case-', '');
-      const h = await q(`SELECT p.name, r.role, p.entity_id FROM case_person_rel r JOIN person_view p ON p.entity_id = r.entity_id WHERE r.case_no = '${caseNo}' AND r.entity_id != '${center.id}'`);
+      let children: GNode[] = [];
+      let childEdges: GEdge[] = [];
+      if (node.kind === 'case') {
+        const caseNo = nodeId.replace('case-', '');
+        const h = await q(`SELECT p.name, r.role, p.entity_id FROM case_person_rel r JOIN person_view p ON p.entity_id = r.entity_id WHERE r.case_no = '${caseNo}' AND r.entity_id != '${center.id}'`);
+        children = (h.rows ?? []).map((x, i) => ({ id: cell(x, 2) || `${nodeId}-p${i}`, kind: 'person' as const, label: cell(x, 0), sub: cell(x, 2), hop: 2 as const }));
+        childEdges = (h.rows ?? []).map((x, i) => ({ from: nodeId, to: cell(x, 2) || `${nodeId}-p${i}`, label: cell(x, 1) }));
+        if (children.length === 0) onNotice(`${caseNo} 无其他关联人员`);
+      } else if (node.kind === 'alarm') {
+        const h = await q(`SELECT time, type, subtype, location FROM alarm_view WHERE reporter_entity_id = '${center.id}' ORDER BY time DESC LIMIT 20`);
+        children = (h.rows ?? []).map((x, i) => ({ id: `${nodeId}-r${i}`, kind: 'alarm' as const, label: `${cell(x, 0).slice(5, 10)} ${cell(x, 1)}`, sub: cell(x, 3), hop: 2 as const }));
+        childEdges = children.map((c) => ({ from: nodeId, to: c.id, label: '报案' }));
+      } else {
+        const plate = edgesRef.current.find((e) => e.to === nodeId)?.from ?? center.id;
+        const h = await q(`SELECT pass_time, checkpoint FROM vehicle_pass WHERE plate = '${plate}' ORDER BY pass_time DESC LIMIT 20`);
+        children = (h.rows ?? []).map((x, i) => ({ id: `${nodeId}-r${i}`, kind: 'pass' as const, label: cell(x, 0).slice(5, 16), sub: cell(x, 1), hop: 2 as const }));
+        childEdges = children.map((c) => ({ from: nodeId, to: c.id, label: '经过' }));
+      }
       setQCount((c) => c + 1);
-      const persons = (h.rows ?? []).map((x) => ({ name: cell(x, 0), role: cell(x, 1), entity: cell(x, 2) }));
       setNodes((ns) => [
-        ...ns.map((n) => (n.id === nodeId ? { ...n, loading: false, collapsed: false, hop2Count: persons.length } : n)),
-        ...persons.filter((p) => !ns.some((n) => n.id === p.entity)).map((p) => ({ id: p.entity, kind: 'person' as const, label: p.name, sub: p.entity, hop: 2 as const })),
+        ...ns.map((n) => (n.id === nodeId ? { ...n, loading: false, collapsed: false, hop2Count: children.length } : n)),
+        ...children.filter((c) => !ns.some((n) => n.id === c.id)),
       ]);
-      setEdges((es) => [...es.filter((e) => e.from !== nodeId), ...persons.map((p) => ({ from: nodeId, to: p.entity, label: p.role }))]);
-      if (persons.length === 0) onNotice(`${caseNo} 无其他关联人员`);
+      setEdges((es) => [...es.filter((e) => e.from !== nodeId), ...childEdges]);
     } finally {
       inflight.current.delete(nodeId);
     }
@@ -203,22 +221,41 @@ export default function GraphQuery({ onNotice }: { onNotice: (msg: string) => vo
             {centerEdges.length === 0 && <div className="empty">该实体暂无关联记录</div>}
             {centerEdges.map((e) => {
               const target = nodes.find((n) => n.id === e.to)!;
-              const isCase = target?.kind === 'case';
+              const expandable = !!target && target.hop === 1 && ['case', 'alarm', 'pass'].includes(target.kind);
               const passChild = vehicleNode && e.to === vehicleNode.id ? edges.find((x) => x.from === vehicleNode.id && x.to === 'pass') : null;
-              const hop2 = isCase ? edges.filter((x) => x.from === e.to) : [];
+              const hop2 = expandable ? edges.filter((x) => x.from === e.to) : [];
               return (
-                <div key={e.to} className={`dfe-grel${hop2.length ? ' open' : ''}${isCase ? ' expandable' : ''}`}>
-                  <div className="row" onClick={() => isCase && void toggleNode(e.to)}>
-                    {target?.kind === 'vehicle' ? <Car size={12} className="ic" /> : target?.kind === 'alarm' ? <PhoneCall size={12} className="ic" /> : target?.kind === 'pass' ? <Route size={12} className="ic" /> : isCase ? <FileWarning size={12} className="ic" /> : <User size={12} className="ic" />}
+                <div key={e.to} className={`dfe-grel${hop2.length ? ' open' : ''}${expandable ? ' expandable' : ''}`}>
+                  <div className="row" onClick={() => expandable && void toggleNode(e.to)}>
+                    {target?.kind === 'vehicle' ? <Car size={12} className="ic" /> : target?.kind === 'alarm' ? <PhoneCall size={12} className="ic" /> : target?.kind === 'pass' ? <Route size={12} className="ic" /> : target?.kind === 'case' ? <FileWarning size={12} className="ic" /> : <User size={12} className="ic" />}
                     <span className="lb">—{e.label}→</span>
-                    <span className="tx">{target?.label}{target?.sub && isCase ? ` ${target.sub}` : ''}{target?.loading ? ' · 查询中…' : ''}</span>
-                    {isCase && <ChevronDown size={12} className={`chv${hop2.length ? ' up' : ''}`} />}
+                    <span className="tx">{target?.label}{target?.sub && target.kind === 'case' ? ` ${target.sub}` : ''}{target?.loading ? ' · 查询中…' : ''}</span>
+                    {expandable && <ChevronDown size={12} className={`chv${hop2.length ? ' up' : ''}`} />}
                   </div>
-                  {passChild && (
-                    <div className="hop2">
-                      <div className="hrow"><span className="lb">—过车→</span><b>{nodes.find((n) => n.id === 'pass')?.label}</b><i>{nodes.find((n) => n.id === 'pass')?.sub}</i></div>
-                    </div>
-                  )}
+                  {passChild && (() => {
+                    const passNode = nodes.find((n) => n.id === 'pass');
+                    const passKids = edges.filter((x) => x.from === 'pass');
+                    const passExp = passNode?.collapsed === false;
+                    return (
+                      <div className="hop2">
+                        <div className="hrow clickable" onClick={() => void toggleNode('pass')}>
+                          <span className="lb">—过车→</span>
+                          <b>{passNode?.label}{passNode?.loading ? ' · 查询中…' : ''}</b>
+                          <ChevronDown size={11} className={`chv${passExp ? ' up' : ''}`} />
+                        </div>
+                        {passExp && passKids.map((h) => {
+                          const p = nodes.find((n) => n.id === h.to);
+                          return (
+                            <div key={h.to} className="hrow sub">
+                              <span className="lb">—{h.label}→</span>
+                              <b>{p?.label}</b>
+                              <i>{p?.sub}</i>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                   {hop2.length > 0 && (
                     <div className="hop2">
                       {hop2.map((h) => {
